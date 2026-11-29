@@ -10,7 +10,7 @@
 <label>Email address <input name="email" type="email" required maxlength="254" autocomplete="email" style="display:block;width:100%;padding:13px;border-radius:8px;border:1px solid #cad7e8;margin-top:6px"></label>
 <label>Optional question (no financial details) <textarea name="message" maxlength="500" rows="3" style="display:block;width:100%;padding:13px;border-radius:8px;border:1px solid #cad7e8;margin-top:6px"></textarea></label>
 <label><input name="consent" type="checkbox" required> I am contacting CreditPilot AI voluntarily and agree to be contacted by email about my inquiry.</label>
-<div id="turnstileMount" aria-label="Spam verification"></div><button class="btn" type="submit" id="refSubmit" style="border:0;cursor:pointer">Request information</button><p id="refStatus" role="status" aria-live="polite"></p>
+<div id="turnstileMount" aria-label="Spam verification"></div><button class="btn" type="submit" disabled id="refSubmit" style="border:0;cursor:pointer">Request information</button><p id="refStatus" role="status" aria-live="polite"></p>
 </form><p class="small" style="color:#c8daf3">Prefer email? You can also contact our team directly using the button below. Please do not send sensitive financial information.</p><a class="btn" style="background:white;color:#0d2d60" id="contactLink" href="mailto:partners@mycreditpilotai.com?subject=CreditPilot%20AI%20-%20Realtor%20Referral%20Inquiry">Email CreditPilot AI</a><p class="small" style="color:#c8daf3">By choosing to email us, you initiate contact directly; no contact information is shared by your realtor through this page. We will not request payment for an inquiry.</p></div></div></section></main>
 <footer><div class="wrap">© CreditPilot AI LLC · Charlotte, North Carolina · Development preview · <a href="index.html">Home</a></div></footer>
 <script>const ref=new URLSearchParams(location.search).get('ref');if(ref&&/^[a-zA-Z0-9_-]{1,40}$/.test(ref)){const subject='CreditPilot AI - Realtor Referral Inquiry ('+ref+')';document.querySelector('#contactLink').href='mailto:partners@mycreditpilotai.com?subject='+encodeURIComponent(subject)}</script><script src="portal-config.js"></script>
@@ -19,13 +19,15 @@
 const form=document.querySelector('#referralForm'),status=document.querySelector('#refStatus'),btn=document.querySelector('#refSubmit');
 const code=new URLSearchParams(location.search).get('ref')||'realtor-general';
 let widgetId=null;
+const verificationDeadline=Date.now()+15000;
 const siteKey=window.CREDITPILOT_CONFIG?.turnstileSiteKey;
 btn.disabled=true;
 function initializeVerification(){
  if(!siteKey){status.textContent='Referral intake is temporarily unavailable. Please use email below.';return}
- if(!window.turnstile){setTimeout(initializeVerification,250);return}
- widgetId=turnstile.render('#turnstileMount',{sitekey:siteKey,callback:()=>{btn.disabled=false;status.textContent=''},'expired-callback':()=>{btn.disabled=true;status.textContent='Please verify again.'},'error-callback':()=>{btn.disabled=true;status.textContent='Verification unavailable. Please use email below.'}});
+ if(!window.turnstile){if(Date.now()>verificationDeadline){status.textContent='Verification could not load. Please refresh or use email below.';return}setTimeout(initializeVerification,250);return}
+ widgetId=turnstile.render('#turnstileMount',{sitekey:siteKey,callback:()=>{btn.disabled=false;if(!status.textContent.startsWith('Thank you'))status.textContent='Verification complete.'},'expired-callback':()=>{btn.disabled=true;status.textContent='Please verify again.'},'error-callback':()=>{btn.disabled=true;status.textContent='Verification unavailable. Please use email below.'}});
 }
+status.textContent='Loading security verification…';
 initializeVerification();
 form.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;status.textContent='Sending inquiry…';
 try{
@@ -38,4 +40,4 @@ try{
 }catch(err){status.textContent='Unable to submit: '+(err.message||'Please use email instead.')}
 finally{if(widgetId!==null){turnstile.reset(widgetId)}btn.disabled=true}
 });
-</body></html>
+</script></body></html>
