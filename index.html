@@ -846,7 +846,8 @@ footer {
 </div>
 <div id="refPartnerBreakdown" class="dash-small"></div>
 <p id="ownerReferralStatus" role="status"></p><div id="ownerReferralItems"></div></div>
-  <div class="dashboard-panel"><h3>Customer Directory</h3><p>Read-only preview. No passwords, credit reports, or dispute documents are accessible.</p>
+  <div class="dashboard-panel"><h3>Marketing &amp; Leads</h3><p>Credit Flight Plan signups · Development preview · Latest 500 records. No emails or texts are sent.</p><div class="dashboard-grid" style="margin:18px 0"><div class="metric">Total loaded<strong id="leadTotal">—</strong></div><div class="metric">New today<strong id="leadToday">—</strong></div><div class="metric">Email opt-ins<strong id="leadOptIn">—</strong></div><div class="metric">Not opted in<strong id="leadNoOpt">—</strong></div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="button outline" id="leadRefresh" type="button">Refresh leads</button><label>Search <input id="leadSearch" type="search" placeholder="Name or email"></label><label>Consent <select id="leadFilter"><option value="all">All leads</option><option value="yes">Opted in</option><option value="no">Not opted in</option></select></label></div><p id="leadStatus" role="status"></p><div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email consent</th><th>Joined</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
+<div class="dashboard-panel"><h3>Customer Directory</h3><p>Read-only preview. No passwords, credit reports, or dispute documents are accessible.</p>
   <button class="button outline" id="ownerRefresh" type="button">Refresh customers</button>
   <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Account</th><th>Joined</th><th>Email status</th><th>Role</th></tr></thead><tbody id="ownerCustomers"><tr><td colspan="4">Loading authorized customer records…</td></tr></tbody></table></div>
   <p class="dash-small">Directory is limited to the 250 most recently registered accounts. Administrative actions and audit logs are not yet enabled.</p></div>
@@ -938,6 +939,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+  if(id!=="ownerView")clearMarketing();
   el('home').classList.add('hidden');
   el('portal').classList.remove('hidden');
   views.forEach(v =>
@@ -948,6 +950,7 @@ function showView(id) {
 }
 
 function showHome() {
+  clearMarketing();
   el('home').classList.remove('hidden');
   el('portal').classList.add('hidden');
   clearMsg();
@@ -1021,6 +1024,7 @@ async function loadOwnerConsole() {
   showView('ownerView');
   void loadOwnerBetaFeedback();
   void loadOwnerReferrals();
+  void loadMarketing();
   el('ownerTotal').textContent=String(customers.length);
   el('ownerVerified').textContent=String(customers.filter(c=>c.email_verified).length);
   el('ownerCount').textContent=String(customers.filter(c=>c.is_owner).length);
@@ -1350,6 +1354,12 @@ async function loadOwnerReferrals(){
 }
 el('refPartnerFilter').addEventListener('change',renderOwnerReferrals);
 el('ownerReferralRefresh').addEventListener('click',()=>void loadOwnerReferrals());
+
+let marketingRows=[],leadSequence=0;
+function clearMarketing(){leadSequence++;marketingRows=[];el('leadRows').replaceChildren();for(const id of ['leadTotal','leadToday','leadOptIn','leadNoOpt'])el(id).textContent='—';el('leadStatus').textContent='';el('leadSearch').value='';el('leadFilter').value='all'}
+function renderMarketing(){const opted=r=>r.marketing_consent===true&&!r.unsubscribed_at;const today=new Date().toDateString();el('leadTotal').textContent=marketingRows.length;el('leadToday').textContent=marketingRows.filter(r=>new Date(r.created_at).toDateString()===today).length;el('leadOptIn').textContent=marketingRows.filter(opted).length;el('leadNoOpt').textContent=marketingRows.filter(r=>!opted(r)).length;const q=el('leadSearch').value.trim().toLowerCase(),filter=el('leadFilter').value;const rows=marketingRows.filter(r=>[r.first_name,r.last_name,r.email].join(' ').toLowerCase().includes(q)&&(filter==='all'||(filter==='yes')===opted(r)));el('leadRows').replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const v of [[r.first_name,r.last_name].join(' '),r.email,r.phone||'—',r.unsubscribed_at?'Unsubscribed':opted(r)?'Opted in':'Not opted in',new Date(r.created_at).toLocaleString()]){const td=document.createElement('td');td.textContent=v;tr.append(td)}el('leadRows').append(tr)}el('leadStatus').textContent=rows.length+' matching leads · '+marketingRows.length+' loaded';}
+async function loadMarketing(){clearMarketing();const seq=leadSequence;el('leadStatus').textContent='Checking owner permissions…';try{const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user?.email_confirmed_at)throw Error('Verified login required');const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');if(ownerError||allowed!==true)throw Error('Owner access required');const {data,error}=await supabase.rpc('creditpilot_owner_marketing_leads');if(error)throw error;if(seq!==leadSequence||el('ownerView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;marketingRows=Array.isArray(data)?data:[];renderMarketing()}catch{if(seq===leadSequence)el('leadStatus').textContent='Unable to load leads. Check owner permissions and database setup.'}}
+el('leadRefresh').addEventListener('click',()=>void loadMarketing());el('leadSearch').addEventListener('input',renderMarketing);el('leadFilter').addEventListener('change',renderMarketing);
 
 function populateDashboard(user) {
   el('welcomeText').textContent = 'Signed in as ' + user.email;
