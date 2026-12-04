@@ -1218,13 +1218,13 @@ el('letterDemoGenerate').addEventListener('click',async()=>{
  const {data:{session},error}=await supabase.auth.getSession();if(error||!session?.access_token)throw Error();
  const res=await fetch('/api/protected-letter-preview',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({ids:[...demoSelected]}),cache:'no-store'});
  if(seq!==letterSeq)return;
- if(!res.ok){if(res.status===403)void refreshServiceGate();throw Error();}
+ if(!res.ok){const body=await res.json().catch(()=>null);const stages=['auth','billing','selection','logo-fetch','logo-conversion','font-resolution','raster-render'];const stage=stages.includes(body?.diagnostic)?body.diagnostic:'no-stage';if(res.status===403)void refreshServiceGate();throw new Error('HTTP '+res.status+' / '+stage);}
  const data=await res.json();if(seq!==letterSeq||!gateActive)return;
  if(!Array.isArray(data.letters)||!data.letters.length||data.letters.some(x=>!Array.isArray(x.pages)||!x.pages.length||x.pages.some(p=>typeof p!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p))))throw Error();
  for(const x of data.letters){demoDrafts.set(x.bureau,x.pages);const option=document.createElement('option');option.value=x.bureau;option.textContent=x.bureau+' ('+x.count+' items)';el('letterDemoBureau').append(option);}
  el('letterDemoReference').textContent='Protected preview · Ref '+data.reference+' · '+data.stamp;
  el('letterDemoOutput').classList.remove('hidden');showDemoDraft();el('letterDemoStatus').textContent='Protected fictional previews ready. Printing and downloading are not offered.';
- }catch{if(seq===letterSeq)el('letterDemoStatus').textContent='Unable to retrieve protected previews. Verify free preview access and try again.';}
+ }catch(err){if(seq===letterSeq){const detail=/^HTTP [0-9]{3} \/ (auth|billing|selection|logo-fetch|logo-conversion|font-resolution|raster-render|no-stage)$/.test(err?.message)?err.message:'CLIENT_RESPONSE_OR_NETWORK';el('letterDemoStatus').textContent='Protected preview unavailable. Development diagnostic: '+detail;}}
  finally{if(seq===letterSeq)el('letterDemoGenerate').disabled=false;}
 });
 el('letterDemoBureau').addEventListener('change',showDemoDraft);
