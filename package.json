@@ -2,6 +2,8 @@
   "name": "creditpilot-ai",
   "private": true,
   "dependencies": {
-    "@resvg/resvg-js": "2.6.2"
+    "@resvg/resvg-js": "2.6.2",
+    "@fontsource/roboto": "5.1.0",
+    "sharp": "0.33.5"
   }
 }
