@@ -834,7 +834,8 @@ footer {
 <div class="dashboard hidden" id="ownerView">
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
   <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer details are limited to account metadata.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div><div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
-  <div class="dashboard-grid">
+  <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
+<div class="dashboard-grid">
     <div class="metric">Registered accounts<strong id="ownerTotal">—</strong><small>Verified owner query</small></div>
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
     <div class="metric">Owner accounts<strong id="ownerCount">—</strong><small>Privileged access</small></div>
@@ -1111,6 +1112,42 @@ el('lobTrackingButton').addEventListener('click',async()=>{
     output.textContent=fields.join(' | ');
   }catch(e){output.textContent='Status lookup failed: '+e.message;}
   btn.disabled=false;
+});
+let securitySeq=0;
+function clearSecurity(){securitySeq++;el('securityRun').disabled=false;el('securityStatus').textContent='Not tested';el('securityResults').replaceChildren();}
+el('securityRun').addEventListener('click',async()=>{
+ const seq=++securitySeq,btn=el('securityRun'),status=el('securityStatus'),results=el('securityResults');
+ btn.disabled=true;results.replaceChildren();status.textContent='Checking owner permissions…';
+ let passed=0,failed=0,skipped=0;
+ const row=(name,state,detail)=>{if(seq!==securitySeq)return;const p=document.createElement('p');p.textContent=state+' — '+name+' · '+detail;p.style.margin='0';p.style.color=state==='PASS'?'#17643b':state==='FAIL'?'#a12626':'#536580';results.append(p);if(state==='PASS')passed++;else if(state==='FAIL')failed++;else skipped++;};
+ try{
+ const {data:{user},error:uerr}=await supabase.auth.getUser();
+ if(uerr||!user?.email_confirmed_at)throw Error();
+ const {data:owner,error:oerr}=await supabase.rpc('creditpilot_is_owner');
+ if(oerr||owner!==true)throw Error();
+ const {data:{session},error:serr}=await supabase.auth.getSession();
+ if(serr||!session?.access_token||session.user.id!==user.id)throw Error();
+ const {data:billing,error:berr}=await supabase.rpc('creditpilot_billing_preview_get');
+ if(berr)throw Error();
+ if(seq!==securitySeq)return;
+ const active=billing?.[0]?.status==='preview';
+ const call=async(method,token,ids)=>{const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;return fetch('/api/protected-letter-preview',{method,headers,...(method==='POST'?{body:JSON.stringify({ids})}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});};
+ const check=async(name,method,token,ids,expected)=>{if(seq!==securitySeq)return;try{const r=await call(method,token,ids);const body=await r.json().catch(()=>null);const ok=r.status===expected&&!!body&&typeof body.error==='string'&&!body.letters;row(name,ok?'PASS':'FAIL','HTTP '+r.status+' (expected '+expected+')');}catch{row(name,'FAIL','Request unavailable');}};
+ status.textContent='Running live checks…';
+ await check('No login','POST',null,[],401);
+ await check('Invalid token','POST','invalid-diagnostic-token',[],401);
+ await check('Unsupported HTTP method','GET',null,[],405);
+ if(active){
+ await check('Invalid selection with active preview','POST',session.access_token,[],400);
+ if(seq===securitySeq){try{const r=await call('POST',session.access_token,[fictionalDisputes[0].id]);const body=await r.json().catch(()=>null);const ok=r.status===200&&Array.isArray(body?.letters)&&body.letters.length>0&&body.letters.every(x=>Array.isArray(x.pages)&&x.pages.length>0&&x.pages.every(p=>typeof p==='string'&&p.startsWith('data:image/png;base64,')))&&typeof body.reference==='string'&&typeof body.stamp==='string';row('Active preview returns raster images',ok?'PASS':'FAIL','HTTP '+r.status);}catch{row('Active preview returns raster images','FAIL','Request unavailable');}}
+ row('Cancelled preview denial','SKIP','Cancel your own free preview and rerun');
+ }else{
+ await check('Inactive preview denial','POST',session.access_token,[fictionalDisputes[0].id],403);
+ row('Active preview and invalid selection','SKIP','Activate your own free preview and rerun');
+ }
+ if(seq===securitySeq)status.textContent=passed+' passed · '+failed+' failed · '+skipped+' skipped. Results apply only to this run.';
+ }catch{if(seq===securitySeq)status.textContent='Unable to verify owner permissions or subscription status.';}
+ finally{if(seq===securitySeq)btn.disabled=false;}
 });
 let mercurySequence=0;
 el('mercuryTest').addEventListener('click',async()=>{
@@ -1396,7 +1433,7 @@ el('refPartnerFilter').addEventListener('change',renderOwnerReferrals);
 el('ownerReferralRefresh').addEventListener('click',()=>void loadOwnerReferrals());
 
 let marketingRows=[],leadSequence=0;
-function clearMarketing(){mercurySequence++;el("mercuryStatus").textContent="Not tested";el("mercuryTest").disabled=false;leadSequence++;marketingRows=[];el('leadRows').replaceChildren();for(const id of ['leadTotal','leadToday','leadOptIn','leadNoOpt'])el(id).textContent='—';el('leadStatus').textContent='';el('leadSearch').value='';el('leadFilter').value='all';el('crmFilter').value='all';el('crmEditor').replaceChildren()}
+function clearMarketing(){clearSecurity();mercurySequence++;el("mercuryStatus").textContent="Not tested";el("mercuryTest").disabled=false;leadSequence++;marketingRows=[];el('leadRows').replaceChildren();for(const id of ['leadTotal','leadToday','leadOptIn','leadNoOpt'])el(id).textContent='—';el('leadStatus').textContent='';el('leadSearch').value='';el('leadFilter').value='all';el('crmFilter').value='all';el('crmEditor').replaceChildren()}
 function renderMarketing(){const opted=r=>r.marketing_consent===true&&!r.unsubscribed_at;const today=new Date().toDateString();el('leadTotal').textContent=marketingRows.length;el('leadToday').textContent=marketingRows.filter(r=>new Date(r.created_at).toDateString()===today).length;el('leadOptIn').textContent=marketingRows.filter(opted).length;el('leadNoOpt').textContent=marketingRows.filter(r=>!opted(r)).length;const q=el('leadSearch').value.trim().toLowerCase(),filter=el('leadFilter').value;const rows=crmMatching();el('leadRows').replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const v of [[r.first_name,r.last_name].join(' '),r.email,r.phone||'—',r.unsubscribed_at?'Unsubscribed':opted(r)?'Opted in':'Not opted in',new Date(r.created_at).toLocaleString(),r.lead_status||'new',r.follow_up_date||'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='button outline';btn.textContent='Manage';btn.addEventListener('click',()=>editCRM(r));td.append(btn);tr.append(td);el('leadRows').append(tr)}el('leadStatus').textContent=rows.length+' matching leads · '+marketingRows.length+' loaded';}
 async function loadMarketing(){clearMarketing();const seq=leadSequence;el('leadStatus').textContent='Checking owner permissions…';try{const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user?.email_confirmed_at)throw Error('Verified login required');const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');if(ownerError||allowed!==true)throw Error('Owner access required');const {data,error}=await supabase.rpc('creditpilot_owner_marketing_leads');if(error)throw error;if(seq!==leadSequence||el('ownerView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;marketingRows=Array.isArray(data)?data:[];renderMarketing()}catch{if(seq===leadSequence)el('leadStatus').textContent='Unable to load leads. Check owner permissions and database setup.'}}
 el('leadRefresh').addEventListener('click',()=>void loadMarketing());el('leadSearch').addEventListener('input',renderMarketing);el('leadFilter').addEventListener('change',renderMarketing);
