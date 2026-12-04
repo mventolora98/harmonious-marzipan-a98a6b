@@ -72,15 +72,18 @@ export default async function(req){
  if(!auth||!/^Bearer [^\s]+$/.test(auth))return reply({error:'Login required'},401);
  const base=Netlify.env.get('SUPABASE_URL'),key=Netlify.env.get('SUPABASE_ANON_KEY');
  if(!base||!key)return reply({error:'Configuration unavailable'},503);
+ let stage='auth';
  try{
  const headers={apikey:key,Authorization:auth,'Content-Type':'application/json'};
  const u=await fetch(base+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)});
  if(!u.ok)return reply({error:'Verified login required'},401);
  const user=await u.json();
  if(!user.email_confirmed_at)return reply({error:'Verified login required'},401);
+ stage='billing';
  const b=await fetch(base+'/rest/v1/rpc/creditpilot_billing_preview_get',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(8000)});
  if(!b.ok)return reply({error:'Access verification unavailable'},503);
  if((await b.json())?.[0]?.status!=='preview')return reply({error:'Activate free preview first'},403);
+ stage='selection';
  const raw=await req.text();if(raw.length>2048)return reply({error:'Invalid selection'},400);
  const {ids}=JSON.parse(raw);
  if(!Array.isArray(ids)||!ids.length||ids.length>5||ids.some(id=>!fictionalDisputes.some(x=>x.id===id)))return reply({error:'Invalid selection'},400);
@@ -88,12 +91,18 @@ export default async function(req){
  for(const x of fictionalDisputes.filter(x=>ids.includes(x.id))){if(!groups.has(x.bureau))groups.set(x.bureau,[]);groups.get(x.bureau).push(x);}
  const reference=createHash('sha256').update(String(user.id)).digest('hex').slice(0,12);
  const stamp=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
+ stage='logo-fetch';
  const asset=await fetch('https://development--harmonious-marzipan-a98a6b.netlify.app/creditpilot-logo.webp',{redirect:'error',signal:AbortSignal.timeout(6000)});
  if(!asset.ok)return reply({error:'Brand asset unavailable'},503);
  const bytes=Buffer.from(await asset.arrayBuffer());if(bytes.length>2000000)return reply({error:'Brand asset too large'},503);
+ stage='logo-conversion';
  const logo="data:image/png;base64,"+(await sharp(bytes).resize(300,300,{fit:"inside"}).png().toBuffer()).toString("base64");
+ stage='font-resolution';
+ require.resolve('@fontsource/roboto/files/roboto-latin-400-normal.woff');
+ require.resolve('@fontsource/roboto/files/roboto-latin-700-normal.woff');
+ stage='raster-render';
  const letters=Array.from(groups,([bureau,items])=>({bureau,count:items.length,pages:renderPages(composeDemoLetter(bureau,items),logo,reference,stamp)}));
  return reply({letters,reference,stamp});
- }catch{return reply({error:'Preview unavailable'},503);}
+ }catch(err){const code=typeof err?.code==='string'&&/^[A-Z0-9_]{1,60}$/.test(err.code)?err.code:'UNCLASSIFIED';console.error('Protected preview failure',JSON.stringify({stage,code}));return reply({error:'Preview unavailable',diagnostic:stage},503);}
 }
 export const config={path:'/api/protected-letter-preview',rateLimit:{action:'rate_limit',aggregateBy:'ip',windowSize:60,windowLimit:12}};
