@@ -680,6 +680,7 @@ footer {
     <div><div class="eyebrow">Your workspace</div><h2>Welcome to CreditPilot AI</h2><p id="welcomeText">Your secure customer preview.</p></div>
     <div class="owner-actions"><button class="button outline hidden" id="ownerOpen" type="button">Owner Console</button><button class="button outline" id="signOutButton" type="button">Sign Out</button></div>
   </div>
+  <div class="dashboard-panel hidden" id="serviceGate" role="status" aria-live="polite"><div class="demo-tag">FREE PREVIEW — NO PAYMENT REQUIRED</div><h3 id="serviceGateTitle">Checking service access…</h3><p id="serviceGateText">Billing and account settings remain available.</p><button type="button" class="button" id="serviceGateBilling">Open Billing &amp; Subscription</button> <a class="button outline" href="mailto:support@mycreditpilotai.com">Contact support</a></div>
   <nav class="dash-tabs" aria-label="Customer dashboard sections">
     <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
     <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button>
@@ -939,6 +940,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+ resetServiceGate();
  resetBilling();
   if(id!=="ownerView")clearMarketing();
   el('home').classList.add('hidden');
@@ -951,6 +953,7 @@ function showView(id) {
 }
 
 function showHome() {
+ resetServiceGate();
  resetBilling();
   clearMarketing();
   el('home').classList.remove('hidden');
@@ -1278,12 +1281,35 @@ demoPreview.addEventListener('click',()=>{
   demoPreview.disabled=true;
 });
 
+let gateSeq=0,gateActive=false;
+const gatedSections=new Set(['reports','disputes','mailing']);
+function renderServiceGate(state){
+ gateActive=state==='active';
+ el('serviceGate').classList.toggle('hidden',gateActive);
+ el('serviceGateTitle').textContent=state==='loading'?'Checking service access…':state==='error'?'Service access could not be verified':'Your new service previews are on hold';
+ el('serviceGateText').textContent=state==='loading'?'Checking your free preview subscription.':state==='error'?'Refresh billing to retry. No payment is required.':'Activate your free education preview in Billing to explore new service demos. No payment is required. Existing records, education, billing and support remain available.';
+ document.querySelectorAll('.dash-tab').forEach(tab=>{if(gatedSections.has(tab.dataset.panel)){tab.setAttribute('aria-disabled',String(!gateActive));tab.style.opacity=gateActive?'':'0.55';}});
+ if(!gateActive&&document.querySelector('.dash-panel:not(.hidden)')&&gatedSections.has(document.querySelector('.dash-panel:not(.hidden)').dataset.section))activateDashboardPanel('overview');
+}
+function resetServiceGate(){gateSeq++;renderServiceGate('loading');}
+async function refreshServiceGate(){
+ const seq=++gateSeq;
+ try{
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user?.email_confirmed_at)throw Error();
+ const {data,error}=await supabase.rpc('creditpilot_billing_preview_get');
+ if(error)throw error;
+ if(seq===gateSeq)renderServiceGate(data?.[0]?.status==='preview'?'active':'hold');
+ }catch{if(seq===gateSeq)renderServiceGate('error');}
+}
+el('serviceGateBilling').addEventListener('click',()=>activateDashboardPanel('billing'));
 let billingSeq=0;
 function resetBilling(){billingSeq++;el('billingPlan').textContent='—';el('billingState').textContent='—';el('billingUpdated').textContent='';el('billingNotice').textContent='';el('billingStart').disabled=true;el('billingCancel').disabled=true;}
-async function loadBilling(action){resetBilling();const seq=billingSeq;el('billingNotice').textContent='Loading subscription…';try{if(!supabase)throw Error();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user?.email_confirmed_at||seq!==billingSeq)throw Error();if(action){const {error}=await supabase.rpc('creditpilot_billing_preview_set',{p_action:action});if(error)throw error;}const {data,error}=await supabase.rpc('creditpilot_billing_preview_get');if(error)throw error;if(seq!==billingSeq)return;const row=data?.[0];const active=row?.status==='preview';el('billingPlan').textContent=active?'Education preview':'No active plan';el('billingState').textContent=active?'Preview active':row?.status==='cancelled'?'Cancelled':'Not enrolled';el('billingUpdated').textContent=row?.updated_at?'Last updated: '+new Date(row.updated_at).toLocaleString():'';el('billingStart').disabled=active;el('billingCancel').disabled=!active;el('billingNotice').textContent=action==='start'?'Free preview activated. No charge.':action==='cancel'?'Preview cancelled. No charge.':'No payment method required.';}catch{if(seq===billingSeq)el('billingNotice').textContent='Unable to load or update subscription. Please refresh and check your login.';}}
+async function loadBilling(action){resetBilling();const seq=billingSeq;el('billingNotice').textContent='Loading subscription…';try{if(!supabase)throw Error();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user?.email_confirmed_at||seq!==billingSeq)throw Error();if(action){const {error}=await supabase.rpc('creditpilot_billing_preview_set',{p_action:action});if(error)throw error;}const {data,error}=await supabase.rpc('creditpilot_billing_preview_get');if(error)throw error;if(seq!==billingSeq)return;const row=data?.[0];const active=row?.status==='preview';gateSeq++;renderServiceGate(active?'active':'hold');el('billingPlan').textContent=active?'Education preview':'No active plan';el('billingState').textContent=active?'Preview active':row?.status==='cancelled'?'Cancelled':'Not enrolled';el('billingUpdated').textContent=row?.updated_at?'Last updated: '+new Date(row.updated_at).toLocaleString():'';el('billingStart').disabled=active;el('billingCancel').disabled=!active;el('billingNotice').textContent=action==='start'?'Free preview activated. No charge.':action==='cancel'?'Preview cancelled. No charge.':'No payment method required.';}catch{if(seq===billingSeq){gateSeq++;renderServiceGate('error');el('billingNotice').textContent='Unable to load or update subscription. Please refresh and check your login.';}}}
 el('billingStart').addEventListener('click',()=>void loadBilling('start'));el('billingCancel').addEventListener('click',()=>{if(confirm('Cancel your free preview subscription?'))void loadBilling('cancel')});el('billingRefresh').addEventListener('click',()=>void loadBilling());
 
 function activateDashboardPanel(name) {
+ if(gatedSections.has(name)&&!gateActive){el('serviceGate').classList.remove('hidden');name='billing';}
  if(name==="billing")void loadBilling();else resetBilling();
   document.querySelectorAll('.dash-panel').forEach(panel => {
     panel.classList.toggle('hidden',panel.dataset.section !== name);
@@ -1410,6 +1436,8 @@ el('crmFilter').addEventListener('change',renderMarketing);
 el('crmExport').addEventListener('click',async()=>{const seq=leadSequence;try{const {data:allowed,error}=await supabase.rpc('creditpilot_is_owner');if(error||allowed!==true||seq!==leadSequence)return;const {data:fresh,error:readError}=await supabase.rpc('creditpilot_owner_marketing_leads');if(readError||seq!==leadSequence)return;marketingRows=Array.isArray(fresh)?fresh:[];renderMarketing();const rows=crmMatching().filter(r=>r.marketing_consent===true&&!r.unsubscribed_at);if(!rows.length){el('leadStatus').textContent='No matching opted-in leads to export.';return}if(!confirm('Download '+rows.length+' opted-in leads? Store this private file securely.'))return;const cell=v=>{let t=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(t)||/^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const csv=[['First name','Last name','Email','Status','Follow-up','Signup date'],...rows.map(r=>[r.first_name,r.last_name,r.email,r.lead_status,r.follow_up_date,r.created_at])].map(row=>row.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='creditpilot-opted-in-leads.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{el('leadStatus').textContent='Export unavailable.'}});
 
 function populateDashboard(user) {
+  resetServiceGate();
+  void refreshServiceGate();
   el('welcomeText').textContent = 'Signed in as ' + user.email;
   el('settingsEmail').textContent = user.email;
   el('settingsVerified').textContent = user.email_confirmed_at ? 'Verified' : 'Unverified';
