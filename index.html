@@ -1114,7 +1114,21 @@ el('mercuryTest').addEventListener('click',async()=>{
  const res=await fetch('/api/mercury-sandbox-invoices',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
  const data=await res.json();
  if(seq!==mercurySequence)return;
- if(!res.ok)throw Error('Connection failed (HTTP '+res.status+(Number.isInteger(data.upstreamStatus)?', Mercury '+data.upstreamStatus:'')+').');
+ if(!res.ok){
+ const messages={
+ TOKEN_MISSING:'Mercury token is missing at runtime.',
+ TOKEN_FORMAT:'Mercury token contains invalid formatting.',
+ BOTH_AUTH_METHODS_REJECTED:'Mercury rejected both authentication methods.',
+ ACCESS_FORBIDDEN:'Mercury denied access.',
+ RATE_LIMITED:'Mercury rate limit reached.',
+ UPSTREAM_ERROR:'Mercury returned an unexpected error.',
+ IP_RESTRICTION_REPORTED:'Mercury reported an IP restriction.',
+ SUBSCRIPTION_REPORTED:'Mercury reported a subscription restriction.',
+ PERMISSION_REPORTED:'Mercury reported insufficient permissions.'
+ };
+ const diagnostic=Object.hasOwn(messages,data.diagnostic)?messages[data.diagnostic]:data.error==='Authentication configuration missing'?'Supabase backend configuration missing.':'No specific diagnostic returned.';
+ throw Error('Connection failed (HTTP '+res.status+(Number.isInteger(data.upstreamStatus)?', Mercury '+data.upstreamStatus:'')+'). '+diagnostic);
+ }
  if(data.mode!=='sandbox'||!Array.isArray(data.invoices))throw Error('Unexpected response.');
  status.textContent='Connected to Mercury sandbox. '+data.invoices.length+' invoice(s) retrieved'+(data.hasMore?' (more available)':'')+'. No real payments.';
  }catch(e){if(seq===mercurySequence)status.textContent=e.message||'Connection failed.';}
