@@ -687,7 +687,7 @@ footer {
     <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
     <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
     <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
-    <button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
+    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
   </nav>
   <div class="dash-panel" data-section="overview">
     <div class="dash-banner"><span class="dash-pill">Preview account</span><h3>Your credit journey starts with understanding.</h3><p>Explore educational resources and see how future CreditPilot AI tools will be organized.</p></div>
@@ -820,7 +820,7 @@ footer {
       <p class="dash-small">Feedback is saved to the development Supabase database and is visible only to authorized owners. Do not include sensitive information.</p>
     </div>
   </div>
-  <div class="dash-panel hidden" data-section="settings">
+  <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div></div><div class="dash-panel hidden" data-section="settings">
     <div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. This preview does not store credit report data.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
   </div>
 </div>
@@ -939,6 +939,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+ resetBilling();
   if(id!=="ownerView")clearMarketing();
   el('home').classList.add('hidden');
   el('portal').classList.remove('hidden');
@@ -950,6 +951,7 @@ function showView(id) {
 }
 
 function showHome() {
+ resetBilling();
   clearMarketing();
   el('home').classList.remove('hidden');
   el('portal').classList.add('hidden');
@@ -1246,7 +1248,13 @@ demoPreview.addEventListener('click',()=>{
   demoPreview.disabled=true;
 });
 
+let billingSeq=0;
+function resetBilling(){billingSeq++;el('billingPlan').textContent='—';el('billingState').textContent='—';el('billingUpdated').textContent='';el('billingNotice').textContent='';el('billingStart').disabled=true;el('billingCancel').disabled=true;}
+async function loadBilling(action){resetBilling();const seq=billingSeq;el('billingNotice').textContent='Loading subscription…';try{if(!supabase)throw Error();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user?.email_confirmed_at||seq!==billingSeq)throw Error();if(action){const {error}=await supabase.rpc('creditpilot_billing_preview_set',{p_action:action});if(error)throw error;}const {data,error}=await supabase.rpc('creditpilot_billing_preview_get');if(error)throw error;if(seq!==billingSeq)return;const row=data?.[0];const active=row?.status==='preview';el('billingPlan').textContent=active?'Education preview':'No active plan';el('billingState').textContent=active?'Preview active':row?.status==='cancelled'?'Cancelled':'Not enrolled';el('billingUpdated').textContent=row?.updated_at?'Last updated: '+new Date(row.updated_at).toLocaleString():'';el('billingStart').disabled=active;el('billingCancel').disabled=!active;el('billingNotice').textContent=action==='start'?'Free preview activated. No charge.':action==='cancel'?'Preview cancelled. No charge.':'No payment method required.';}catch{if(seq===billingSeq)el('billingNotice').textContent='Unable to load or update subscription. Please refresh and check your login.';}}
+el('billingStart').addEventListener('click',()=>void loadBilling('start'));el('billingCancel').addEventListener('click',()=>{if(confirm('Cancel your free preview subscription?'))void loadBilling('cancel')});el('billingRefresh').addEventListener('click',()=>void loadBilling());
+
 function activateDashboardPanel(name) {
+ if(name==="billing")void loadBilling();else resetBilling();
   document.querySelectorAll('.dash-panel').forEach(panel => {
     panel.classList.toggle('hidden',panel.dataset.section !== name);
   });
