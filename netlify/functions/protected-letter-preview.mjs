@@ -1,3 +1,6 @@
+import sharp from 'sharp';
+import { createRequire } from 'node:module';
+const require=createRequire(import.meta.url);
 import { Resvg } from '@resvg/resvg-js';
 import { createHash } from 'node:crypto';
 const fictionalDisputes=[
@@ -55,9 +58,9 @@ function renderPages(letter,logo,reference,stamp){
  const pages=[];
  for(let offset=0;offset<lines.length;offset+=40){
   const body=lines.slice(offset,offset+40).map((line,i)=>'<text x="60" y="'+(110+i*24)+'" font-size="17" fill="#172c49">'+esc(line)+'</text>').join('');
-  const marks=[200,520,840].map(y=>'<g transform="translate(420 '+y+') rotate(-23)" opacity="0.19"><image href="'+logo+'" x="-65" y="-100" width="130" height="90"/><text text-anchor="middle" y="20" font-size="34" font-weight="bold" fill="#164c91">CREDITPILOT AI</text><text text-anchor="middle" y="48" font-size="21" fill="#164c91">PREVIEW ONLY — NOT FOR SUBMISSION</text><text text-anchor="middle" y="70" font-size="16" fill="#164c91">'+esc(reference+' · '+stamp)+'</text></g>').join('');
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1140" viewBox="0 0 840 1140"><rect width="840" height="1140" fill="white"/><g font-family="DejaVu Sans, sans-serif"><text x="60" y="45" font-size="24" font-weight="bold" fill="#0d2d60">CreditPilot AI | Protected sample</text><text x="60" y="72" font-size="14" fill="#536580">'+esc(reference+' · '+stamp)+'</text>'+body+marks+'<text x="60" y="1110" font-size="14" fill="#536580">© 2026 CreditPilot AI LLC · Fictional preview · Page '+(pages.length+1)+'</text></g></svg>';
-  pages.push('data:image/png;base64,'+new Resvg(svg,{font:{loadSystemFonts:true}}).render().asPng().toString('base64'));
+  const marks=[200,520,840].map(y=>'<g transform="translate(420 '+y+') rotate(-23)" opacity="0.19"><image xlink:href="'+logo+'" x="-65" y="-100" width="130" height="90"/><text text-anchor="middle" y="20" font-size="34" font-weight="bold" fill="#164c91">CREDITPILOT AI</text><text text-anchor="middle" y="48" font-size="21" fill="#164c91">PREVIEW ONLY — NOT FOR SUBMISSION</text><text text-anchor="middle" y="70" font-size="16" fill="#164c91">'+esc(reference+' · '+stamp)+'</text></g>').join('');
+  const svg='<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="840" height="1140" viewBox="0 0 840 1140"><rect width="840" height="1140" fill="white"/><g font-family="Roboto"><text x="60" y="45" font-size="24" font-weight="bold" fill="#0d2d60">CreditPilot AI | Protected sample</text><text x="60" y="72" font-size="14" fill="#536580">'+esc(reference+' · '+stamp)+'</text>'+body+marks+'<text x="60" y="1110" font-size="14" fill="#536580">© 2026 CreditPilot AI LLC · Fictional preview · Page '+(pages.length+1)+'</text></g></svg>';
+  pages.push('data:image/png;base64,'+new Resvg(svg,{font:{loadSystemFonts:false,fontFiles:[require.resolve("@fontsource/roboto/files/roboto-latin-400-normal.woff"),require.resolve("@fontsource/roboto/files/roboto-latin-700-normal.woff")],defaultFontFamily:"Roboto"}}).render().asPng().toString('base64'));
  }
  return pages;
 }
@@ -88,7 +91,7 @@ export default async function(req){
  const asset=await fetch('https://development--harmonious-marzipan-a98a6b.netlify.app/creditpilot-logo.webp',{redirect:'error',signal:AbortSignal.timeout(6000)});
  if(!asset.ok)return reply({error:'Brand asset unavailable'},503);
  const bytes=Buffer.from(await asset.arrayBuffer());if(bytes.length>2000000)return reply({error:'Brand asset too large'},503);
- const logo='data:image/webp;base64,'+bytes.toString('base64');
+ const logo="data:image/png;base64,"+(await sharp(bytes).resize(300,300,{fit:"inside"}).png().toBuffer()).toString("base64");
  const letters=Array.from(groups,([bureau,items])=>({bureau,count:items.length,pages:renderPages(composeDemoLetter(bureau,items),logo,reference,stamp)}));
  return reply({letters,reference,stamp});
  }catch{return reply({error:'Preview unavailable'},503);}
