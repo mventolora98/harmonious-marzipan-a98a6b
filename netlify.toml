@@ -1,0 +1,3 @@
+[functions."protected-letter-preview"]
+  external_node_modules = ["@fontsource/roboto", "@resvg/resvg-js", "sharp"]
+  included_files = ["node_modules/@fontsource/roboto/files/roboto-latin-400-normal.woff", "node_modules/@fontsource/roboto/files/roboto-latin-700-normal.woff"]
