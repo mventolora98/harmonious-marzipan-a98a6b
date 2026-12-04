@@ -1,3 +1,5 @@
+import opentype from 'opentype.js';
+import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
@@ -49,18 +51,26 @@ function composeDemoLetter(bureau,items){
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 function renderPages(letter,logo,reference,stamp){
+ const load=weight=>{const bytes=readFileSync(require.resolve('@fontsource/roboto/files/roboto-latin-'+weight+'-normal.woff'));return opentype.parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));};
+ const regular=load(400),bold=load(700);
+ const draw=(value,x,y,size,color,center=false,heavy=false)=>{
+  const font=heavy?bold:regular;
+  if(center)x-=font.getAdvanceWidth(value,size)/2;
+  const path=font.getPath(value,x,y,size);
+  path.fill=color;return path.toSVG(2);
+ };
  const lines=letter.split('\n').flatMap(line=>{
   if(!line)return [''];
   const out=[];let row='';
-  for(const word of line.split(' ')){if(row&&row.length+word.length+1>76){out.push(row);row=word;}else row+=(row?' ':'')+word;}
+  for(const word of line.split(' ')){const next=row?row+' '+word:word;if(row&&regular.getAdvanceWidth(next,18)>720){out.push(row);row=word;}else row=next;}
   if(row)out.push(row);return out;
  });
  const pages=[];
  for(let offset=0;offset<lines.length;offset+=40){
-  const body=lines.slice(offset,offset+40).map((line,i)=>'<text x="60" y="'+(110+i*24)+'" font-size="17" fill="#172c49">'+esc(line)+'</text>').join('');
-  const marks=[200,520,840].map(y=>'<g transform="translate(420 '+y+') rotate(-23)" opacity="0.19"><image xlink:href="'+logo+'" x="-65" y="-100" width="130" height="90"/><text text-anchor="middle" y="20" font-size="34" font-weight="bold" fill="#164c91">CREDITPILOT AI</text><text text-anchor="middle" y="48" font-size="21" fill="#164c91">PREVIEW ONLY — NOT FOR SUBMISSION</text><text text-anchor="middle" y="70" font-size="16" fill="#164c91">'+esc(reference+' · '+stamp)+'</text></g>').join('');
-  const svg='<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="840" height="1140" viewBox="0 0 840 1140"><rect width="840" height="1140" fill="white"/><g font-family="Roboto"><text x="60" y="45" font-size="24" font-weight="bold" fill="#0d2d60">CreditPilot AI | Protected sample</text><text x="60" y="72" font-size="14" fill="#536580">'+esc(reference+' · '+stamp)+'</text>'+body+marks+'<text x="60" y="1110" font-size="14" fill="#536580">© 2026 CreditPilot AI LLC · Fictional preview · Page '+(pages.length+1)+'</text></g></svg>';
-  pages.push('data:image/png;base64,'+new Resvg(svg,{font:{loadSystemFonts:false,fontFiles:[require.resolve("@fontsource/roboto/files/roboto-latin-400-normal.woff"),require.resolve("@fontsource/roboto/files/roboto-latin-700-normal.woff")],defaultFontFamily:"Roboto"}}).render().asPng().toString('base64'));
+  const body=lines.slice(offset,offset+40).map((line,i)=>draw(line,60,110+i*24,18,'#172c49')).join('');
+  const marks=[200,520,840].map(y=>'<g transform="translate(420 '+y+') rotate(-23)" opacity="0.27"><image xlink:href="'+logo+'" x="-100" y="-125" width="200" height="130"/>'+draw('CREDITPILOT AI',0,30,34,'#164c91',true,true)+draw('PREVIEW ONLY - NOT FOR SUBMISSION',0,58,21,'#164c91',true)+draw(reference+' · '+stamp,0,80,16,'#164c91',true)+'</g>').join('');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="840" height="1140" viewBox="0 0 840 1140"><rect width="840" height="1140" fill="white"/>'+draw('CreditPilot AI | Protected sample',60,45,24,'#0d2d60',false,true)+draw(reference+' · '+stamp,60,72,14,'#536580')+body+marks+draw('© 2026 CreditPilot AI LLC · Fictional preview · Page '+(pages.length+1),60,1110,14,'#536580')+'</svg>';
+  pages.push('data:image/png;base64,'+new Resvg(svg,{font:{loadSystemFonts:false}}).render().asPng().toString('base64'));
  }
  return pages;
 }
