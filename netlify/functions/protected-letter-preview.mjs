@@ -1,3 +1,5 @@
+import { Resvg } from '@resvg/resvg-js';
+import { createHash } from 'node:crypto';
 const fictionalDisputes=[
  {id:'ex1',bureau:'Experian',creditor:'Example Bank',account:'XXXX-1042',issue:'Balance discrepancy',reported:'$2,450 balance on sample report dated November 1, 2026',evidence:'Fictional statement dated October 28, 2026 shows $1,250; intervening activity and reporting cutoff require verification',request:'Verify the balance as of the reporting date and correct it if inaccurate or incomplete.',metro:'Potential balance / reporting-date consistency question; no Metro 2 field-level determination.'},
  {id:'ex2',bureau:'Experian',creditor:'Sample Card Co.',account:'XXXX-2077',issue:'Potential incorrect late payment',reported:'30 days late for September 2026',evidence:'Fictional payment receipt shows payment submitted before the contractual due date; posting and grace-period terms require review',request:'Investigate payment dates and contractual terms, then correct the payment history if inaccurate.',metro:'Potential payment-history / payment-rating consistency question; no violation established.'},
@@ -41,6 +43,24 @@ function composeDemoLetter(bureau,items){
  return lines.join('\n');
 }
 
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function renderPages(letter,logo,reference,stamp){
+ const lines=letter.split('\n').flatMap(line=>{
+  if(!line)return [''];
+  const out=[];let row='';
+  for(const word of line.split(' ')){if(row&&row.length+word.length+1>76){out.push(row);row=word;}else row+=(row?' ':'')+word;}
+  if(row)out.push(row);return out;
+ });
+ const pages=[];
+ for(let offset=0;offset<lines.length;offset+=40){
+  const body=lines.slice(offset,offset+40).map((line,i)=>'<text x="60" y="'+(110+i*24)+'" font-size="17" fill="#172c49">'+esc(line)+'</text>').join('');
+  const marks=[200,520,840].map(y=>'<g transform="translate(420 '+y+') rotate(-23)" opacity="0.19"><image href="'+logo+'" x="-65" y="-100" width="130" height="90"/><text text-anchor="middle" y="20" font-size="34" font-weight="bold" fill="#164c91">CREDITPILOT AI</text><text text-anchor="middle" y="48" font-size="21" fill="#164c91">PREVIEW ONLY — NOT FOR SUBMISSION</text><text text-anchor="middle" y="70" font-size="16" fill="#164c91">'+esc(reference+' · '+stamp)+'</text></g>').join('');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1140" viewBox="0 0 840 1140"><rect width="840" height="1140" fill="white"/><g font-family="DejaVu Sans, sans-serif"><text x="60" y="45" font-size="24" font-weight="bold" fill="#0d2d60">CreditPilot AI | Protected sample</text><text x="60" y="72" font-size="14" fill="#536580">'+esc(reference+' · '+stamp)+'</text>'+body+marks+'<text x="60" y="1110" font-size="14" fill="#536580">© 2026 CreditPilot AI LLC · Fictional preview · Page '+(pages.length+1)+'</text></g></svg>';
+  pages.push('data:image/png;base64,'+new Resvg(svg,{font:{loadSystemFonts:true}}).render().asPng().toString('base64'));
+ }
+ return pages;
+}
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 export default async function(req){
  if(new URL(req.url).hostname!=='development--harmonious-marzipan-a98a6b.netlify.app')return reply({error:'Not found'},404);
@@ -63,8 +83,14 @@ export default async function(req){
  if(!Array.isArray(ids)||!ids.length||ids.length>5||ids.some(id=>!fictionalDisputes.some(x=>x.id===id)))return reply({error:'Invalid selection'},400);
  const groups=new Map();
  for(const x of fictionalDisputes.filter(x=>ids.includes(x.id))){if(!groups.has(x.bureau))groups.set(x.bureau,[]);groups.get(x.bureau).push(x);}
- const reference=String(user.id).slice(0,8);
- return reply({letters:Array.from(groups,([bureau,items])=>({bureau,count:items.length,letter:'CREDITPILOT AI — PROTECTED PREVIEW — REF '+reference+'\n\n'+composeDemoLetter(bureau,items)})),reference});
+ const reference=createHash('sha256').update(String(user.id)).digest('hex').slice(0,12);
+ const stamp=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const asset=await fetch('https://development--harmonious-marzipan-a98a6b.netlify.app/creditpilot-logo.webp',{redirect:'error',signal:AbortSignal.timeout(6000)});
+ if(!asset.ok)return reply({error:'Brand asset unavailable'},503);
+ const bytes=Buffer.from(await asset.arrayBuffer());if(bytes.length>2000000)return reply({error:'Brand asset too large'},503);
+ const logo='data:image/webp;base64,'+bytes.toString('base64');
+ const letters=Array.from(groups,([bureau,items])=>({bureau,count:items.length,pages:renderPages(composeDemoLetter(bureau,items),logo,reference,stamp)}));
+ return reply({letters,reference,stamp});
  }catch{return reply({error:'Preview unavailable'},503);}
 }
 export const config={path:'/api/protected-letter-preview',rateLimit:{action:'rate_limit',aggregateBy:'ip',windowSize:60,windowLimit:12}};
