@@ -371,6 +371,10 @@ footer {
 .letter-watermark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-25deg);opacity:.18;pointer-events:none;z-index:2;color:#0d2d60;font-size:clamp(20px,5vw,40px);text-align:center}
 .letter-watermark img{width:45%;max-width:240px}.letter-watermark small{font-size:.45em}
 @media print{#letterDemoOutput{display:none!important}}
+#letterDemoEditor img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+#letterDemoEditor img+img{border-top:8px solid #e5edf7}
+#letterPrivacy.privacy-hidden #letterDemoEditor{visibility:hidden}
+#letterPrivacy.privacy-hidden::after{content:'Preview hidden for privacy';position:absolute;inset:0;display:grid;place-items:center;background:#e9eef6;color:#153565;font-weight:700}
 </style>
 </head>
 
@@ -723,7 +727,7 @@ footer {
 <label for="letterDemoBureau"><strong>Review letter for:</strong></label>
 <select id="letterDemoBureau" style="display:block;width:100%;max-width:360px;padding:12px;margin:10px 0;border:1px solid #ccd8e9;border-radius:8px"></select>
 <strong>Protected sample letter — read only</strong>
-<div class="protected-letter"><pre id="letterDemoEditor" tabindex="0" aria-label="Fictional sample letter"></pre><div class="letter-watermark" aria-hidden="true"><img src="creditpilot-logo.webp" alt=""><strong>PREVIEW ONLY</strong><small>NOT FOR SUBMISSION</small></div></div>
+<div class="protected-letter" id="letterPrivacy"><div id="letterDemoEditor" aria-label="Watermarked fictional sample letter pages"></div></div><p class="dash-small">For privacy, previews are obscured when this tab loses focus. Contact support for accessible preview assistance.</p>
 <p id="letterDemoReference" class="dash-small"></p><p class="dash-small">© 2026 CreditPilot AI LLC. Sample previews are not offered for download, printing or mailing. Browser restrictions cannot prevent all copying or screenshots.</p>
 </div>
 <p class="dash-small">Production use will require verified facts, customer approval, appropriate legal review, secure document storage, and a permitted mailing integration. Disputing accurate information does not require its removal.</p>
@@ -1196,7 +1200,16 @@ fictionalDisputes.forEach(item=>{
 });
 let letterSeq=0;
 function clearProtectedLetters(){letterSeq++;demoDrafts.clear();el('letterDemoEditor').textContent='';el('letterDemoReference').textContent='';el('letterDemoBureau').replaceChildren();el('letterDemoOutput').classList.add('hidden');el('letterDemoGenerate').disabled=false;}
-function showDemoDraft(){el('letterDemoEditor').textContent=demoDrafts.get(el('letterDemoBureau').value)||'';}
+function showDemoDraft(){
+ const target=el('letterDemoEditor');target.replaceChildren();
+ const pages=demoDrafts.get(el('letterDemoBureau').value)||[];
+ pages.forEach((src,i)=>{const img=document.createElement('img');img.src=src;img.alt='Watermarked fictional letter, page '+(i+1)+' of '+pages.length;img.draggable=false;img.decoding='async';target.append(img);});
+}
+function updateLetterPrivacy(){el('letterPrivacy').classList.toggle('privacy-hidden',document.hidden||!document.hasFocus());}
+document.addEventListener('visibilitychange',updateLetterPrivacy);
+window.addEventListener('blur',updateLetterPrivacy);
+window.addEventListener('focus',()=>{updateLetterPrivacy();if(!el('letterDemoOutput').classList.contains('hidden'))void refreshServiceGate();});
+updateLetterPrivacy();
 el('letterDemoGenerate').addEventListener('click',async()=>{
  clearProtectedLetters();const seq=letterSeq;
  if(!gateActive||!demoSelected.size){el('letterDemoStatus').textContent='Activate free preview and select fictional accounts.';return;}
@@ -1207,9 +1220,9 @@ el('letterDemoGenerate').addEventListener('click',async()=>{
  if(seq!==letterSeq)return;
  if(!res.ok){if(res.status===403)void refreshServiceGate();throw Error();}
  const data=await res.json();if(seq!==letterSeq||!gateActive)return;
- if(!Array.isArray(data.letters))throw Error();
- for(const x of data.letters){demoDrafts.set(x.bureau,x.letter);const option=document.createElement('option');option.value=x.bureau;option.textContent=x.bureau+' ('+x.count+' items)';el('letterDemoBureau').append(option);}
- el('letterDemoReference').textContent='Protected preview · Ref '+data.reference;
+ if(!Array.isArray(data.letters)||!data.letters.length||data.letters.some(x=>!Array.isArray(x.pages)||!x.pages.length||x.pages.some(p=>typeof p!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p))))throw Error();
+ for(const x of data.letters){demoDrafts.set(x.bureau,x.pages);const option=document.createElement('option');option.value=x.bureau;option.textContent=x.bureau+' ('+x.count+' items)';el('letterDemoBureau').append(option);}
+ el('letterDemoReference').textContent='Protected preview · Ref '+data.reference+' · '+data.stamp;
  el('letterDemoOutput').classList.remove('hidden');showDemoDraft();el('letterDemoStatus').textContent='Protected fictional previews ready. Printing and downloading are not offered.';
  }catch{if(seq===letterSeq)el('letterDemoStatus').textContent='Unable to retrieve protected previews. Verify free preview access and try again.';}
  finally{if(seq===letterSeq)el('letterDemoGenerate').disabled=false;}
