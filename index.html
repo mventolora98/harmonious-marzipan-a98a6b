@@ -915,6 +915,12 @@ footer {
 import { createClient } from
   'https://esm.sh/@supabase/supabase-js@2';
 
+const recoveryHash=new URLSearchParams(location.hash.slice(1));
+const recoveryQuery=new URLSearchParams(location.search);
+const recoveryRequested=recoveryQuery.get('recovery')==='1'||recoveryHash.get('type')==='recovery';
+const recoveryError=recoveryHash.has('error')||recoveryQuery.has('error');
+let recoveryVerified=false;
+let recoveryPending=recoveryRequested;
 const config = window.CREDITPILOT_CONFIG;
 const configured = Boolean(
   config?.supabaseUrl && config?.supabaseAnonKey
@@ -978,11 +984,13 @@ function showLogin() {
 }
 
 async function showPortal() {
+  if(recoveryPending){if(recoveryVerified)showView('updatePasswordView');return;}
   if (!supabase) {
     showLogin();
     return;
   }
   const {data,error} = await supabase.auth.getUser();
+  if(recoveryPending)return;
   if (!error && data.user && data.user.email_confirmed_at) {
     showView('dashboardView');
     populateDashboard(data.user);
@@ -1500,7 +1508,7 @@ el('settingsReset').addEventListener('click',async() => {
     const {data:{user},error:userError}=await supabase.auth.getUser();
     if (userError || !user?.email) throw Error('Please sign in again.');
     const {error}=await supabase.auth.resetPasswordForEmail(user.email,{
-      redirectTo:location.origin+location.pathname+'#portal'
+      redirectTo:location.origin+location.pathname+'?recovery=1'
     });
     if (error) throw error;
     msg('If your account is eligible, a password reset email will be sent.');
@@ -1633,7 +1641,7 @@ el('resetForm').addEventListener('submit',e => {
         el('resetEmail').value.trim(),
         {
           redirectTo:
-            location.origin + location.pathname + '#portal'
+            location.origin + location.pathname + '?recovery=1'
         }
       );
     if (error) throw error;
@@ -1650,11 +1658,16 @@ el('updatePasswordForm').addEventListener('submit',e => {
     if (!supabase) {
       throw Error('Supabase is not configured.');
     }
+    if(!recoveryVerified||!recoveryPending)throw Error('Request a fresh password reset link.');
     const {error} = await supabase.auth.updateUser({
       password:el('newPassword').value
     });
     if (error) throw error;
     el('updatePasswordForm').reset();
+    recoveryVerified=false;recoveryPending=false;
+    history.replaceState(null,'',location.pathname);
+    const {error:logoutError}=await supabase.auth.signOut();
+    if(logoutError){showLogin();throw Error('Password updated, but sign-out failed. Close this browser and sign out before continuing.');}
     showLogin();
     msg('Password updated. Please sign in with your new password.');
   });
@@ -1675,6 +1688,7 @@ el('signOutButton').addEventListener('click',async() => {
 if (supabase) {
   supabase.auth.onAuthStateChange(event => {
     if (event === 'PASSWORD_RECOVERY') {
+      recoveryVerified=true;recoveryPending=true;
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
@@ -1690,7 +1704,12 @@ if (supabase) {
   });
 }
 
-if (
+if(recoveryRequested||recoveryError){
+  showView('resetView');
+  msg('Verifying your password reset link…');
+  if(supabase){void supabase.auth.getSession().then(()=>{if(recoveryVerified){showView('updatePasswordView');return;}recoveryPending=false;history.replaceState(null,'',location.pathname);showView('resetView');msg('This reset link could not be verified. Request a new password reset email.',true);}).catch(()=>{recoveryPending=false;showView('resetView');msg('Unable to verify reset link. Request a new email.',true);});}
+  else{recoveryPending=false;msg('Password recovery is unavailable.',true);}
+} else if (
   location.hash === '#portal' ||
   location.hash.includes('access_token') ||
   location.hash.includes('error=')
