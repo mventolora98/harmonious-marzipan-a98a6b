@@ -90,9 +90,9 @@ export default async function(req){
  const user=await u.json();
  if(!user.email_confirmed_at)return reply({error:'Verified login required'},401);
  stage='billing';
- const b=await fetch(base+'/rest/v1/rpc/creditpilot_billing_preview_get',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(8000)});
+ const b=await fetch(base+'/rest/v1/rpc/creditpilot_service_access_get',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(8000)});
  if(!b.ok)return reply({error:'Access verification unavailable'},503);
- if((await b.json())?.[0]?.status!=='preview')return reply({error:'Activate free preview first'},403);
+ if((await b.json())?.[0]?.allowed!==true)return reply({error:'Service preview access is unavailable'},403);
  stage='selection';
  const raw=await req.text();if(raw.length>2048)return reply({error:'Invalid selection'},400);
  const {ids}=JSON.parse(raw);
