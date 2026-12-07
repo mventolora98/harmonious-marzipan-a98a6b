@@ -1003,6 +1003,17 @@ async function showPortal() {
   }
 }
 
+if(location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app'){
+ const panel=document.createElement('div'),button=document.createElement('button'),output=document.createElement('p');
+ button.type='button';button.textContent='Run customer permission checks';output.setAttribute('role','status');panel.append(button,output);el('dashboardView').append(panel);
+ button.onclick=async()=>{button.disabled=true;output.textContent='Checking…';try{
+ const {data:{user},error}=await supabase.auth.getUser();if(error||!user?.email_confirmed_at)throw Error('Verified login required');
+ const owner=await supabase.rpc('creditpilot_is_owner');if(owner.error||owner.data!==false)throw Error('Use a non-owner account.');
+ const checks=[['Customer list','creditpilot_owner_service_access_list',{}],['Audit history','creditpilot_owner_service_access_history',{p_user_id:user.id}],['Administrative update','creditpilot_owner_service_access_set',{p_user_id:null,p_suspended:null,p_note:''}]];
+ const results=[];for(const [label,fn,args] of checks){const res=await supabase.rpc(fn,args);results.push(label+': '+(res.error?.code==='42501'?'PASS — permission denied':'FAIL — expected permission denial'));}
+ output.textContent=results.join(' | ');
+ }catch(e){output.textContent=e.message||'Test unavailable';}finally{button.disabled=false;}};
+}
 let ownerCheckSequence=0;
 async function checkOwnerAccess() {
   const seq=++ownerCheckSequence;
