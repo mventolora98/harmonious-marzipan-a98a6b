@@ -101,6 +101,26 @@ h1 em { color:var(--blue);font-style:normal; }
   margin-top:28px;
 }
 section { padding:85px 0; }
+#satisfaction { background:#f5f8fd;scroll-margin-top:90px; }
+.satisfaction-hero { display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;align-items:center;background:var(--navy);color:white;padding:clamp(24px,5vw,54px);border-radius:22px; }
+.satisfaction-hero h2 { font-size:clamp(29px,4.6vw,47px);letter-spacing:-1.2px;line-height:1.15;margin:13px 0 17px; }
+.satisfaction-hero p { color:#dceaff;line-height:1.65;font-size:17px;margin:0;max-width:630px; }
+.satisfaction-label { color:#dceaff;font-size:13px;font-weight:700;letter-spacing:.03em; }
+.satisfaction-notice { border:1px solid #6683aa;border-radius:14px;padding:22px;background:#173b70; }
+.satisfaction-notice h3 { color:white;margin:0 0 10px;font-size:20px; }
+.satisfaction-notice p { font-size:14px; }
+.satisfaction-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0; }
+.satisfaction-grid .card { padding:24px; }
+.satisfaction-grid h3 { margin:0 0 10px;line-height:1.3; }
+.satisfaction-grid p { margin:0; }
+.satisfaction-details { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px; }
+.satisfaction-details .card { padding:24px; }
+.satisfaction-details h3 { margin:0 0 14px; }
+.satisfaction-details ol,.satisfaction-details ul { margin:0;padding-left:22px;line-height:1.65;color:var(--muted); }
+.satisfaction-details li+li { margin-top:10px; }
+.satisfaction-help { border-top:1px solid #dbe6f5;margin-top:28px;padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap; }
+.satisfaction-help p { margin:5px 0;color:var(--muted);line-height:1.6;max-width:690px; }
+@media(max-width:760px){.satisfaction-hero,.satisfaction-grid,.satisfaction-details{grid-template-columns:1fr;gap:14px}.satisfaction-hero{padding:24px}.satisfaction-grid .card,.satisfaction-details .card{padding:20px}.satisfaction-help .button{max-width:100%;white-space:normal}}
 .eyebrow {
   color:var(--blue);
   text-transform:uppercase;
@@ -388,6 +408,7 @@ footer {
     <nav class="links">
       <a class="hide" href="#features" data-home>Features</a>
       <a class="hide" href="#about" data-home>About</a>
+      <a class="hide hidden" href="#satisfaction" data-home data-satisfaction-preview>Our Promise</a>
       <a href="#contact" data-home>Contact</a>
       <a class="button outline" href="#portal" id="portalLink">
         Client Portal
@@ -528,6 +549,51 @@ footer {
       or other sensitive financial information through
       this website.
     </p>
+  </div>
+</section>
+
+<section id="satisfaction" class="hidden" data-satisfaction-preview aria-labelledby="satisfaction-title">
+  <div class="wrap">
+    <div class="satisfaction-hero">
+      <div>
+        <div class="satisfaction-label">Proposed customer policy · Development preview</div>
+        <h2 id="satisfaction-title">Service Satisfaction Guarantee</h2>
+        <p>We're designing the CreditPilot Promise around straightforward service, dependable tools, and responsive support. If something in the platform isn't working as expected, we want customers to have a clear path to get help.</p>
+      </div>
+      <aside class="satisfaction-notice" aria-label="Policy status">
+        <h3>Policy not active yet</h3>
+        <p>This is a proposal, not an enforceable guarantee or refund offer. The current preview is free and no paid plans are available. Final coverage, eligibility and any refund terms are pending approval and applicable review.</p>
+      </aside>
+    </div>
+    <h3 style="font-size:24px;margin:30px 0 0">What the proposed policy would cover</h3>
+    <div class="satisfaction-grid">
+      <article class="card"><h3>Software reliability</h3><p>Review issues such as inaccessible features, technical errors, and services not functioning as described.</p></article>
+      <article class="card"><h3>Clear communication</h3><p>Provide understandable explanations, transparent feature limitations, and updates on reported service issues.</p></article>
+      <article class="card"><h3>Fair issue resolution</h3><p>Review customer concerns and consider appropriate remedies under the final published policy, without assuming a refund is owed.</p></article>
+    </div>
+    <div class="satisfaction-details">
+      <article class="card">
+        <h3>How to get help now</h3>
+        <ol>
+          <li>Describe the feature or service problem using fictional information only.</li>
+          <li>Contact support or use Beta Feedback in the Client Portal.</li>
+          <li>Support can review the issue and provide guidance on next steps.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>What this would not guarantee</h3>
+        <ul>
+          <li>A particular credit score, point increase, or approval for credit.</li>
+          <li>Removal of accounts or negative information, or specific dispute results.</li>
+          <li>Actions or timelines controlled by credit bureaus, creditors, or other providers.</li>
+        </ul>
+        <p class="dash-small" style="margin:14px 0 0">A service satisfaction policy would not alter customers' applicable legal rights. No refund or claim is available through this development preview.</p>
+      </article>
+    </div>
+    <div class="satisfaction-help">
+      <div><strong>Need help with the preview?</strong><p>Email support with a description of the issue or use Beta Feedback. Do not send credit reports, SSNs, passwords, or other sensitive information.</p></div>
+      <a class="button" href="mailto:support@mycreditpilotai.com">Contact support</a>
+    </div>
   </div>
 </section>
 
@@ -898,7 +964,7 @@ footer {
       <p class="dash-small">Feedback is saved to the development Supabase database and is visible only to authorized owners. Do not include sensitive information.</p>
     </div>
   </div>
-  <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div></div><div class="dash-panel hidden" data-section="settings">
+  <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div><div class="dashboard-panel hidden" data-satisfaction-preview><h3>Service Satisfaction Guarantee</h3><p>Read the proposed CreditPilot Promise, focused on software reliability and support. This policy is not active and no refund terms are currently offered.</p><a href="#satisfaction" class="button outline" data-home>View proposed policy</a> <button type="button" class="button outline" data-go="beta">Share beta feedback</button></div></div><div class="dash-panel hidden" data-section="settings">
     <div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. This preview does not store credit report data.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
   </div>
 </div>
@@ -958,6 +1024,7 @@ footer {
         <nav class="footer-links" aria-label="Footer resource links">
           <a href="#features" data-home>Credit Education</a>
           <a href="#status" data-home>Product Updates</a>
+          <a href="#satisfaction" class="hidden" data-home data-satisfaction-preview>Service Satisfaction Guarantee</a>
           <a href="#portal" id="footerPortalLink">Client Portal</a>
         </nav>
       </div>
@@ -1428,6 +1495,7 @@ demoPreview.addEventListener('click',()=>{
 });
 
 const developmentAI=location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app';
+document.querySelectorAll('[data-satisfaction-preview]').forEach(node=>node.classList.toggle('hidden',!developmentAI));
 el('aiDashboardTab').classList.toggle('hidden',!developmentAI);
 el('reportImportDev').classList.toggle('hidden',!developmentAI);
 el('aiSampleLink').classList.toggle('hidden',!developmentAI);
@@ -1996,11 +2064,15 @@ if(recoveryRequested||recoveryError){
   void showPortal();
 } else {
   showHome();
+  if(location.hash==='#satisfaction'&&developmentAI)requestAnimationFrame(()=>el('satisfaction').scrollIntoView({block:'start'}));
 }
 
 window.addEventListener('hashchange',() => {
   if (location.hash === '#portal') {
     void showPortal();
+  } else if(location.hash==='#satisfaction'&&developmentAI&&!recoveryPending){
+    if(el('home').classList.contains('hidden'))showHome();
+    el('satisfaction').scrollIntoView({block:'start'});
   }
 });
 </script>
