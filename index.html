@@ -713,31 +713,35 @@ footer {
     <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Future tools may help organize reports from Equifax, Experian, and TransUnion and flag details for manual review.</p><div class="dash-empty">No reports connected. Real report upload and analysis are disabled in this preview.</div><p><button type="button" class="button hidden" id="aiSampleLink" data-go="ai">Try AI sample analysis</button></p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></div>
   </div>
   <div class="dash-panel hidden" data-section="ai">
-    <div class="dash-banner"><h3>AI Credit Analysis</h3><p>Compare fictional credit report data and identify potential reporting inconsistencies for manual review.</p></div>
+    <div class="dash-banner"><h3>AI Credit Analysis</h3><p>Compare multiple fictional accounts across Experian, Equifax and TransUnion, then review potential inconsistencies with AI.</p></div>
     <div class="dashboard-panel" style="margin-top:22px">
-      <h3>Sample account: Example Bank</h3>
-      <p class="dash-small">DEMO-1042 · Fictional reports dated November 1, 2026. No real credit information is processed.</p>
+      <h3>Three-bureau sample report</h3>
+      <p class="dash-small">Reports dated November 1, 2026 · Payment markers for September 2026 · All accounts and amounts are invented.</p>
       <div class="dashboard-grid">
-        <div class="metric">Experian balance<strong>$2,450</strong><small>Sample report</small></div>
-        <div class="metric">Equifax balance<strong>$1,250</strong><small>Sample report</small></div>
-        <div class="metric">Potential difference<strong>$1,200</strong><small>Requires verification</small></div>
+        <div class="metric">Sample accounts<strong>5</strong><small>Fictional tradelines</small></div>
+        <div class="metric">Bureaus represented<strong>3</strong><small>Experian, Equifax, TransUnion</small></div>
+        <div class="metric">Report coverage<strong>14 / 15</strong><small>One sample bureau record unavailable</small></div>
       </div>
-      <div class="dash-detail"><span>Supporting evidence</span><strong>Fictional Oct 28 statement: $1,250</strong></div>
-      <div class="dash-detail"><span>TransUnion</span><strong>Not available in this sample</strong></div>
-      <p>Run a live AI analysis on the sample. Results are educational, require human verification, and do not establish a reporting violation.</p>
-      <button type="button" class="button" id="aiDashboardRun" disabled>Analyze sample report</button>
+      <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Fictional credit report comparison">
+        <table style="width:100%;min-width:680px;border-collapse:collapse;text-align:left;font-size:14px">
+          <thead><tr><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9;color:#0d2d60">Account</th><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9;color:#0d2d60">Experian</th><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9;color:#0d2d60">Equifax</th><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9;color:#0d2d60">TransUnion</th></tr></thead>
+          <tbody><tr><th scope="row" style="text-align:left;padding:14px 11px;border-bottom:1px solid #dbe6f5">Example Bank<br><small>Credit card · DEMO-1042</small></th><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$2,450</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$1,250</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$1,250</strong><br><small>Open · Current</small></td></tr>
+<tr><th scope="row" style="text-align:left;padding:14px 11px;border-bottom:1px solid #dbe6f5">Sample Card Co.<br><small>Credit card · DEMO-2077</small></th><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$360</strong><br><small>Open · 30 days late</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$360</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$360</strong><br><small>Open · Current</small></td></tr>
+<tr><th scope="row" style="text-align:left;padding:14px 11px;border-bottom:1px solid #dbe6f5">Example Finance<br><small>Installment loan · DEMO-4055</small></th><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$0</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$0</strong><br><small>Closed · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$0</strong><br><small>Closed · Current</small></td></tr>
+<tr><th scope="row" style="text-align:left;padding:14px 11px;border-bottom:1px solid #dbe6f5">Sample Retail<br><small>Credit card · DEMO-6088</small></th><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$420</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$420</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$420</strong><br><small>Open · Current</small></td></tr>
+<tr><th scope="row" style="text-align:left;padding:14px 11px;border-bottom:1px solid #dbe6f5">Demo Auto<br><small>Auto loan · DEMO-7100</small></th><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$7,400</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><strong>$7,400</strong><br><small>Open · Current</small></td><td style="padding:14px 11px;border-bottom:1px solid #dbe6f5"><span style="color:#536580">Not reported in sample</span></td></tr></tbody>
+        </table>
+      </div>
+      <p>Compare balances, status and payment markers. Missing bureau coverage alone is not a reporting error. The AI reviews potential differences, not matching records or missing coverage alone.</p>
+      <button type="button" class="button" id="aiDashboardRun" disabled>Analyze all sample accounts</button>
       <p id="aiDashboardStatus" class="dash-small" role="status" aria-live="polite">Ready when service access is verified.</p>
     </div>
     <div class="dashboard-panel hidden" id="aiDashboardResults" aria-labelledby="aiDashboardResultTitle">
-      <h3 id="aiDashboardResultTitle">AI findings</h3>
+      <h3 id="aiDashboardResultTitle">Account-by-account findings</h3>
       <p id="aiDashboardSummary"></p>
-      <h4>Possible explanations</h4>
-      <ul id="aiDashboardExplanations" style="line-height:1.7;margin:12px 0 24px;padding-left:22px"></ul>
-      <h4>Evidence to review</h4>
-      <ul id="aiDashboardEvidence" style="line-height:1.7;margin:12px 0 24px;padding-left:22px"></ul>
-      <h4>Suggested next step</h4>
-      <p id="aiDashboardNext"></p>
-      <div class="dash-empty" style="text-align:left">Do not submit a dispute based only on AI output. Our separate Dispute Center creates protected fictional previews for review.</div>
+      <div class="dashboard-grid" id="aiDashboardMetrics"></div>
+      <div id="aiDashboardFindings" style="display:grid;gap:16px;margin:22px 0"></div>
+      <div class="dash-empty" style="text-align:left">Potential differences are questions for manual review; they are not proof of errors or violations. Review actual evidence before deciding whether to dispute. This preview does not accept real credit information.</div>
       <button type="button" class="button outline" data-go="disputes">Open Dispute Center</button>
     </div>
   </div>
@@ -1352,15 +1356,46 @@ function clearAIAnalysis(){
  if(aiDashboardController){aiDashboardController.abort();aiDashboardController=null;}
  el('aiDashboardResults').classList.add('hidden');
  el('aiDashboardSummary').textContent='';
- el('aiDashboardExplanations').replaceChildren();
- el('aiDashboardEvidence').replaceChildren();
- el('aiDashboardNext').textContent='';
+ el('aiDashboardMetrics').replaceChildren();
+ el('aiDashboardFindings').replaceChildren();
  el('aiDashboardStatus').textContent='Ready when service access is verified.';
  el('aiDashboardRun').disabled=true;
 }
-function renderAIList(id,items){
- const root=el(id);root.replaceChildren();
- for(const item of items){const li=document.createElement('li');li.textContent=item;root.append(li);}
+function renderPortfolio(body){
+ const accounts=body?.accounts,summary=body?.summary;
+ const ids=new Set(["DEMO-1042","DEMO-2077","DEMO-4055","DEMO-6088","DEMO-7100"]);
+ const validText=x=>typeof x==='string'&&x.trim().length>0&&x.length<=1400;
+ const validList=x=>Array.isArray(x)&&x.length>0&&x.length<=6&&x.every(validText);
+ if(body?.demo!==true||body.view!=='portfolio'||!Array.isArray(accounts)||accounts.length!==ids.size||!summary)return false;
+ const seen=new Set();
+ for(const a of accounts){
+  if(!ids.has(a?.id)||seen.has(a.id)||!validText(a.name)||!validText(a.type)||!['review','consistent','limited_coverage'].includes(a.classification)||!Number.isInteger(a.coverage)||a.coverage<0||a.coverage>3||!Array.isArray(a.missing)||!a.missing.every(b=>['Experian','Equifax','TransUnion'].includes(b))||!Array.isArray(a.differences)||!a.differences.every(d=>validText(d.field)&&typeof d.note==='string'&&Array.isArray(d.values)&&d.values.every(v=>validText(v.bureau)&&validText(v.value))))return false;
+  if(a.classification==='review'&&(!a.differences.length||!a.ai||!validList(a.ai.possible_explanations)||!validList(a.ai.evidence_to_review)||!validText(a.ai.next_step)))return false;
+  if(a.classification!=='review'&&(a.ai!==null||a.differences.length))return false;
+  seen.add(a.id);
+ }
+ const counts={review:accounts.filter(a=>a.classification==='review').length,consistent:accounts.filter(a=>a.classification==='consistent').length,limitedCoverage:accounts.filter(a=>a.classification==='limited_coverage').length};
+ if(summary.total!==accounts.length||Object.keys(counts).some(k=>summary[k]!==counts[k]))return false;
+ const make=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;};
+ const metrics=el('aiDashboardMetrics');metrics.replaceChildren();
+ for(const [label,count,description] of [['Potential differences',counts.review,'Accounts needing verification'],['No differences found',counts.consistent,'Not proof of overall accuracy'],['Limited coverage',counts.limitedCoverage,'Missing record alone is not an error']]){
+  const metric=make('div',label,'metric');metric.append(make('strong',String(count)),make('small',description));metrics.append(metric);
+ }
+ const target=el('aiDashboardFindings');target.replaceChildren();
+ const labels={review:'Potential difference · review',consistent:'No difference found',limited_coverage:'Limited coverage'};
+ const appendList=(card,title,items)=>{card.append(make('h4',title));const list=make('ul');list.style.cssText='line-height:1.65;margin:10px 0 16px;padding-left:22px';for(const item of items)list.append(make('li',item));card.append(list);};
+ for(const a of accounts){
+  const card=make('article');card.style.cssText='border:1px solid #dbe6f5;border-radius:12px;padding:20px;overflow-wrap:anywhere';
+  const tag=make('span',labels[a.classification],'dash-pill');tag.style.background=a.classification==='review'?'#fff3dc':a.classification==='consistent'?'#e4f6ea':'#eaf2ff';tag.style.color=a.classification==='review'?'#875111':a.classification==='consistent'?'#17643b':'#164c91';
+  card.append(tag,make('h3',a.name+' · '+a.id),make('p',a.type+' · '+a.coverage+' of 3 bureau records available','dash-small'));
+  if(a.differences.length){for(const d of a.differences){card.append(make('h4',d.field));const facts=make('ul');facts.style.cssText='line-height:1.65;margin:8px 0 12px;padding-left:22px';for(const value of d.values)facts.append(make('li',value.bureau+': '+value.value));card.append(facts);if(d.note)card.append(make('p',d.note));}}
+  if(a.missing.length)card.append(make('p','Missing in this sample: '+a.missing.join(', ')+'. Missing coverage alone does not establish an error.'));
+  if(a.ai){appendList(card,'AI: possible explanations',a.ai.possible_explanations);appendList(card,'AI: evidence to review',a.ai.evidence_to_review);card.append(make('h4','AI: suggested next step'),make('p',a.ai.next_step));}
+  else card.append(make('p',a.classification==='consistent'?'The supplied comparable fields agree. No issue was flagged by this comparison; verify accuracy independently if needed.':'The available records agree, but the comparison is incomplete. Confirm coverage if necessary; no dispute is suggested based on absence alone.'));
+  target.append(card);
+ }
+ el('aiDashboardSummary').textContent=accounts.length+' fictional accounts compared. AI guidance is generated only for accounts with potential differences, not for accounts with matching details or missing coverage alone.';
+ return true;
 }
 function aiStatusError(status,body){
  if(status===401)return 'Your session has expired. Sign in again.';
@@ -1376,22 +1411,18 @@ el('aiDashboardRun').addEventListener('click',async()=>{
  if(!developmentAI||!gateActive||aiDashboardController||!supabase)return;
  const seq=++aiDashboardSeq,controller=new AbortController();aiDashboardController=controller;
  const button=el('aiDashboardRun'),status=el('aiDashboardStatus');button.disabled=true;
- el('aiDashboardResults').classList.add('hidden');el('aiDashboardSummary').textContent='';el('aiDashboardExplanations').replaceChildren();el('aiDashboardEvidence').replaceChildren();el('aiDashboardNext').textContent='';
- status.textContent='Analyzing the fictional account…';
- const timer=setTimeout(()=>controller.abort(),35000);
+ el('aiDashboardResults').classList.add('hidden');el('aiDashboardSummary').textContent='';el('aiDashboardMetrics').replaceChildren();el('aiDashboardFindings').replaceChildren();
+ status.textContent='Comparing all fictional accounts and preparing AI findings…';
+ const timer=setTimeout(()=>controller.abort(),48000);
  try{
   const {data:{session},error}=await supabase.auth.getSession();
   if(seq!==aiDashboardSeq||!gateActive)return;
   if(error||!session?.access_token){status.textContent='Sign in again to run analysis.';return;}
-  const response=await fetch('/api/ai-credit-analysis?view=dashboard',{method:'POST',headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:controller.signal});
+  const response=await fetch('/api/ai-credit-analysis?view=portfolio',{method:'POST',headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:controller.signal});
   const body=await response.json().catch(()=>null);
   if(seq!==aiDashboardSeq||!gateActive)return;
   if(!response.ok){status.textContent=aiStatusError(response.status,body);return;}
-  const f=body?.findings;
-  const validText=x=>typeof x==='string'&&x.trim().length>0&&x.length<=3000;
-  const validList=x=>Array.isArray(x)&&x.length>0&&x.length<=10&&x.every(validText);
-  if(body?.demo!==true||body?.view!=='dashboard'||!f||!validText(f.summary)||!validList(f.possible_explanations)||!validList(f.evidence_to_review)||!validText(f.next_step)){status.textContent='Unexpected AI response. Please check the development deployment.';return;}
-  el('aiDashboardSummary').textContent=f.summary;renderAIList('aiDashboardExplanations',f.possible_explanations);renderAIList('aiDashboardEvidence',f.evidence_to_review);el('aiDashboardNext').textContent=f.next_step;
+  if(!renderPortfolio(body)){status.textContent='Unexpected AI response. Please check the development deployment.';return;}
   el('aiDashboardResults').classList.remove('hidden');status.textContent='Analysis complete · AI-generated findings require manual review.';
  }catch{if(seq===aiDashboardSeq)status.textContent='Unable to complete AI analysis. Check your connection and try again.';}
  finally{clearTimeout(timer);if(seq===aiDashboardSeq){aiDashboardController=null;button.disabled=!developmentAI||!gateActive;}}
