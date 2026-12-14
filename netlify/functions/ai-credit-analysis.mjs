@@ -17,7 +17,14 @@ export default async function(req){
  if(!b.ok)return reply({error:'Access verification unavailable'},503);
  if((await b.json())?.[0]?.allowed!==true)return reply({error:'Service preview access unavailable'},403);
  const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+ai,'Content-Type':'application/json'},body:JSON.stringify({model:Netlify.env.get('OPENAI_MODEL')||'gpt-4.1-mini',store:false,max_output_tokens:800,instructions:'Analyze only the supplied fictional credit report. Identify potential inconsistencies, alternative explanations, evidence needed, and a short draft request for verification. Do not assert violations, invent facts, promise deletion, or recommend disputing accurate information. Label the draft fictional and not for mailing. Return concise plain text.',input:JSON.stringify(sample)}),signal:AbortSignal.timeout(18000)});
- if(!r.ok)return reply({error:'AI provider unavailable',providerStatus:r.status},502);
+ if(!r.ok){
+ const detail=await r.json().catch(()=>null);
+ const allowedCodes=new Set(['credit_balance_exhausted','insufficient_quota','rate_limit_exceeded','slow_down','organization_spend_limit_exceeded','project_spend_limit_exceeded','api_key_spend_limit_exceeded','organization_usage_limit_exceeded','model_not_found','invalid_api_key','server_is_overloaded']);
+ const rawCode=detail?.error?.code;
+ const rawType=detail?.error?.type;
+ const providerCode=allowedCodes.has(rawCode)?rawCode:allowedCodes.has(rawType)?rawType:'unknown';
+ return reply({error:'AI provider unavailable',providerStatus:r.status,providerCode},502);
+ }
  const data=await r.json();
  const analysis=data.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n');
  if(data.status!=='completed'||!analysis)return reply({error:'AI response incomplete'},502);
