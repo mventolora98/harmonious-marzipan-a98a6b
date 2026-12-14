@@ -710,7 +710,41 @@ footer {
     <div class="dashboard-panel"><h3>Getting started</h3><p>Learn how to obtain your credit reports, review the information, and understand your rights. CreditPilot AI does not currently process real credit reports.</p><button class="button" type="button" data-go="education">Explore Credit Education</button></div>
   </div>
   <div class="dash-panel hidden" data-section="reports">
-    <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Future tools may help organize reports from Equifax, Experian, and TransUnion and flag details for manual review.</p><div class="dash-empty">No reports connected. Real report upload and analysis are disabled in this preview.</div><p><button type="button" class="button hidden" id="aiSampleLink" data-go="ai">Try AI sample analysis</button></p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></div>
+    <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Connect a credit monitoring provider when an approved integration is available, or explore the fictional report import below.</p><div class="dash-empty">No live reports connected. Real credit reports, account passwords, and document uploads are not accepted.</div><p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></p></div>
+    <div class="dashboard-panel hidden" id="reportImportDev" style="margin-top:22px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h3 style="margin:0">IdentityIQ</h3><span class="dash-pill" style="background:#fff3dc;color:#875111">Integration pending</span>
+      </div>
+      <p>Live report access and customer sign-on are awaiting IDIQ technical documentation and approval. No IdentityIQ credentials are collected here.</p>
+      <a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Open IdentityIQ ↗</a>
+      <p class="dash-small">Opens IdentityIQ directly in a separate tab. This does not connect your account to CreditPilot AI.</p>
+      <div style="border-top:1px solid #dbe6f5;margin:22px 0"></div>
+      <h3>Import a fictional JSON report</h3>
+      <p>Test our internal report format. It includes separate bureau records that are validated and matched into a single account list before analysis. This is not an IdentityIQ report format.</p>
+      <div class="dashboard-grid">
+        <div class="metric">Source<strong style="font-size:19px">Built-in sample</strong><small>No files or personal information needed</small></div>
+        <div class="metric">Format<strong style="font-size:19px">JSON</strong><small>CreditPilot demo v1</small></div>
+        <div class="metric">Processing<strong style="font-size:19px">On demand</strong><small>No AI call or report storage at import</small></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+        <button type="button" class="button" id="reportImportRun" disabled>Import fictional report</button>
+        <button type="button" class="button outline hidden" id="reportImportClear">Clear sample</button>
+      </div>
+      <p id="reportImportStatus" class="dash-small" role="status" aria-live="polite">Ready when service access is verified.</p>
+      <div id="reportImportResults" class="hidden">
+        <h3>Import summary</h3>
+        <div id="reportImportMetrics" class="dashboard-grid"></div>
+        <p id="reportImportCoverage"></p>
+        <div role="region" aria-label="Normalized fictional accounts" tabindex="0" style="overflow-x:auto">
+          <table style="width:100%;min-width:640px;border-collapse:collapse;text-align:left;font-size:14px">
+            <thead><tr><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9">Matched account</th><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9">Experian</th><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9">Equifax</th><th scope="col" style="padding:11px;border-bottom:2px solid #ccd8e9">TransUnion</th></tr></thead>
+            <tbody id="reportImportRows"></tbody>
+          </table>
+        </div>
+        <p class="dash-small">Matching uses exact fictional account IDs, not creditor names alone. Missing bureau records are not assumed to be errors.</p>
+        <button type="button" class="button hidden" id="aiSampleLink" data-go="ai">Continue to AI analysis</button>
+      </div>
+    </div>
   </div>
   <div class="dash-panel hidden" data-section="ai">
     <div class="dash-banner"><h3>AI Credit Analysis</h3><p>Compare multiple fictional accounts across Experian, Equifax and TransUnion, then review potential inconsistencies with AI.</p></div>
@@ -1348,9 +1382,70 @@ demoPreview.addEventListener('click',()=>{
 
 const developmentAI=location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app';
 el('aiDashboardTab').classList.toggle('hidden',!developmentAI);
+el('reportImportDev').classList.toggle('hidden',!developmentAI);
 el('aiSampleLink').classList.toggle('hidden',!developmentAI);
 let gateSeq=0,gateActive=false,aiDashboardSeq=0,aiDashboardController=null;
 const gatedSections=new Set(['reports','ai','disputes','mailing']);
+let reportImportSeq=0,reportImportController=null;
+function clearReportImport(){
+ reportImportSeq++;
+ if(reportImportController){reportImportController.abort();reportImportController=null;}
+ el('reportImportResults').classList.add('hidden');
+ el('reportImportClear').classList.add('hidden');
+ el('reportImportMetrics').replaceChildren();el('reportImportRows').replaceChildren();
+ el('reportImportCoverage').textContent='';
+ el('reportImportRun').disabled=!developmentAI||!gateActive;
+ el('reportImportStatus').textContent=gateActive?'Ready to import the fictional report.':'Ready when service access is verified.';
+}
+function renderReportImport(body){
+ const bureaus=['Experian','Equifax','TransUnion'],accounts=body?.accounts,summary=body?.summary;
+ if(body?.demo!==true||body.format!=='creditpilot-demo-v1'||!summary||!Array.isArray(accounts)||accounts.length<1||accounts.length>100||summary.accountCount!==accounts.length)return false;
+ const validText=x=>typeof x==='string'&&x.length>0&&x.length<=100;
+ const seen=new Set(),counts=Object.fromEntries(bureaus.map(b=>[b,0]));let limited=0;
+ for(const account of accounts){
+  if(!/^DEMO-\d{4}$/.test(account?.id)||seen.has(account.id)||!validText(account.name)||!validText(account.type)||!account.reports)return false;
+  seen.add(account.id);let available=0;
+  for(const b of bureaus){const r=account.reports[b];if(r===null)continue;
+   if(!r||!Number.isFinite(r.balance)||r.balance<0||!validText(r.status)||!validText(r.payment)||!/^\d{4}-\d{2}-\d{2}$/.test(r.asOf))return false;
+   counts[b]++;available++;
+  }
+  if(available===0)return false;if(available<3)limited++;
+ }
+ const records=Object.values(counts).reduce((a,b)=>a+b,0);
+ if(summary.recordCount!==records||summary.limitedCoverage!==limited||!bureaus.every(b=>summary.bureauCounts?.[b]===counts[b])||!/^\d{4}-\d{2}-\d{2}$/.test(summary.statementDate))return false;
+ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ const metrics=el('reportImportMetrics');metrics.replaceChildren();
+ for(const [label,value,desc] of [['Matched accounts',accounts.length,'Unique fictional account IDs'],['Imported records',records,'Total records across the three bureaus'],['Incomplete coverage',limited,'Accounts with a missing bureau record']]){
+  const m=node('div',label,'metric');m.append(node('strong',String(value)),node('small',desc));metrics.append(m);
+ }
+ el('reportImportCoverage').textContent=bureaus.map(b=>b+': '+counts[b]+' records').join(' · ')+' · Report date: '+summary.statementDate;
+ const tbody=el('reportImportRows');tbody.replaceChildren();
+ for(const a of accounts){
+  const tr=node('tr'),title=node('th',a.name);title.scope='row';title.style.cssText='padding:14px 11px;border-bottom:1px solid #dbe6f5;text-align:left';title.append(node('br'),node('small',a.id+' · '+a.type));tr.append(title);
+  for(const b of bureaus){const td=node('td'),r=a.reports[b];td.style.cssText='padding:14px 11px;border-bottom:1px solid #dbe6f5';if(r){td.append(node('strong',r.balance.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})),node('br'),node('small',r.status+' · '+r.payment),node('br'),node('small',r.asOf));}else td.textContent='Not reported in sample';tr.append(td);}
+  tbody.append(tr);
+ }
+ return true;
+}
+el('reportImportClear').addEventListener('click',clearReportImport);
+el('reportImportRun').addEventListener('click',async()=>{
+ if(!developmentAI||!gateActive||reportImportController||!supabase)return;
+ clearReportImport();const seq=reportImportSeq,controller=new AbortController();reportImportController=controller;
+ const button=el('reportImportRun'),status=el('reportImportStatus');button.disabled=true;
+ status.textContent='Validating and matching fictional JSON records…';
+ const timer=setTimeout(()=>controller.abort(),18000);
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();if(seq!==reportImportSeq||!gateActive)return;
+  if(error||!session?.access_token){status.textContent='Sign in again to import the sample.';return;}
+  const response=await fetch('/api/credit-report-import',{method:'POST',headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:controller.signal});
+  const body=await response.json().catch(()=>null);if(seq!==reportImportSeq||!gateActive)return;
+  if(!response.ok){status.textContent=response.status===401?'Sign in again.':response.status===403?'Active preview access required.':response.status===429?'Request limit reached; try again in a minute.':'Sample import unavailable; please retry.';if(response.status===403)void refreshServiceGate();return;}
+  if(!renderReportImport(body)){status.textContent='Unexpected sample response. Check the development deployment.';return;}
+  el('reportImportResults').classList.remove('hidden');el('reportImportClear').classList.remove('hidden');status.textContent='Import complete · fictional records validated and matched.';
+ }catch{if(seq===reportImportSeq)status.textContent='Sample import could not finish. Check your connection and try again.';}
+ finally{clearTimeout(timer);if(seq===reportImportSeq){reportImportController=null;button.disabled=!developmentAI||!gateActive;}}
+});
+
 function clearAIAnalysis(){
  aiDashboardSeq++;
  if(aiDashboardController){aiDashboardController.abort();aiDashboardController=null;}
@@ -1429,8 +1524,9 @@ el('aiDashboardRun').addEventListener('click',async()=>{
 });
 function renderServiceGate(state){
  gateActive=state==='active';
- if(!gateActive){clearProtectedLetters();clearAIAnalysis();}
- else if(!aiDashboardController){el('aiDashboardRun').disabled=!developmentAI; if(!el('aiDashboardResults').classList.contains('hidden'))el('aiDashboardStatus').textContent='Analysis complete · AI-generated findings require manual review.';else el('aiDashboardStatus').textContent='Ready to analyze the fictional sample.';}
+ if(!gateActive){clearProtectedLetters();clearAIAnalysis();clearReportImport();}
+ if(gateActive&&!reportImportController){el('reportImportRun').disabled=!developmentAI;if(el('reportImportStatus').textContent==='Ready when service access is verified.')el('reportImportStatus').textContent='Ready to import the fictional report.';}
+ if(gateActive&&!aiDashboardController){el('aiDashboardRun').disabled=!developmentAI; if(!el('aiDashboardResults').classList.contains('hidden'))el('aiDashboardStatus').textContent='Analysis complete · AI-generated findings require manual review.';else el('aiDashboardStatus').textContent='Ready to analyze the fictional sample.';}
  el('serviceGate').classList.toggle('hidden',gateActive);
  el('serviceGateTitle').textContent=state==='loading'?'Checking service access…':state==='error'?'Service access could not be verified':'Your new service previews are on hold';
  el('serviceGateText').textContent=state==='suspended'?'New service previews have been suspended by an administrator. Contact support. Billing and account settings remain available.':state==='loading'?'Checking your free preview subscription.':state==='error'?'Refresh billing to retry. No payment is required.':'Activate your free education preview in Billing to explore new service demos. No payment is required. Existing records, education, billing and support remain available.';
