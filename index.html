@@ -395,6 +395,40 @@ footer {
 #letterDemoEditor img+img{border-top:8px solid #e5edf7}
 #letterPrivacy.privacy-hidden #letterDemoEditor{visibility:hidden}
 #letterPrivacy.privacy-hidden::after{content:'Preview hidden for privacy';position:absolute;inset:0;display:grid;place-items:center;background:#e9eef6;color:#153565;font-weight:700}
+/* Support center uses the existing CreditPilot palette and dashboard styling. */
+.support-banner{margin-bottom:18px}
+.support-banner a{color:#fff;text-underline-offset:4px}
+.support-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.support-panel{padding:24px;min-width:0}
+.support-panel h3{margin:0;font-size:21px;overflow-wrap:anywhere}
+.support-panel .field select,.support-panel .field textarea,.support-panel .field input{width:100%;max-width:100%;font:inherit;padding:11px 12px;border:1px solid #cbd7e8;border-radius:9px;background:#fff;color:#142c51;box-sizing:border-box}
+.support-panel textarea{resize:vertical}
+.support-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.support-heading p{margin:5px 0 0;overflow-wrap:anywhere}
+.support-ticket-list{display:grid;gap:9px;margin-top:12px;max-height:470px;overflow-y:auto;padding:2px}
+.support-ticket{font:inherit;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;text-align:left;background:white;border:1px solid #dbe6f5;border-radius:11px;color:#153565;cursor:pointer;min-width:0;width:100%}
+.support-ticket:hover,.support-ticket[aria-pressed="true"]{background:#f1f6ff;border-color:#80a8e9}
+.support-ticket:focus-visible{outline:3px solid #2479f2;outline-offset:2px}
+.support-ticket strong,.support-ticket small{display:block;overflow-wrap:anywhere}
+.support-ticket small{color:#526782;font-size:12px;margin-top:6px}
+.support-ticket:disabled{cursor:default;opacity:.7}
+.support-status{display:inline-block;padding:6px 10px;border-radius:99px;background:#e9f0fc;color:#164b92;font-size:12px;font-weight:700;white-space:nowrap}
+.support-status[data-state="in_progress"]{background:#e2efff;color:#174a9b}
+.support-status[data-state="waiting_on_customer"]{background:#fff1d3;color:#805500}
+.support-status[data-state="resolved"]{background:#e2f4e9;color:#176044}
+.support-thread{display:grid;gap:12px;margin:18px 0;max-height:460px;overflow-y:auto}
+.support-message{background:#f4f7fc;border:1px solid #dbe6f5;border-radius:12px;padding:14px}
+.support-message[data-role="support"]{background:#edf5ff;border-color:#c5daf7}
+.support-message strong{color:#153565;font-size:13px}
+.support-message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.support-message small{display:block;color:#526782;font-size:12px;margin-top:7px}
+.support-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.support-metrics div{padding:14px;border:1px solid #dbe6f5;border-radius:10px;background:#f7faff}
+.support-metrics span{display:block;font-size:12px;color:#526782}
+.support-metrics strong{display:block;font-size:26px;color:#153565;margin-top:8px}
+.support-case-detail{padding:20px 0 0;margin-top:20px;border-top:1px solid #dbe6f5}
+@media(max-width:720px){.support-layout{grid-template-columns:1fr}.support-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.support-panel{padding:18px}.support-ticket{flex-wrap:wrap}}
+
 </style>
 </head>
 
@@ -576,7 +610,7 @@ footer {
         <h3>How to get help now</h3>
         <ol>
           <li>Describe the feature or service problem using fictional information only.</li>
-          <li>Contact support or use Beta Feedback in the Client Portal.</li>
+          <li>Open Help &amp; Support in the Client Portal, or email support.</li>
           <li>Support can review the issue and provide guidance on next steps.</li>
         </ol>
       </article>
@@ -591,8 +625,8 @@ footer {
       </article>
     </div>
     <div class="satisfaction-help">
-      <div><strong>Need help with the preview?</strong><p>Email support with a description of the issue or use Beta Feedback. Do not send credit reports, SSNs, passwords, or other sensitive information.</p></div>
-      <a class="button" href="mailto:support@mycreditpilotai.com">Contact support</a>
+      <div><strong>Need help with the preview?</strong><p>Open Help &amp; Support to create and track a request, or email support. Do not send credit reports, SSNs, passwords, or other sensitive information.</p></div>
+      <div><a class="button" href="#support" data-support-link>Open Help Center</a> <a class="button outline" href="mailto:support@mycreditpilotai.com">Email support</a></div>
     </div>
   </div>
 </section>
@@ -764,7 +798,7 @@ footer {
     <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
     <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
     <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
-    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
+    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button class="dash-tab hidden" data-support-preview type="button" data-panel="support">Help &amp; Support</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
   </nav>
   <div class="dash-panel" data-section="overview">
     <div class="dash-banner"><span class="dash-pill">Preview account</span><h3>Your credit journey starts with understanding.</h3><p>Explore educational resources and see how future CreditPilot AI tools will be organized.</p></div>
@@ -947,6 +981,35 @@ footer {
       <a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/answers/key-terms/credit-report/" target="_blank" rel="noopener noreferrer"><strong>What is a credit report?</strong><span>Review essential reporting concepts ↗</span></a>
     </div></div>
   </div>
+  <div class="dash-panel hidden" data-section="support">
+    <div class="dash-banner support-banner"><span class="dash-pill">Development preview</span><h3>Help &amp; Support</h3><p>Report a problem, ask a question, or share a service concern. Check your requests here for updates from the CreditPilot AI team.</p><a href="#satisfaction" data-home>Our service satisfaction policy</a></div>
+    <div class="support-layout">
+      <section class="dashboard-panel support-panel" aria-labelledby="supportNewTitle">
+        <h3 id="supportNewTitle">Create a request</h3>
+        <p class="dash-small">Use fictional test information only. Never include passwords, SSNs, payment details, credit reports, or account numbers. Attachments are disabled.</p><p class="dash-small">Your request, replies, account association and timestamps will be stored in the development Supabase database and available to you and authorized owners. No automatic email notifications are sent.</p>
+        <form id="supportCreateForm">
+          <div class="field"><label for="supportCategory">Category</label><select id="supportCategory" required><option>Technical issue</option><option>Account and login</option><option>Billing question</option><option>Service concern</option><option>Other</option></select></div>
+          <div class="field"><label for="supportSubject">Subject</label><input id="supportSubject" required minlength="5" maxlength="100" placeholder="What can we help with?"></div>
+          <div class="field"><label for="supportBody">Description</label><textarea id="supportBody" required minlength="10" maxlength="2000" rows="5" placeholder="Describe the issue and steps to reproduce it."></textarea></div>
+          <button class="button" id="supportCreate" type="submit" disabled>Submit request</button>
+          <p role="status" aria-live="polite" id="supportCreateStatus" class="dash-small"></p>
+        </form>
+        <p class="dash-small">Need another way to reach us? <a href="mailto:support@mycreditpilotai.com">Email support</a>.</p>
+      </section>
+      <section class="dashboard-panel support-panel" aria-labelledby="supportListTitle">
+        <div class="support-heading"><div><h3 id="supportListTitle">My requests</h3><p class="dash-small">Latest 100 requests · refresh for updates</p></div><button class="button outline" id="supportCustomerRefresh" type="button">Refresh</button></div>
+        <p class="dash-small" id="supportCustomerStatus" role="status"></p>
+        <div class="support-ticket-list" id="supportCustomerList"></div>
+      </section>
+    </div>
+    <section class="dashboard-panel support-panel hidden" id="supportCustomerDetail" aria-labelledby="supportCustomerTitle">
+      <div class="support-heading"><div><h3 id="supportCustomerTitle"></h3><p class="dash-small" id="supportCustomerMeta"></p></div><span class="support-status" id="supportCustomerPill"></span></div>
+      <div class="support-thread" id="supportCustomerThread"></div>
+      <p class="dash-small" id="supportCustomerThreadStatus" role="status"></p>
+      <form id="supportCustomerReply" class="hidden"><div class="field"><label for="supportCustomerReplyBody">Add a reply</label><textarea id="supportCustomerReplyBody" required maxlength="2000" rows="3" placeholder="Add helpful details without sensitive information."></textarea></div><button class="button" type="submit" id="supportCustomerSend" disabled>Send reply</button></form>
+      <p class="dash-small hidden" id="supportCustomerResolved">This request is resolved. If you still need help, create a new request and include this ticket reference.</p>
+    </section>
+  </div>
   <div class="dash-panel hidden" data-section="beta">
     <div class="dashboard-panel">
       <h3>Beta Testing Hub</h3>
@@ -964,7 +1027,7 @@ footer {
       <p class="dash-small">Feedback is saved to the development Supabase database and is visible only to authorized owners. Do not include sensitive information.</p>
     </div>
   </div>
-  <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div><div class="dashboard-panel hidden" data-satisfaction-preview><h3>Service Satisfaction Guarantee</h3><p>Read the proposed CreditPilot Promise, focused on continuous improvement and customer support. This policy is not active and no refund terms are currently offered.</p><a href="#satisfaction" class="button outline" data-home>View proposed policy</a> <button type="button" class="button outline" data-go="beta">Share beta feedback</button></div></div><div class="dash-panel hidden" data-section="settings">
+  <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div><div class="dashboard-panel hidden" data-satisfaction-preview><h3>Service Satisfaction Guarantee</h3><p>Read the proposed CreditPilot Promise, focused on continuous improvement and customer support. This policy is not active and no refund terms are currently offered.</p><a href="#satisfaction" class="button outline" data-home>View proposed policy</a> <button type="button" class="button outline" data-go="support">Open Help &amp; Support</button></div></div><div class="dash-panel hidden" data-section="settings">
     <div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. This preview does not store credit report data.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
   </div>
 </div>
@@ -978,6 +1041,23 @@ footer {
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
     <div class="metric">Owner accounts<strong id="ownerCount">—</strong><small>Privileged access</small></div>
   </div>
+  <section class="dashboard-panel support-panel hidden" id="ownerSupportPanel" data-support-preview aria-labelledby="ownerSupportTitle">
+    <div class="support-heading"><div><h3 id="ownerSupportTitle">Support Center</h3><p class="dash-small">Review the latest 100 customer requests, respond in the portal, and update their status. No emails are sent.</p></div><button class="button outline" id="supportOwnerRefresh" type="button">Refresh queue</button></div>
+    <div class="support-metrics"><div><span>Open</span><strong id="supportOpenCount">—</strong></div><div><span>In progress</span><strong id="supportProgressCount">—</strong></div><div><span>Waiting on customer</span><strong id="supportWaitingCount">—</strong></div><div><span>Resolved</span><strong id="supportResolvedCount">—</strong></div></div>
+    <div class="field"><label for="supportOwnerFilter">Filter requests by status</label><select id="supportOwnerFilter"><option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="waiting_on_customer">Waiting on customer</option><option value="resolved">Resolved</option></select></div>
+    <p class="dash-small" id="supportOwnerStatus" role="status"></p>
+    <div class="support-ticket-list" id="supportOwnerList"></div>
+    <section class="support-case-detail hidden" id="supportOwnerDetail" aria-labelledby="supportOwnerTitleDetail">
+      <div class="support-heading"><div><h3 id="supportOwnerTitleDetail"></h3><p class="dash-small" id="supportOwnerMeta"></p></div><span class="support-status" id="supportOwnerPill"></span></div>
+      <div class="support-thread" id="supportOwnerThread"></div>
+      <p class="dash-small" id="supportOwnerThreadStatus" role="status"></p>
+      <form id="supportOwnerReply" class="hidden">
+        <div class="field"><label for="supportOwnerReplyBody">Reply to customer (optional when updating status)</label><textarea id="supportOwnerReplyBody" maxlength="2000" rows="3" placeholder="This message will be visible to the customer. Do not include sensitive data."></textarea></div>
+        <div class="field"><label for="supportOwnerNewStatus">Request status</label><select id="supportOwnerNewStatus"><option value="open">Open</option><option value="in_progress">In progress</option><option value="waiting_on_customer">Waiting on customer</option><option value="resolved">Resolved</option></select></div>
+        <button class="button" type="submit" id="supportOwnerSend" disabled>Save update</button>
+      </form>
+    </section>
+  </section>
   <div class="dashboard-panel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
   <div class="dashboard-panel"><h3>Realtor Referral Inquiries</h3><p>Voluntary information requests only. No referral fees or credit reports.</p><div class="dashboard-grid" style="margin:18px 0">
 <div class="metric">Total inquiries<strong id="refTotal">—</strong><small>Latest 250 inquiries</small></div>
@@ -1031,6 +1111,7 @@ footer {
       <div>
         <h3 class="footer-heading">Contact</h3>
         <nav class="footer-links" aria-label="Footer contact links">
+          <a class="hidden" data-support-preview href="#support" data-support-link>Help &amp; Support</a>
           <a href="mailto:support@mycreditpilotai.com">support@mycreditpilotai.com</a>
         </nav>
       </div>
@@ -1091,6 +1172,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+ resetSupport();
  resetServiceGate();
  resetBilling();
   if(id!=="ownerView")clearMarketing();
@@ -1104,6 +1186,7 @@ function showView(id) {
 }
 
 function showHome() {
+ resetSupport();
  resetServiceGate();
  resetBilling();
   clearMarketing();
@@ -1192,6 +1275,7 @@ async function loadOwnerConsole() {
   }
   showView('ownerView');
   void loadOwnerBetaFeedback();
+  if(developmentAI)void loadSupport(ownerSupport);
   void loadOwnerReferrals();
   void loadMarketing();
   void loadServiceAccess();
@@ -1675,8 +1759,158 @@ function resetBilling(){billingSeq++;el('billingPlan').textContent='—';el('bil
 async function loadBilling(action){resetBilling();const seq=billingSeq;el('billingNotice').textContent='Loading subscription…';try{if(!supabase)throw Error();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user?.email_confirmed_at||seq!==billingSeq)throw Error();if(action){const {error}=await supabase.rpc('creditpilot_billing_preview_set',{p_action:action});if(error)throw error;}const {data,error}=await supabase.rpc('creditpilot_billing_preview_get');if(error)throw error;if(seq!==billingSeq)return;const row=data?.[0];const active=row?.status==='preview';void refreshServiceGate();el('billingPlan').textContent=active?'Education preview':'No active plan';el('billingState').textContent=active?'Preview active':row?.status==='cancelled'?'Cancelled':'Not enrolled';el('billingUpdated').textContent=row?.updated_at?'Last updated: '+new Date(row.updated_at).toLocaleString():'';el('billingStart').disabled=active;el('billingCancel').disabled=!active;el('billingNotice').textContent=action==='start'?'Free preview activated. No charge.':action==='cancel'?'Preview cancelled. No charge.':'No payment method required.';}catch{if(seq===billingSeq){gateSeq++;renderServiceGate('error');el('billingNotice').textContent='Unable to load or update subscription. Please refresh and check your login.';}}}
 el('billingStart').addEventListener('click',()=>void loadBilling('start'));el('billingCancel').addEventListener('click',()=>{if(confirm('Cancel your free preview subscription?'))void loadBilling('cancel')});el('billingRefresh').addEventListener('click',()=>void loadBilling());
 
+// Support Center: all persistence and authorization are enforced by Supabase RPCs.
+const supportLabels={open:'Open',in_progress:'In progress',waiting_on_customer:'Waiting on customer',resolved:'Resolved'};
+const supportStates=[
+ {owner:false,prefix:'supportCustomer',seq:0,busy:false,ready:false,rows:[],selected:null},
+ {owner:true,prefix:'supportOwner',seq:0,busy:false,ready:false,rows:[],selected:null}
+];
+const [customerSupport,ownerSupport]=supportStates;
+let supportSessionUser=null;
+const supportNode=(s,name)=>el(s.prefix+name);
+const supportTitle=s=>el(s.owner?'supportOwnerTitleDetail':'supportCustomerTitle');
+function supportActive(s){
+ return developmentAI&&!el('portal').classList.contains('hidden')&&
+   (s.owner?!el('ownerView').classList.contains('hidden'):
+    !el('dashboardView').classList.contains('hidden')&&!document.querySelector('[data-section="support"]').classList.contains('hidden'));
+}
+function supportCurrent(s,seq){return s.seq===seq&&supportActive(s);}
+function supportError(error){
+ if(['PGRST202','42883','42P01'].includes(error?.code))return 'Support ticket storage is not set up yet. Please use email support while we finish the development database setup.';
+ if(error?.code==='40001')return 'Another owner updated this status. Refresh the request before trying again.';
+ if(error?.code==='42501')return 'This request is not available to your account. Refresh or sign in again.';
+ if(error?.code==='22023'&&['Daily ticket limit reached; reply to an existing request','Conversation limit reached; open another request','Ticket activity limit reached; open another request'].includes(error.message))return error.message+'.';
+ return 'Unable to connect to support. Please refresh and try again.';
+}
+function supportDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleString();}
+function supportStatus(node,status){
+ node.textContent=supportLabels[status]||'Unknown';node.dataset.state=status;
+}
+function supportButtons(s){
+ supportNode(s,'Refresh').disabled=s.busy;
+ supportNode(s,'Send').disabled=s.busy||!s.ready||!s.selected;
+ if(!s.owner)el('supportCreate').disabled=s.busy||!s.ready;
+ supportNode(s,'List').querySelectorAll('button').forEach(b=>{b.disabled=s.busy;});
+}
+function clearSupportDetail(s){
+ s.selected=null;
+ supportNode(s,'Detail').classList.add('hidden');
+ supportTitle(s).textContent='';supportNode(s,'Meta').textContent='';supportNode(s,'Pill').textContent='';
+ supportNode(s,'Thread').replaceChildren();supportNode(s,'ThreadStatus').textContent='';
+ supportNode(s,'Reply').classList.add('hidden');supportNode(s,'Reply').reset();
+ if(!s.owner)el('supportCustomerResolved').classList.add('hidden');
+}
+function clearSupport(s){
+ s.seq++;s.busy=false;s.ready=false;s.rows=[];clearSupportDetail(s);
+ supportNode(s,'List').replaceChildren();supportNode(s,'Status').textContent='';
+ if(s.owner){el('supportOwnerFilter').value='all';for(const id of ['supportOpenCount','supportProgressCount','supportWaitingCount','supportResolvedCount'])el(id).textContent='—';}
+ else{el('supportCreateForm').reset();el('supportCreateStatus').textContent='';}
+ supportButtons(s);
+}
+function resetSupport(){supportStates.forEach(clearSupport);}
+function supportVisibleRows(s){const filter=s.owner?el('supportOwnerFilter').value:'all';return s.rows.filter(r=>filter==='all'||r.status===filter);}
+function renderSupportList(s){
+ const host=supportNode(s,'List');host.replaceChildren();
+ const rows=supportVisibleRows(s);
+ if(s.owner){
+  for(const [status,id] of [['open','supportOpenCount'],['in_progress','supportProgressCount'],['waiting_on_customer','supportWaitingCount'],['resolved','supportResolvedCount']])el(id).textContent=String(s.rows.filter(r=>r.status===status).length);
+ }
+ if(!rows.length){const empty=document.createElement('p');empty.className='dash-empty';empty.textContent=s.owner?'No requests match this filter.':'No requests yet. Submit a request to get started.';host.append(empty);}
+ for(const row of rows){
+  const button=document.createElement('button');button.type='button';button.className='support-ticket';button.setAttribute('aria-pressed',String(s.selected?.id===row.id));
+  button.setAttribute('aria-label','View request: '+row.subject);button.disabled=s.busy;
+  const info=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
+  title.textContent=row.subject;meta.textContent=[row.category,s.owner?row.customer_email:null,supportDate(row.updated_at)].filter(Boolean).join(' · ');info.append(title,meta);
+  const pill=document.createElement('span');pill.className='support-status';supportStatus(pill,row.status);button.append(info,pill);
+  button.addEventListener('click',()=>void selectSupport(s,row));host.append(button);
+ }
+}
+async function loadSupport(s,preferred=null){
+ if(!supportActive(s)||s.busy)return;
+ const seq=++s.seq;
+ if(s.owner)for(const id of ['supportOpenCount','supportProgressCount','supportWaitingCount','supportResolvedCount'])el(id).textContent='—';
+ s.busy=true;s.ready=false;s.rows=[];clearSupportDetail(s);supportNode(s,'List').replaceChildren();supportNode(s,'Status').textContent='Loading requests…';supportButtons(s);
+ try{
+  if(!supabase)throw Error();
+  const {data,error}=await supabase.rpc('creditpilot_support_list',{p_owner:s.owner});
+  if(error)throw error;if(!Array.isArray(data))throw Error();
+  if(!supportCurrent(s,seq))return;
+  s.rows=data;s.ready=true;s.busy=false;renderSupportList(s);
+  supportNode(s,'Status').textContent=data.length+' recent request'+(data.length===1?'':'s')+'.';
+  supportButtons(s);
+  const row=preferred?s.rows.find(r=>r.id===preferred):null;
+  if(row){if(s.owner&&!supportVisibleRows(s).some(r=>r.id===row.id)){el('supportOwnerFilter').value='all';renderSupportList(s);}await selectSupport(s,row);}
+ }catch(error){if(supportCurrent(s,seq)){s.ready=false;supportNode(s,'Status').textContent=supportError(error);}}
+ finally{if(supportCurrent(s,seq)){s.busy=false;supportButtons(s);}}
+}
+function renderSupportThread(s,messages){
+ const host=supportNode(s,'Thread');host.replaceChildren();
+ for(const item of messages){
+  const card=document.createElement('article');card.className='support-message';card.dataset.role=item.author_role;
+  const who=document.createElement('strong');who.textContent=item.author_role==='support'?'CreditPilot AI Support':s.owner?'Customer':'You';
+  card.append(who);
+  if(item.body){const body=document.createElement('p');body.textContent=item.body;card.append(body);}
+  const meta=document.createElement('small');meta.textContent=[supportDate(item.created_at),item.new_status?'Status: '+(supportLabels[item.new_status]||'Unknown'):null].filter(Boolean).join(' · ');card.append(meta);host.append(card);
+ }
+}
+async function selectSupport(s,row){
+ if(!supportActive(s)||!s.ready||s.busy)return;
+ const seq=++s.seq;s.busy=true;clearSupportDetail(s);s.selected=row;renderSupportList(s);
+ supportTitle(s).textContent=row.subject;supportNode(s,'Meta').textContent=[row.category,s.owner?row.customer_email:null,'Ticket '+row.id,supportDate(row.created_at)].filter(Boolean).join(' · ');
+ supportStatus(supportNode(s,'Pill'),row.status);supportNode(s,'Detail').classList.remove('hidden');supportNode(s,'ThreadStatus').textContent='Loading conversation…';supportButtons(s);
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_support_thread',{p_ticket_id:row.id,p_owner:s.owner});
+  if(error)throw error;if(!Array.isArray(data))throw Error();
+  if(!supportCurrent(s,seq))return;
+  for(const message of data){if(message.new_status)row.status=message.new_status;}
+  supportStatus(supportNode(s,'Pill'),row.status);renderSupportThread(s,data);renderSupportList(s);supportNode(s,'ThreadStatus').textContent='';
+  if(s.owner){el('supportOwnerNewStatus').value=row.status;supportNode(s,'Reply').classList.remove('hidden');}
+  else if(row.status==='resolved'){el('supportCustomerResolved').classList.remove('hidden');}
+  else{supportNode(s,'Reply').classList.remove('hidden');}
+  supportNode(s,'ReplyBody').value='';
+ }catch(error){if(supportCurrent(s,seq)){supportNode(s,'ThreadStatus').textContent=supportError(error);supportNode(s,'Reply').classList.add('hidden');}}
+ finally{if(supportCurrent(s,seq)){s.busy=false;supportButtons(s);}}
+}
+el('supportCreateForm').addEventListener('submit',async event=>{
+ event.preventDefault();const s=customerSupport;if(!supportActive(s)||!s.ready||s.busy)return;
+ const subject=el('supportSubject').value.trim(),body=el('supportBody').value.trim();
+ if(subject.length<5||subject.length>100||body.length<10||body.length>2000){el('supportCreateStatus').textContent='Enter a subject (5–100 characters) and description (10–2,000 characters).';return;}
+ const seq=++s.seq;s.busy=true;supportButtons(s);el('supportCreateStatus').textContent='Submitting request…';
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_support_create',{p_category:el('supportCategory').value,p_subject:subject,p_body:body});
+  if(error)throw error;if(typeof data!=='string')throw Error();
+  if(!supportCurrent(s,seq))return;
+  el('supportCreateForm').reset();el('supportCreateStatus').textContent='Request submitted. Check My requests for replies.';s.busy=false;await loadSupport(s,data);
+ }catch(error){if(supportCurrent(s,seq))el('supportCreateStatus').textContent=supportError(error);}
+ finally{if(supportCurrent(s,seq)){s.busy=false;supportButtons(s);}}
+});
+for(const s of supportStates){
+ supportNode(s,'Refresh').addEventListener('click',()=>void loadSupport(s,s.selected?.id||null));
+ supportNode(s,'Reply').addEventListener('submit',async event=>{
+  event.preventDefault();if(!supportActive(s)||!s.ready||s.busy||!s.selected||supportNode(s,'Reply').classList.contains('hidden'))return;
+  const row=s.selected,body=supportNode(s,'ReplyBody').value.trim(),status=s.owner?el('supportOwnerNewStatus').value:null;
+  const nextStatus=s.owner&&status!==row.status?status:null;
+  if(body.length>2000||(!body&&!nextStatus)){supportNode(s,'ThreadStatus').textContent='Enter a reply'+(s.owner?' or choose a different status':'')+'.';return;}
+  const seq=++s.seq;s.busy=true;supportButtons(s);supportNode(s,'ThreadStatus').textContent='Saving update…';
+  try{
+   const {error}=await supabase.rpc('creditpilot_support_reply',{p_ticket_id:row.id,p_body:body,p_owner:s.owner,p_status:nextStatus,p_expected_status:s.owner?row.status:null});
+   if(error)throw error;if(!supportCurrent(s,seq))return;
+   supportNode(s,'Reply').reset();s.busy=false;await loadSupport(s,row.id);
+   if(supportActive(s)&&s.selected?.id===row.id&&!s.busy&&supportNode(s,'ThreadStatus').textContent==='')supportNode(s,'ThreadStatus').textContent='Update saved.';
+   else if(supportActive(s)&&!s.ready)supportNode(s,'Status').textContent='Update saved, but we could not refresh the conversation. Refresh to check the result.';
+  }catch(error){if(supportCurrent(s,seq))supportNode(s,'ThreadStatus').textContent=supportError(error);}
+  finally{if(supportCurrent(s,seq)){s.busy=false;supportButtons(s);}}
+ });
+}
+el('supportOwnerFilter').addEventListener('change',()=>{const s=ownerSupport;if(s.ready&&!s.busy){if(s.selected&&!supportVisibleRows(s).some(r=>r.id===s.selected.id))clearSupportDetail(s);renderSupportList(s);supportButtons(s);}});
+document.querySelectorAll('[data-support-preview]').forEach(node=>node.classList.toggle('hidden',!developmentAI));
+document.querySelectorAll('[data-support-link]').forEach(link=>link.addEventListener('click',event=>{
+ if(!developmentAI)return;event.preventDefault();history.replaceState(null,'',location.pathname+location.search+'#support');void showPortal();
+}));
+
 function activateDashboardPanel(name) {
- if(name==='ai'&&!developmentAI)name='overview';
+ if((name==='ai'||name==='support')&&!developmentAI)name='overview';
+ if(name!=='support')clearSupport(customerSupport);
  if(name!=='disputes')clearProtectedLetters();
  if(gatedSections.has(name)&&!gateActive){el('serviceGate').classList.remove('hidden');name='billing';}
  if(name==="billing")void loadBilling();else resetBilling();
@@ -1689,6 +1923,7 @@ function activateDashboardPanel(name) {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
+  if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1833,12 +2068,13 @@ el('crmFilter').addEventListener('change',renderMarketing);
 el('crmExport').addEventListener('click',async()=>{const seq=leadSequence;try{const {data:allowed,error}=await supabase.rpc('creditpilot_is_owner');if(error||allowed!==true||seq!==leadSequence)return;const {data:fresh,error:readError}=await supabase.rpc('creditpilot_owner_marketing_leads');if(readError||seq!==leadSequence)return;marketingRows=Array.isArray(fresh)?fresh:[];renderMarketing();const rows=crmMatching().filter(r=>r.marketing_consent===true&&!r.unsubscribed_at);if(!rows.length){el('leadStatus').textContent='No matching opted-in leads to export.';return}if(!confirm('Download '+rows.length+' opted-in leads? Store this private file securely.'))return;const cell=v=>{let t=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(t)||/^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const csv=[['First name','Last name','Email','Status','Follow-up','Signup date'],...rows.map(r=>[r.first_name,r.last_name,r.email,r.lead_status,r.follow_up_date,r.created_at])].map(row=>row.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='creditpilot-opted-in-leads.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{el('leadStatus').textContent='Export unavailable.'}});
 
 function populateDashboard(user) {
+  supportSessionUser=user.id;
   resetServiceGate();
   void refreshServiceGate();
   el('welcomeText').textContent = 'Signed in as ' + user.email;
   el('settingsEmail').textContent = user.email;
   el('settingsVerified').textContent = user.email_confirmed_at ? 'Verified' : 'Unverified';
-  activateDashboardPanel('overview');
+  activateDashboardPanel(developmentAI&&location.hash==='#support'?'support':'overview');
   void checkOwnerAccess();
 }
 document.querySelectorAll('.dash-tab').forEach(tab =>
@@ -2033,12 +2269,17 @@ el('signOutButton').addEventListener('click',async() => {
 });
 
 if (supabase) {
-  supabase.auth.onAuthStateChange(event => {
+  supabase.auth.onAuthStateChange((event,session) => {
+    if(event==='SIGNED_IN'&&supportSessionUser&&session?.user?.id!==supportSessionUser){
+      resetSupport();supportSessionUser=null;
+      if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
+    }
     if (event === 'PASSWORD_RECOVERY') {
       recoveryVerified=true;recoveryPending=true;
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
+      resetSupport();supportSessionUser=null;
       ++ownerCheckSequence;
       el('ownerOpen').classList.add('hidden');
     }
@@ -2058,6 +2299,7 @@ if(recoveryRequested||recoveryError){
   else{recoveryPending=false;msg('Password recovery is unavailable.',true);}
 } else if (
   location.hash === '#portal' ||
+  (location.hash === '#support'&&developmentAI) ||
   location.hash.includes('access_token') ||
   location.hash.includes('error=')
 ) {
@@ -2068,7 +2310,7 @@ if(recoveryRequested||recoveryError){
 }
 
 window.addEventListener('hashchange',() => {
-  if (location.hash === '#portal') {
+  if (location.hash === '#portal'||(location.hash==='#support'&&developmentAI)) {
     void showPortal();
   } else if(location.hash==='#satisfaction'&&developmentAI&&!recoveryPending){
     if(el('home').classList.contains('hidden'))showHome();
@@ -2084,3 +2326,4 @@ window.addEventListener('hashchange',() => {
 <!-- Development rebuild: refresh sandbox environment configuration. -->
 
 <!-- Development rebuild: refresh V2 sandbox credential configuration. -->
+
