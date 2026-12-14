@@ -776,18 +776,22 @@ footer {
       <div class="dashboard-grid" id="aiDashboardMetrics"></div>
       <div id="aiDashboardFindings" style="display:grid;gap:16px;margin:22px 0"></div>
       <div class="dash-empty" style="text-align:left">Potential differences are questions for manual review; they are not proof of errors or violations. Review actual evidence before deciding whether to dispute. This preview does not accept real credit information.</div>
-      <button type="button" class="button outline" data-go="disputes">Open Dispute Center</button>
+      <button type="button" class="button" id="aiReviewLetters" disabled>Review findings for letters</button>
     </div>
   </div>
   <div class="dash-panel hidden" data-section="disputes">
     <div class="dashboard-panel">
 <span class="dash-pill">Fictional demo — No real disputes or mailing</span>
 <h3>Advanced FCRA Dispute Letter Builder</h3>
-<p>Select fictional reporting errors below. CreditPilot AI will group selected items into one protected sample letter per credit bureau. All accounts, amounts, dates and evidence below are invented for demonstration.</p>
+<p>Review each potential reporting difference and its fictional supporting information before choosing a verification request. Selected items are grouped into one protected sample letter per credit bureau. Nothing is submitted or mailed.</p>
 <div class="dash-empty" style="text-align:left"><strong>Important:</strong> FCRA provisions guide the investigation request. Metro 2 is an industry reporting standard, not itself a federal law. This demo does not verify Metro 2 compliance, determine violations, access actual credit reports, or provide legal advice.</div>
+<label for="letterDemoSource"><strong>Review source</strong></label>
+<select id="letterDemoSource" style="display:block;width:100%;max-width:380px;padding:12px;margin:8px 0;border:1px solid #ccd8e9;border-radius:8px"><option value="examples">Standalone fictional examples</option><option value="analysis" disabled>Latest AI analysis</option></select>
+<p id="letterDemoSourceInfo" class="dash-small">Standalone examples are a separate fictional report, not the imported report.</p>
 <div id="letterDemoAccounts" style="display:grid;gap:12px;margin:18px 0"></div>
+<div id="letterDemoSelectionSummary" class="dash-empty" style="text-align:left" aria-live="polite">No items selected.</div>
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0">
-<button type="button" class="button" id="letterDemoGenerate">Draft letters by bureau</button>
+<button type="button" class="button" id="letterDemoGenerate" disabled>Draft reviewed letters by bureau</button>
 <button type="button" class="button outline" id="letterDemoClear">Clear selection</button>
 </div>
 <p class="dash-small" id="letterDemoStatus" role="status">Select one or more fictional accounts to begin.</p>
@@ -1219,7 +1223,7 @@ el('securityRun').addEventListener('click',async()=>{
  if(berr)throw Error();
  if(seq!==securitySeq)return;
  const active=billing?.[0]?.allowed===true;
- const call=async(method,token,ids)=>{const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;return fetch('/api/protected-letter-preview',{method,headers,...(method==='POST'?{body:JSON.stringify({ids})}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});};
+ const call=async(method,token,ids)=>{const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;return fetch('/api/protected-letter-preview',{method,headers,...(method==='POST'?{body:JSON.stringify({source:'examples',reviewed:true,ids})}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});};
  const check=async(name,method,token,ids,expected)=>{if(seq!==securitySeq)return;try{const r=await call(method,token,ids);const body=await r.json().catch(()=>null);const ok=r.status===expected&&!!body&&typeof body.error==='string'&&!body.letters;row(name,ok?'PASS':'FAIL','HTTP '+r.status+' (expected '+expected+')');}catch{row(name,'FAIL','Request unavailable');}};
  status.textContent='Running live checks…';
  await check('No login','POST',null,[],401);
@@ -1304,27 +1308,66 @@ el('documentDemoPrepare').addEventListener('click',()=>{
 el('documentDemoGoLetters').addEventListener('click',()=>activateDashboardPanel('disputes'));
 
 // Advanced letter builder: fictional, in-memory demonstration only.
+// Standalone legacy examples intentionally differ from the imported AI report.
 const fictionalDisputes=[
- {id:'ex1',bureau:'Experian',creditor:'Example Bank',account:'XXXX-1042',issue:'Balance discrepancy'},
- {id:'ex2',bureau:'Experian',creditor:'Sample Card Co.',account:'XXXX-2077',issue:'Potential incorrect late payment'},
- {id:'tu1',bureau:'TransUnion',creditor:'Demo Collections',account:'XXXX-3091',issue:'Potential duplicate tradeline'},
- {id:'eq1',bureau:'Equifax',creditor:'Example Finance',account:'XXXX-4055',issue:'Account status discrepancy'},
- {id:'eq2',bureau:'Equifax',creditor:'Sample Auto',account:'XXXX-5088',issue:'Payment history discrepancy'}
+ {id:'ex1',bureau:'Experian',creditor:'Example Bank',account:'XXXX-1042',issue:'Balance discrepancy',reported:'$2,450 balance on sample report dated November 1, 2026',evidence:'Fictional statement dated October 28, 2026 shows $1,250; intervening activity and reporting cutoff require verification',request:'Verify the balance as of the reporting date and correct it if inaccurate or incomplete.',metro:'Potential balance / reporting-date consistency question; no Metro 2 field-level determination.'},
+ {id:'ex2',bureau:'Experian',creditor:'Sample Card Co.',account:'XXXX-2077',issue:'Potential incorrect late payment',reported:'30 days late for September 2026',evidence:'Fictional payment receipt shows payment submitted before the contractual due date; posting and grace-period terms require review',request:'Investigate payment dates and contractual terms, then correct the payment history if inaccurate.',metro:'Potential payment-history / payment-rating consistency question; no violation established.'},
+ {id:'tu1',bureau:'TransUnion',creditor:'Demo Collections',account:'XXXX-3091',issue:'Potential duplicate tradeline',reported:'Two entries that appear to describe the same collection obligation',evidence:'Fictional entries show matching original creditor and amount; whether these represent distinct permissible reporting requires investigation',request:'Determine whether the entries are accurate and complete; correct or remove any duplicate or unverifiable information as appropriate.',metro:'Potential account-identity and status consistency question; not proof of improper Metro 2 reporting.'},
+ {id:'eq1',bureau:'Equifax',creditor:'Example Finance',account:'XXXX-4055',issue:'Account status discrepancy',reported:'Account shown as open on a fictional November 2026 report',evidence:'Fictional closure confirmation dated August 2026; investigate reporting effective date',request:'Verify the status and relevant dates and correct any inaccurate status.',metro:'Potential account-status and date consistency question; no field-level validation.'},
+ {id:'eq2',bureau:'Equifax',creditor:'Sample Auto',account:'XXXX-5088',issue:'Payment history discrepancy',reported:'A late-payment marker for July 2026',evidence:'Fictional payment ledger shows a timely payment; payment application and reporting period need verification',request:'Review the payment ledger and correct any inaccurate payment-history marker.',metro:'Potential payment-history-profile consistency question; no violation established.'}
 ];
-const demoSelected=new Set(fictionalDisputes.map(x=>x.id));
-const demoDrafts=new Map();
+const demoSelected=new Set(),demoDrafts=new Map();
+let analysisReviewCases=[],letterMode='examples',letterSeq=0,letterBusy=false;
 const demoAccounts=el('letterDemoAccounts');
-fictionalDisputes.forEach(item=>{
- const label=document.createElement('label');
- label.style.cssText='display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #dbe6f5;border-radius:10px;cursor:pointer';
- const check=document.createElement('input');check.type='checkbox';check.checked=true;check.style.marginTop='4px';
- check.addEventListener('change',()=>{if(check.checked)demoSelected.add(item.id);else demoSelected.delete(item.id);el('letterDemoStatus').textContent=demoSelected.size+' fictional account(s) selected. Generate again to refresh letters.';});
- const info=document.createElement('span');const strong=document.createElement('strong');strong.textContent=item.creditor+' — '+item.issue;
- const details=document.createElement('small');details.style.cssText='display:block;margin-top:5px;color:#536580';details.textContent=item.bureau+' · '+item.account+' · Fictional example';
- info.append(strong,details);label.append(check,info);demoAccounts.append(label);
+const letterCases=()=>letterMode==='analysis'?analysisReviewCases:fictionalDisputes;
+function updateLetterSelection(){
+ const selected=letterCases().filter(x=>demoSelected.has(x.id)),groups=new Map();
+ for(const x of selected)groups.set(x.bureau,(groups.get(x.bureau)||0)+1);
+ el('letterDemoSelectionSummary').textContent=selected.length?selected.length+' reviewed item'+(selected.length===1?'':'s')+' · '+groups.size+' bureau letter'+(groups.size===1?'':'s')+' · '+[...groups].map(([b,c])=>b+' ('+c+')').join(', '):'No items selected. Review the fictional evidence and select only requests you want to preview.';
+ el('letterDemoGenerate').disabled=!developmentAI||!gateActive||!selected.length||letterBusy;
+}
+function clearProtectedLetters(){
+ letterSeq++;letterBusy=false;demoDrafts.clear();el('letterDemoEditor').textContent='';el('letterDemoReference').textContent='';el('letterDemoBureau').replaceChildren();el('letterDemoOutput').classList.add('hidden');updateLetterSelection();
+}
+function renderReviewCases(){
+ demoSelected.clear();clearProtectedLetters();demoAccounts.replaceChildren();
+ const analysisAvailable=analysisReviewCases.length>0;
+ el('letterDemoSource').querySelector('option[value="analysis"]').disabled=!analysisAvailable;
+ if(letterMode==='analysis'&&!analysisAvailable)letterMode='examples';
+ el('letterDemoSource').value=letterMode;
+ el('letterDemoSourceInfo').textContent=letterMode==='analysis'?'Candidates from the latest AI sample analysis. A difference is not proof of an error; the displayed bureau is only a candidate for verification.':'These standalone examples are from a separate fictional report and are not drawn from the AI sample.';
+ const make=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
+ for(const item of letterCases()){
+  const card=make('article');card.style.cssText='padding:18px;border:1px solid #dbe6f5;border-radius:12px;overflow-wrap:anywhere';
+  const tag=make('span',item.bureau+' · '+item.account,'dash-pill');
+  const heading=make('h4',item.creditor+' — '+item.issue);heading.style.margin='12px 0';
+  card.append(tag,heading,make('strong','Report observation'),make('p',item.reported),make('strong','Fictional supporting information'),make('p',item.evidence),make('strong','Proposed verification request'),make('p',item.request));
+  const label=make('label');label.style.cssText='display:flex;align-items:flex-start;gap:10px;background:#f4f8fd;padding:12px;border-radius:8px;cursor:pointer';
+  const check=make('input');check.type='checkbox';check.checked=false;check.style.marginTop='4px';check.setAttribute('aria-label','Review and include '+item.creditor+' — '+item.issue+' ('+item.bureau+')');
+  check.addEventListener('change',()=>{
+    if(!gateActive){check.checked=false;return;}
+    if(check.checked)demoSelected.add(item.id);else demoSelected.delete(item.id);
+    clearProtectedLetters();el('letterDemoStatus').textContent=demoSelected.size?'Reviewed selections updated. Generate a new preview when ready.':'No fictional accounts selected.';
+  });
+  label.append(check,make('span','I reviewed this fictional supporting information and want to include this verification request.'));
+  card.append(label);demoAccounts.append(card);
+ }
+ updateLetterSelection();el('letterDemoStatus').textContent='Review the evidence before choosing an item. Nothing is selected automatically.';
+}
+function clearReviewState(){
+ analysisReviewCases=[];letterMode='examples';el('aiReviewLetters').disabled=true;renderReviewCases();
+}
+function setAnalysisReviewCases(cases){
+ analysisReviewCases=cases;el('aiReviewLetters').disabled=!cases.length;
+ if(letterMode==='analysis')renderReviewCases();
+ else el('letterDemoSource').querySelector('option[value="analysis"]').disabled=!cases.length;
+}
+el('letterDemoSource').addEventListener('change',()=>{letterMode=el('letterDemoSource').value;renderReviewCases();});
+el('aiReviewLetters').addEventListener('click',()=>{
+ if(!developmentAI||!gateActive||!analysisReviewCases.length)return;
+ letterMode='analysis';renderReviewCases();activateDashboardPanel('disputes');
+ el('letterDemoSource').focus();
 });
-let letterSeq=0;
-function clearProtectedLetters(){letterSeq++;demoDrafts.clear();el('letterDemoEditor').textContent='';el('letterDemoReference').textContent='';el('letterDemoBureau').replaceChildren();el('letterDemoOutput').classList.add('hidden');el('letterDemoGenerate').disabled=false;}
 function showDemoDraft(){
  const target=el('letterDemoEditor');target.replaceChildren();
  const pages=demoDrafts.get(el('letterDemoBureau').value)||[];
@@ -1336,24 +1379,28 @@ window.addEventListener('blur',updateLetterPrivacy);
 window.addEventListener('focus',()=>{updateLetterPrivacy();if(!el('letterDemoOutput').classList.contains('hidden'))void refreshServiceGate();});
 updateLetterPrivacy();
 el('letterDemoGenerate').addEventListener('click',async()=>{
- clearProtectedLetters();const seq=letterSeq;
- if(!gateActive||!demoSelected.size){el('letterDemoStatus').textContent='Activate free preview and select fictional accounts.';return;}
- el('letterDemoGenerate').disabled=true;el('letterDemoStatus').textContent='Checking access and preparing protected previews…';
+ if(!developmentAI||!gateActive||!demoSelected.size||letterBusy)return;
+ const source=letterMode,ids=[...demoSelected],selected=letterCases().filter(x=>demoSelected.has(x.id)),counts=new Map();
+ for(const x of selected)counts.set(x.bureau,(counts.get(x.bureau)||0)+1);
+ if(selected.length!==ids.length)return;
+ clearProtectedLetters();const seq=letterSeq;letterBusy=true;updateLetterSelection();el('letterDemoStatus').textContent='Checking access and preparing protected previews…';
  try{
- const {data:{session},error}=await supabase.auth.getSession();if(error||!session?.access_token)throw Error();
- const res=await fetch('/api/protected-letter-preview',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({ids:[...demoSelected]}),cache:'no-store'});
- if(seq!==letterSeq)return;
- if(!res.ok){const body=await res.json().catch(()=>null);const stages=['auth','billing','selection','logo-fetch','logo-conversion','font-resolution','raster-render'];const stage=stages.includes(body?.diagnostic)?body.diagnostic:'no-stage';if(res.status===403)void refreshServiceGate();throw new Error('HTTP '+res.status+' / '+stage);}
- const data=await res.json();if(seq!==letterSeq||!gateActive)return;
- if(!Array.isArray(data.letters)||!data.letters.length||data.letters.some(x=>!Array.isArray(x.pages)||!x.pages.length||x.pages.some(p=>typeof p!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p))))throw Error();
- for(const x of data.letters){demoDrafts.set(x.bureau,x.pages);const option=document.createElement('option');option.value=x.bureau;option.textContent=x.bureau+' ('+x.count+' items)';el('letterDemoBureau').append(option);}
- el('letterDemoReference').textContent='Protected preview · Ref '+data.reference+' · '+data.stamp;
- el('letterDemoOutput').classList.remove('hidden');showDemoDraft();el('letterDemoStatus').textContent='Protected fictional previews ready. Printing and downloading are not offered.';
+  const {data:{session},error}=await supabase.auth.getSession();if(error||!session?.access_token)throw Error();
+  if(seq!==letterSeq||!gateActive)return;
+  const res=await fetch('/api/protected-letter-preview',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({source,reviewed:true,ids}),cache:'no-store',signal:AbortSignal.timeout(45000)});
+  if(seq!==letterSeq)return;
+  if(!res.ok){const body=await res.json().catch(()=>null);const stages=['auth','billing','selection','logo-fetch','logo-conversion','font-resolution','raster-render'];const stage=stages.includes(body?.diagnostic)?body.diagnostic:'no-stage';if(res.status===403)void refreshServiceGate();throw new Error('HTTP '+res.status+' / '+stage);}
+  const data=await res.json();if(seq!==letterSeq||!gateActive)return;
+  const seen=new Set();
+  if(data.source!==source||!Array.isArray(data.letters)||data.letters.length!==counts.size||data.letters.some(x=>!counts.has(x.bureau)||counts.get(x.bureau)!==x.count||seen.has(x.bureau)||(seen.add(x.bureau),false)||!Array.isArray(x.pages)||!x.pages.length||x.pages.some(p=>typeof p!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p))))throw Error();
+  for(const x of data.letters){demoDrafts.set(x.bureau,x.pages);const option=document.createElement('option');option.value=x.bureau;option.textContent=x.bureau+' ('+x.count+' items)';el('letterDemoBureau').append(option);}
+  el('letterDemoReference').textContent='Protected preview · Ref '+data.reference+' · '+data.stamp;
+  el('letterDemoOutput').classList.remove('hidden');showDemoDraft();el('letterDemoStatus').textContent='Protected fictional previews ready ('+ids.length+' reviewed items; '+counts.size+' bureau letters). Nothing submitted or mailed.';
  }catch(err){if(seq===letterSeq){const detail=/^HTTP [0-9]{3} \/ (auth|billing|selection|logo-fetch|logo-conversion|font-resolution|raster-render|no-stage)$/.test(err?.message)?err.message:'CLIENT_RESPONSE_OR_NETWORK';el('letterDemoStatus').textContent='Protected preview unavailable. Development diagnostic: '+detail;}}
- finally{if(seq===letterSeq)el('letterDemoGenerate').disabled=false;}
+ finally{if(seq===letterSeq){letterBusy=false;updateLetterSelection();}}
 });
 el('letterDemoBureau').addEventListener('change',showDemoDraft);
-el('letterDemoClear').addEventListener('click',()=>{demoSelected.clear();demoAccounts.querySelectorAll('input').forEach(x=>x.checked=false);clearProtectedLetters();el('letterDemoStatus').textContent='No fictional accounts selected.';});
+el('letterDemoClear').addEventListener('click',renderReviewCases);
 for(const event of ['copy','cut','contextmenu','dragstart'])el('letterDemoEditor').addEventListener(event,e=>e.preventDefault());
 
 // Mailing Center is intentionally client-side and simulation-only.
@@ -1386,6 +1433,7 @@ el('reportImportDev').classList.toggle('hidden',!developmentAI);
 el('aiSampleLink').classList.toggle('hidden',!developmentAI);
 let gateSeq=0,gateActive=false,aiDashboardSeq=0,aiDashboardController=null;
 const gatedSections=new Set(['reports','ai','disputes','mailing']);
+renderReviewCases();
 let reportImportSeq=0,reportImportController=null;
 function clearReportImport(){
  reportImportSeq++;
@@ -1447,6 +1495,7 @@ el('reportImportRun').addEventListener('click',async()=>{
 });
 
 function clearAIAnalysis(){
+ setAnalysisReviewCases([]);
  aiDashboardSeq++;
  if(aiDashboardController){aiDashboardController.abort();aiDashboardController=null;}
  el('aiDashboardResults').classList.add('hidden');
@@ -1471,6 +1520,13 @@ function renderPortfolio(body){
  }
  const counts={review:accounts.filter(a=>a.classification==='review').length,consistent:accounts.filter(a=>a.classification==='consistent').length,limitedCoverage:accounts.filter(a=>a.classification==='limited_coverage').length};
  if(summary.total!==accounts.length||Object.keys(counts).some(k=>summary[k]!==counts[k]))return false;
+ const candidates=body.reviewCandidates,reviewIds=new Set(accounts.filter(x=>x.classification==='review').map(x=>x.id)),caseIds=new Set(),candidateAccounts=new Set();
+ if(!Array.isArray(candidates)||candidates.length>reviewIds.size)return false;
+ for(const x of candidates){
+  if(!x||!/^analysis-(balance|payment|status)-[0-9]{4}$/.test(x.id)||caseIds.has(x.id)||candidateAccounts.has(x.accountId)||!reviewIds.has(x.accountId)||!['Experian','Equifax','TransUnion'].includes(x.bureau)||!['creditor','account','issue','reported','evidence','request'].every(k=>validText(x[k])))return false;
+  caseIds.add(x.id);candidateAccounts.add(x.accountId);
+ }
+ setAnalysisReviewCases(candidates);
  const make=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;};
  const metrics=el('aiDashboardMetrics');metrics.replaceChildren();
  for(const [label,count,description] of [['Potential differences',counts.review,'Accounts needing verification'],['No differences found',counts.consistent,'Not proof of overall accuracy'],['Limited coverage',counts.limitedCoverage,'Missing record alone is not an error']]){
@@ -1506,6 +1562,7 @@ el('aiDashboardRun').addEventListener('click',async()=>{
  if(!developmentAI||!gateActive||aiDashboardController||!supabase)return;
  const seq=++aiDashboardSeq,controller=new AbortController();aiDashboardController=controller;
  const button=el('aiDashboardRun'),status=el('aiDashboardStatus');button.disabled=true;
+ setAnalysisReviewCases([]);
  el('aiDashboardResults').classList.add('hidden');el('aiDashboardSummary').textContent='';el('aiDashboardMetrics').replaceChildren();el('aiDashboardFindings').replaceChildren();
  status.textContent='Comparing all fictional accounts and preparing AI findings…';
  const timer=setTimeout(()=>controller.abort(),48000);
@@ -1524,7 +1581,7 @@ el('aiDashboardRun').addEventListener('click',async()=>{
 });
 function renderServiceGate(state){
  gateActive=state==='active';
- if(!gateActive){clearProtectedLetters();clearAIAnalysis();clearReportImport();}
+ if(!gateActive){clearReviewState();clearAIAnalysis();clearReportImport();}else updateLetterSelection();
  if(gateActive&&!reportImportController){el('reportImportRun').disabled=!developmentAI;if(el('reportImportStatus').textContent==='Ready when service access is verified.')el('reportImportStatus').textContent='Ready to import the fictional report.';}
  if(gateActive&&!aiDashboardController){el('aiDashboardRun').disabled=!developmentAI; if(!el('aiDashboardResults').classList.contains('hidden'))el('aiDashboardStatus').textContent='Analysis complete · AI-generated findings require manual review.';else el('aiDashboardStatus').textContent='Ready to analyze the fictional sample.';}
  el('serviceGate').classList.toggle('hidden',gateActive);

@@ -1,4 +1,5 @@
 import { getDemoPortfolio } from '../lib/credit-report-demo.mjs';
+import { getAnalysisCases, toReviewCard } from '../lib/dispute-review-demo.mjs';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const sample={fictional:true,account:'Example Bank / DEMO-1042',reports:[{bureau:'Experian',asOf:'2026-11-01',balance:2450},{bureau:'Equifax',asOf:'2026-11-01',balance:1250}],evidence:{type:'fictional statement',date:'2026-10-28',balance:1250}};
 const bureauNames=["Experian","Equifax","TransUnion"];
@@ -65,7 +66,7 @@ export default async function(req){
   byId.set(a.id,{possible_explanations:a.possible_explanations,evidence_to_review:a.evidence_to_review,next_step:a.next_step});
  }
  const accounts=comparison.map(a=>({...a,...(byId.has(a.id)?{ai:byId.get(a.id)}:{ai:null})}));
- return reply({demo:true,view:'portfolio',accounts,summary:{total:accounts.length,review:accounts.filter(a=>a.classification==='review').length,consistent:accounts.filter(a=>a.classification==='consistent').length,limitedCoverage:accounts.filter(a=>a.classification==='limited_coverage').length}});
+ return reply({demo:true,view:'portfolio',accounts,reviewCandidates:getAnalysisCases().filter(x=>review.some(a=>a.id===x.accountId)).map(toReviewCard),summary:{total:accounts.length,review:accounts.filter(a=>a.classification==='review').length,consistent:accounts.filter(a=>a.classification==='consistent').length,limitedCoverage:accounts.filter(a=>a.classification==='limited_coverage').length}});
  }
  if(dashboard){
  let findings;try{findings=JSON.parse(analysis);}catch{return reply({error:'AI response incomplete'},502);}

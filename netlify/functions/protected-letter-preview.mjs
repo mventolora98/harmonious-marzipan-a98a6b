@@ -5,14 +5,8 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 import { Resvg } from '@resvg/resvg-js';
 import { createHash } from 'node:crypto';
-const fictionalDisputes=[
- {id:'ex1',bureau:'Experian',creditor:'Example Bank',account:'XXXX-1042',issue:'Balance discrepancy',reported:'$2,450 balance on sample report dated November 1, 2026',evidence:'Fictional statement dated October 28, 2026 shows $1,250; intervening activity and reporting cutoff require verification',request:'Verify the balance as of the reporting date and correct it if inaccurate or incomplete.',metro:'Potential balance / reporting-date consistency question; no Metro 2 field-level determination.'},
- {id:'ex2',bureau:'Experian',creditor:'Sample Card Co.',account:'XXXX-2077',issue:'Potential incorrect late payment',reported:'30 days late for September 2026',evidence:'Fictional payment receipt shows payment submitted before the contractual due date; posting and grace-period terms require review',request:'Investigate payment dates and contractual terms, then correct the payment history if inaccurate.',metro:'Potential payment-history / payment-rating consistency question; no violation established.'},
- {id:'tu1',bureau:'TransUnion',creditor:'Demo Collections',account:'XXXX-3091',issue:'Potential duplicate tradeline',reported:'Two entries that appear to describe the same collection obligation',evidence:'Fictional entries show matching original creditor and amount; whether these represent distinct permissible reporting requires investigation',request:'Determine whether the entries are accurate and complete; correct or remove any duplicate or unverifiable information as appropriate.',metro:'Potential account-identity and status consistency question; not proof of improper Metro 2 reporting.'},
- {id:'eq1',bureau:'Equifax',creditor:'Example Finance',account:'XXXX-4055',issue:'Account status discrepancy',reported:'Account shown as open on a fictional November 2026 report',evidence:'Fictional closure confirmation dated August 2026; investigate reporting effective date',request:'Verify the status and relevant dates and correct any inaccurate status.',metro:'Potential account-status and date consistency question; no field-level validation.'},
- {id:'eq2',bureau:'Equifax',creditor:'Sample Auto',account:'XXXX-5088',issue:'Payment history discrepancy',reported:'A late-payment marker for July 2026',evidence:'Fictional payment ledger shows a timely payment; payment application and reporting period need verification',request:'Review the payment ledger and correct any inaccurate payment-history marker.',metro:'Potential payment-history-profile consistency question; no violation established.'}
-];
-function composeDemoLetter(bureau,items){
+import { parseDemoSelection } from '../lib/dispute-review-demo.mjs';
+function composeDemoLetter(bureau,items,source){
  const lines=[
  'DEMONSTRATION ONLY — FICTIONAL DATA — NOT FOR MAILING','',
  'Demo Customer','123 Fictional Lane','Example City, NC 00000','',
@@ -21,7 +15,7 @@ function composeDemoLetter(bureau,items){
  '',
  'Dear '+bureau+' Dispute Department:',
  '',
- 'I am writing to dispute the accuracy or completeness of the specific items identified below in my fictional consumer report. Under 15 U.S.C. § 1681i(a), I request a reasonable reinvestigation of each identified item and consideration of the supporting information described. Please forward relevant dispute information to the appropriate furnisher(s), as applicable.',
+ source==='analysis'?'This fictional request identifies potential inconsistencies for review, not established inaccuracies. Under 15 U.S.C. § 1681i(a), I request a reasonable reinvestigation of the specific items whose accuracy or completeness is questioned, with consideration of the supporting information described. Please correct information only if warranted by the investigation.':'I am writing to dispute the accuracy or completeness of the specific items identified below in my fictional consumer report. Under 15 U.S.C. § 1681i(a), I request a reasonable reinvestigation of each identified item and consideration of the supporting information described. Please forward relevant dispute information to the appropriate furnisher(s), as applicable.',
  '',
  'DISPUTED ITEMS ('+items.length+')',''
  ];
@@ -94,11 +88,9 @@ export default async function(req){
  if(!b.ok)return reply({error:'Access verification unavailable'},503);
  if((await b.json())?.[0]?.allowed!==true)return reply({error:'Service preview access is unavailable'},403);
  stage='selection';
- const raw=await req.text();if(raw.length>2048)return reply({error:'Invalid selection'},400);
- const {ids}=JSON.parse(raw);
- if(!Array.isArray(ids)||!ids.length||ids.length>5||ids.some(id=>!fictionalDisputes.some(x=>x.id===id)))return reply({error:'Invalid selection'},400);
- const groups=new Map();
- for(const x of fictionalDisputes.filter(x=>ids.includes(x.id))){if(!groups.has(x.bureau))groups.set(x.bureau,[]);groups.get(x.bureau).push(x);}
+ const selection=parseDemoSelection(await req.text());
+ if(!selection)return reply({error:'Invalid or unreviewed selection'},400);
+ const {groups,source}=selection;
  const reference=createHash('sha256').update(String(user.id)).digest('hex').slice(0,12);
  const stamp=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
  stage='logo-fetch';
@@ -111,8 +103,8 @@ export default async function(req){
  require.resolve('@fontsource/roboto/files/roboto-latin-400-normal.woff');
  require.resolve('@fontsource/roboto/files/roboto-latin-700-normal.woff');
  stage='raster-render';
- const letters=Array.from(groups,([bureau,items])=>({bureau,count:items.length,pages:renderPages(composeDemoLetter(bureau,items),logo,reference,stamp)}));
- return reply({letters,reference,stamp});
+ const letters=Array.from(groups,([bureau,items])=>({bureau,count:items.length,pages:renderPages(composeDemoLetter(bureau,items,source),logo,reference,stamp)}));
+ return reply({letters,reference,stamp,source});
  }catch(err){const code=typeof err?.code==='string'&&/^[A-Z0-9_]{1,60}$/.test(err.code)?err.code:'UNCLASSIFIED';console.error('Protected preview failure',JSON.stringify({stage,code}));return reply({error:'Preview unavailable',diagnostic:stage},503);}
 }
 export const config={path:'/api/protected-letter-preview',rateLimit:{action:'rate_limit',aggregateBy:'ip',windowSize:60,windowLimit:12}};
