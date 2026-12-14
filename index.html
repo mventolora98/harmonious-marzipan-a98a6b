@@ -693,6 +693,7 @@ footer {
   <nav class="dash-tabs" aria-label="Customer dashboard sections">
     <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
     <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button>
+    <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
     <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
     <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
     <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
@@ -709,7 +710,36 @@ footer {
     <div class="dashboard-panel"><h3>Getting started</h3><p>Learn how to obtain your credit reports, review the information, and understand your rights. CreditPilot AI does not currently process real credit reports.</p><button class="button" type="button" data-go="education">Explore Credit Education</button></div>
   </div>
   <div class="dash-panel hidden" data-section="reports">
-    <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Future tools may help organize reports from Equifax, Experian, and TransUnion and flag details for manual review.</p><div class="dash-empty">No reports connected. Report upload and analysis are disabled in this preview.</div><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></div>
+    <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Future tools may help organize reports from Equifax, Experian, and TransUnion and flag details for manual review.</p><div class="dash-empty">No reports connected. Real report upload and analysis are disabled in this preview.</div><p><button type="button" class="button hidden" id="aiSampleLink" data-go="ai">Try AI sample analysis</button></p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></div>
+  </div>
+  <div class="dash-panel hidden" data-section="ai">
+    <div class="dash-banner"><h3>AI Credit Analysis</h3><p>Compare fictional credit report data and identify potential reporting inconsistencies for manual review.</p></div>
+    <div class="dashboard-panel" style="margin-top:22px">
+      <h3>Sample account: Example Bank</h3>
+      <p class="dash-small">DEMO-1042 · Fictional reports dated November 1, 2026. No real credit information is processed.</p>
+      <div class="dashboard-grid">
+        <div class="metric">Experian balance<strong>$2,450</strong><small>Sample report</small></div>
+        <div class="metric">Equifax balance<strong>$1,250</strong><small>Sample report</small></div>
+        <div class="metric">Potential difference<strong>$1,200</strong><small>Requires verification</small></div>
+      </div>
+      <div class="dash-detail"><span>Supporting evidence</span><strong>Fictional Oct 28 statement: $1,250</strong></div>
+      <div class="dash-detail"><span>TransUnion</span><strong>Not available in this sample</strong></div>
+      <p>Run a live AI analysis on the sample. Results are educational, require human verification, and do not establish a reporting violation.</p>
+      <button type="button" class="button" id="aiDashboardRun" disabled>Analyze sample report</button>
+      <p id="aiDashboardStatus" class="dash-small" role="status" aria-live="polite">Ready when service access is verified.</p>
+    </div>
+    <div class="dashboard-panel hidden" id="aiDashboardResults" aria-labelledby="aiDashboardResultTitle">
+      <h3 id="aiDashboardResultTitle">AI findings</h3>
+      <p id="aiDashboardSummary"></p>
+      <h4>Possible explanations</h4>
+      <ul id="aiDashboardExplanations" style="line-height:1.7;margin:12px 0 24px;padding-left:22px"></ul>
+      <h4>Evidence to review</h4>
+      <ul id="aiDashboardEvidence" style="line-height:1.7;margin:12px 0 24px;padding-left:22px"></ul>
+      <h4>Suggested next step</h4>
+      <p id="aiDashboardNext"></p>
+      <div class="dash-empty" style="text-align:left">Do not submit a dispute based only on AI output. Our separate Dispute Center creates protected fictional previews for review.</div>
+      <button type="button" class="button outline" data-go="disputes">Open Dispute Center</button>
+    </div>
   </div>
   <div class="dash-panel hidden" data-section="disputes">
     <div class="dashboard-panel">
@@ -1312,11 +1342,64 @@ demoPreview.addEventListener('click',()=>{
   demoPreview.disabled=true;
 });
 
-let gateSeq=0,gateActive=false;
-const gatedSections=new Set(['reports','disputes','mailing']);
+const developmentAI=location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app';
+el('aiDashboardTab').classList.toggle('hidden',!developmentAI);
+el('aiSampleLink').classList.toggle('hidden',!developmentAI);
+let gateSeq=0,gateActive=false,aiDashboardSeq=0,aiDashboardController=null;
+const gatedSections=new Set(['reports','ai','disputes','mailing']);
+function clearAIAnalysis(){
+ aiDashboardSeq++;
+ if(aiDashboardController){aiDashboardController.abort();aiDashboardController=null;}
+ el('aiDashboardResults').classList.add('hidden');
+ el('aiDashboardSummary').textContent='';
+ el('aiDashboardExplanations').replaceChildren();
+ el('aiDashboardEvidence').replaceChildren();
+ el('aiDashboardNext').textContent='';
+ el('aiDashboardStatus').textContent='Ready when service access is verified.';
+ el('aiDashboardRun').disabled=true;
+}
+function renderAIList(id,items){
+ const root=el(id);root.replaceChildren();
+ for(const item of items){const li=document.createElement('li');li.textContent=item;root.append(li);}
+}
+function aiStatusError(status,body){
+ if(status===401)return 'Your session has expired. Sign in again.';
+ if(status===403)return 'An active free preview is required. Check Billing & Subscription.';
+ if(status===429)return 'Request limit reached. Wait a minute before trying again.';
+ if(body?.providerStatus===429){
+  if(['credit_balance_exhausted','insufficient_quota','organization_spend_limit_exceeded','project_spend_limit_exceeded','api_key_spend_limit_exceeded','organization_usage_limit_exceeded'].includes(body.providerCode))return 'The AI provider credit or spending limit was reached. Contact support.';
+  return 'The AI provider is temporarily rate limited. Please try later.';
+ }
+ return 'AI analysis is temporarily unavailable. Please try again later.';
+}
+el('aiDashboardRun').addEventListener('click',async()=>{
+ if(!developmentAI||!gateActive||aiDashboardController||!supabase)return;
+ const seq=++aiDashboardSeq,controller=new AbortController();aiDashboardController=controller;
+ const button=el('aiDashboardRun'),status=el('aiDashboardStatus');button.disabled=true;
+ el('aiDashboardResults').classList.add('hidden');el('aiDashboardSummary').textContent='';el('aiDashboardExplanations').replaceChildren();el('aiDashboardEvidence').replaceChildren();el('aiDashboardNext').textContent='';
+ status.textContent='Analyzing the fictional account…';
+ const timer=setTimeout(()=>controller.abort(),35000);
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(seq!==aiDashboardSeq||!gateActive)return;
+  if(error||!session?.access_token){status.textContent='Sign in again to run analysis.';return;}
+  const response=await fetch('/api/ai-credit-analysis?view=dashboard',{method:'POST',headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:controller.signal});
+  const body=await response.json().catch(()=>null);
+  if(seq!==aiDashboardSeq||!gateActive)return;
+  if(!response.ok){status.textContent=aiStatusError(response.status,body);return;}
+  const f=body?.findings;
+  const validText=x=>typeof x==='string'&&x.trim().length>0&&x.length<=3000;
+  const validList=x=>Array.isArray(x)&&x.length>0&&x.length<=10&&x.every(validText);
+  if(body?.demo!==true||body?.view!=='dashboard'||!f||!validText(f.summary)||!validList(f.possible_explanations)||!validList(f.evidence_to_review)||!validText(f.next_step)){status.textContent='Unexpected AI response. Please check the development deployment.';return;}
+  el('aiDashboardSummary').textContent=f.summary;renderAIList('aiDashboardExplanations',f.possible_explanations);renderAIList('aiDashboardEvidence',f.evidence_to_review);el('aiDashboardNext').textContent=f.next_step;
+  el('aiDashboardResults').classList.remove('hidden');status.textContent='Analysis complete · AI-generated findings require manual review.';
+ }catch{if(seq===aiDashboardSeq)status.textContent='Unable to complete AI analysis. Check your connection and try again.';}
+ finally{clearTimeout(timer);if(seq===aiDashboardSeq){aiDashboardController=null;button.disabled=!developmentAI||!gateActive;}}
+});
 function renderServiceGate(state){
  gateActive=state==='active';
- if(!gateActive)clearProtectedLetters();
+ if(!gateActive){clearProtectedLetters();clearAIAnalysis();}
+ else if(!aiDashboardController){el('aiDashboardRun').disabled=!developmentAI; if(!el('aiDashboardResults').classList.contains('hidden'))el('aiDashboardStatus').textContent='Analysis complete · AI-generated findings require manual review.';else el('aiDashboardStatus').textContent='Ready to analyze the fictional sample.';}
  el('serviceGate').classList.toggle('hidden',gateActive);
  el('serviceGateTitle').textContent=state==='loading'?'Checking service access…':state==='error'?'Service access could not be verified':'Your new service previews are on hold';
  el('serviceGateText').textContent=state==='suspended'?'New service previews have been suspended by an administrator. Contact support. Billing and account settings remain available.':state==='loading'?'Checking your free preview subscription.':state==='error'?'Refresh billing to retry. No payment is required.':'Activate your free education preview in Billing to explore new service demos. No payment is required. Existing records, education, billing and support remain available.';
@@ -1341,6 +1424,7 @@ async function loadBilling(action){resetBilling();const seq=billingSeq;el('billi
 el('billingStart').addEventListener('click',()=>void loadBilling('start'));el('billingCancel').addEventListener('click',()=>{if(confirm('Cancel your free preview subscription?'))void loadBilling('cancel')});el('billingRefresh').addEventListener('click',()=>void loadBilling());
 
 function activateDashboardPanel(name) {
+ if(name==='ai'&&!developmentAI)name='overview';
  if(name!=='disputes')clearProtectedLetters();
  if(gatedSections.has(name)&&!gateActive){el('serviceGate').classList.remove('hidden');name='billing';}
  if(name==="billing")void loadBilling();else resetBilling();
