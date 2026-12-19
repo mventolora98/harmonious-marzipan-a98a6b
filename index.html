@@ -463,6 +463,22 @@ footer {
 .onboard-receipts{overflow-x:auto;max-height:360px}
 @media(max-width:620px){.onboard-review,.onboard-partner{padding:16px}.onboard-document summary{padding:14px}.onboard-document-body{padding:14px}.onboard-actions .button{width:100%}.onboard-doc-state{max-width:105px}.onboard-wrap{margin:20px auto}}
 @media(prefers-reduced-motion:reduce){.onboard-progress span{transition:none}}
+.report-preview-alert{background:#fff7e6;border:1px solid #ead5a2;color:#684314;padding:14px 16px;border-radius:10px;line-height:1.55;margin:14px 0 20px}
+.report-preview-upload{padding:18px;border:1px dashed #a9bfdc;border-radius:12px;background:#f7faff;display:grid;gap:14px;margin:16px 0}
+.report-preview-upload h4,.report-preview-upload p{margin:0 0 8px}
+.report-preview-actions{display:flex;flex-wrap:wrap;gap:10px}
+.report-preview-list{display:grid;gap:14px;margin:14px 0}
+.report-preview-card{border:1px solid #dbe6f5;border-radius:12px;padding:18px;overflow-wrap:anywhere}
+.report-preview-card h4{margin:10px 0 8px}
+.report-preview-card p{margin:8px 0;line-height:1.55}
+.report-preview-card details{margin:12px 0;border-top:1px solid #dbe6f5;padding-top:12px}
+.report-preview-card summary{cursor:pointer;font-weight:700;color:#164c91}
+.report-preview-card ul{padding-left:22px;margin:8px 0 12px;line-height:1.6}
+.report-preview-card .report-preview-actions{margin-top:16px}
+.report-preview-state{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:5px 10px;background:#eaf2ff;color:#164c91}
+.report-preview-state.analyzed{background:#fff3dc;color:#875111}
+.report-preview-state.published{background:#e4f6ea;color:#17643b}
+@media(max-width:600px){.report-preview-actions .button{width:100%}.report-preview-card{padding:14px}}
 </style>
 </head>
 
@@ -825,7 +841,7 @@ footer {
   <div class="dashboard-panel hidden" id="serviceGate" role="status" aria-live="polite"><div class="demo-tag">FREE PREVIEW — NO PAYMENT REQUIRED</div><h3 id="serviceGateTitle">Checking service access…</h3><p id="serviceGateText">Billing and account settings remain available.</p><button type="button" class="button" id="serviceGateBilling">Open Billing &amp; Subscription</button> <a class="button outline" href="mailto:support@mycreditpilotai.com">Contact support</a></div>
   <nav class="dash-tabs" aria-label="Customer dashboard sections">
     <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
-    <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button>
+    <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button><button type="button" class="dash-tab hidden" data-report-preview data-panel="report-files">My Report Files</button>
     <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
     <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
     <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
@@ -844,12 +860,12 @@ footer {
     <div class="dashboard-panel"><h3>Getting started</h3><p>Learn how to obtain your credit reports, review the information, and understand your rights. CreditPilot AI does not currently process real credit reports.</p><button class="button" type="button" data-go="education">Explore Credit Education</button></div>
   </div>
   <div class="dash-panel hidden" data-section="reports">
-    <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Connect a credit monitoring provider when an approved integration is available, or explore the fictional report import below.</p><div class="dash-empty">No live reports connected. Real credit reports, account passwords, and document uploads are not accepted.</div><p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></p></div>
+    <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Manual report assignment does not require a monitoring API. Owners can attach our fictional report and release reviewed results in My Report Files. Live report processing is not enabled.</p><div class="dash-empty">No live reports connected. Real credit reports, account passwords, and document uploads are not accepted.</div><p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></p></div>
     <div class="dashboard-panel hidden" id="reportImportDev" style="margin-top:22px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <h3 style="margin:0">IdentityIQ</h3><span class="dash-pill" style="background:#fff3dc;color:#875111">Integration pending</span>
       </div>
-      <p>Live report access and customer sign-on are awaiting IDIQ technical documentation and approval. No IdentityIQ credentials are collected here.</p>
+      <p>Enrollment remains on IdentityIQ. Manual report access, storage and AI processing require partner and customer authorization; an automatic integration is optional. No IdentityIQ credentials are collected here.</p>
       <div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>New to IdentityIQ? Review its enrollment offer directly with our credit monitoring partner. Already a member? Open its member portal. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Existing member sign-in ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
       <div style="border-top:1px solid #dbe6f5;margin:22px 0"></div>
       <h3>Import a fictional JSON report</h3>
@@ -879,6 +895,16 @@ footer {
       </div>
     </div>
   </div>
+  <div class="dash-panel hidden" data-section="report-files">
+  <div class="dash-banner"><h3>My Report Files</h3><p>Track sample reports assigned to your account and read findings released by the CreditPilot AI team.</p></div>
+  <div class="dashboard-panel">
+    <div class="support-heading"><h3>My report history</h3><button type="button" class="button outline" id="reportCustomerRefresh">Refresh</button></div>
+    <div class="report-preview-alert"><strong>Fictional educational records only.</strong> No real credit reports, monitoring connection, or dispute submission is available.</div>
+    <p class="dash-small" id="reportCustomerStatus" role="status" aria-live="polite"></p><div class="report-preview-list" id="reportCustomerList"></div>
+  </div>
+  <div class="dashboard-panel"><h3>Upload your own report</h3><p>Customer uploads are disabled during development. When approved, customers will be able to submit their own authorized report for owner review. Do not email or upload real credit reports in the meantime.</p><button type="button" class="button outline" disabled>Customer report upload — unavailable</button><p class="dash-small">Live report processing and PDF uploads require a separate approved workflow.</p></div>
+</div>
+
   <div class="dash-panel hidden" data-section="ai">
     <div class="dash-banner"><h3>AI Credit Analysis</h3><p>Compare multiple fictional accounts across Experian, Equifax and TransUnion, then review potential inconsistencies with AI.</p></div>
     <div class="dashboard-panel" style="margin-top:22px">
@@ -1061,19 +1087,34 @@ footer {
     </div>
   </div>
   <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div><div class="dashboard-panel hidden" data-satisfaction-preview><h3>Service Satisfaction Guarantee</h3><p>Read the proposed CreditPilot Promise, focused on continuous improvement and customer support. This policy is not active and no refund terms are currently offered.</p><a href="#satisfaction" class="button outline" data-home>View proposed policy</a> <button type="button" class="button outline" data-go="support">Open Help &amp; Support</button></div></div><div class="dash-panel hidden" data-section="settings">
-    <div class="dashboard-panel hidden" id="onboardReceiptPanel"><h3>Agreement acknowledgements</h3><p>Development review receipt — not a paid-service contract or signature.</p><div class="dash-detail"><span>Document version</span><strong id="onboardReceiptVersion">—</strong></div><div class="dash-detail"><span>Acknowledged at</span><strong id="onboardReceiptDate">—</strong></div><p><a class="button outline" href="preview-agreements-2026-12-19.html" target="_blank" rel="noopener noreferrer">View and print your documents ↗</a></p></div><div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. This preview does not store credit report data.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
+    <div class="dashboard-panel hidden" id="onboardReceiptPanel"><h3>Agreement acknowledgements</h3><p>Development review receipt — not a paid-service contract or signature.</p><div class="dash-detail"><span>Document version</span><strong id="onboardReceiptVersion">—</strong></div><div class="dash-detail"><span>Acknowledged at</span><strong id="onboardReceiptDate">—</strong></div><p><a class="button outline" href="preview-agreements-2026-12-19.html" target="_blank" rel="noopener noreferrer">View and print your documents ↗</a></p></div><div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. Only fictional report assignments, analysis guidance and review timestamps can be stored in the preview; real credit reports are not accepted.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
   </div>
 </div>
 
 <div class="dashboard hidden" id="ownerView">
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
-  <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer details are limited to account metadata.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div><div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
+  <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div><div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
   <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
 <div class="dashboard-grid">
     <div class="metric">Registered accounts<strong id="ownerTotal">—</strong><small>Verified owner query</small></div>
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
     <div class="metric">Owner accounts<strong id="ownerCount">—</strong><small>Privileged access</small></div>
   </div>
+  <section class="dashboard-panel hidden" data-report-preview id="ownerReportFiles" aria-labelledby="ownerReportTitle">
+  <div class="support-heading"><div><div class="eyebrow">Manual report workflow</div><h3 id="ownerReportTitle">Customer credit report files</h3><p class="dash-small">Assign an approved fictional report to a verified customer, run AI analysis, review the findings, then release them to their dashboard.</p></div></div>
+  <div class="report-preview-alert"><strong>Development only</strong> · Real PDFs, personal information and IdentityIQ credentials are not accepted. Only the exact downloadable fictional JSON sample can be selected. File contents are checked locally; only its fixed sample identifier is saved.</div>
+  <div class="field"><label for="reportOwnerCustomer">Customer account</label><select id="reportOwnerCustomer" disabled><option value="">Select a verified account</option></select><small>Choose your own verified account for a trial. The account must have completed onboarding.</small></div>
+  <div class="report-preview-upload">
+    <div><h4>Attach the fictional report</h4><p class="dash-small">November 1, 2026 · 3 bureaus · 5 fictional accounts</p><a class="button outline" href="fictional-credit-report.json" download="fictional-credit-report.json">Download test report</a></div>
+    <div class="field"><label for="reportOwnerFile">Select the unchanged sample JSON</label><input id="reportOwnerFile" type="file" accept=".json,application/json" disabled></div>
+    <div class="report-preview-actions"><button class="button" id="reportOwnerImport" type="button" disabled>Attach selected sample</button><button class="button outline" type="button" id="reportOwnerBuiltin" disabled>Use built-in sample</button></div>
+  </div>
+  <p id="reportOwnerStatus" role="status" aria-live="polite" class="dash-small"></p>
+  <div class="support-heading"><h4>Report history</h4><button class="button outline" id="reportOwnerRefresh" type="button" disabled>Refresh reports</button></div>
+  <div id="reportOwnerList" class="report-preview-list"></div>
+  <p class="dash-small">One record per fictional sample and customer. Owners need an active free preview in Billing to run AI. No disputes or mailing take place.</p>
+</section>
+
   <div class="dashboard-panel hidden" data-onboarding-preview><h3>Document acknowledgements</h3><p class="dash-small">Development review records only. These are not signed credit-services contracts. The latest 250 account records are available.</p><button type="button" class="button outline" id="ownerAgreementRefresh">Refresh records</button><p id="ownerAgreementStatus" role="status"></p><div class="owner-table-wrap onboard-receipts"><table class="owner-table"><thead><tr><th>Account</th><th>Version</th><th>Reviewed at</th><th>Documents</th></tr></thead><tbody id="ownerAgreementRows"></tbody></table></div></div>
   <section class="dashboard-panel support-panel hidden" id="ownerSupportPanel" data-support-preview aria-labelledby="ownerSupportTitle">
     <div class="support-heading"><div><h3 id="ownerSupportTitle">Support Center</h3><p class="dash-small">Review the latest 100 customer requests, respond in the portal, and update their status. No emails are sent.</p></div><button class="button outline" id="supportOwnerRefresh" type="button">Refresh queue</button></div>
@@ -1106,7 +1147,7 @@ footer {
 <div id="refPartnerBreakdown" class="dash-small"></div>
 <p id="ownerReferralStatus" role="status"></p><div id="ownerReferralItems"></div></div>
   <div class="dashboard-panel"><h3>Marketing &amp; Leads</h3><p>Credit Flight Plan signups · Development preview · Latest 500 records. No emails or texts are sent.</p><div class="dashboard-grid" style="margin:18px 0"><div class="metric">Total loaded<strong id="leadTotal">—</strong></div><div class="metric">New today<strong id="leadToday">—</strong></div><div class="metric">Email opt-ins<strong id="leadOptIn">—</strong></div><div class="metric">Not opted in<strong id="leadNoOpt">—</strong></div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="button outline" id="leadRefresh" type="button">Refresh leads</button><label>Search <input id="leadSearch" type="search" placeholder="Name or email"></label><label>Consent <select id="leadFilter"><option value="all">All leads</option><option value="yes">Opted in</option><option value="no">Not opted in</option></select></label></div><label>Lead status <select id="crmFilter"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="closed">Closed</option></select></label> <button class="button outline" id="crmExport" type="button">Export opted-in leads CSV</button><p class="dash-small">Export includes contact details of matching email opt-ins only. Phone numbers and internal notes are excluded. No SMS consent is collected.</p><p id="leadStatus" role="status"></p><div id="crmEditor"></div><div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email consent</th><th>Joined</th><th>Status</th><th>Follow-up</th><th>Manage</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
-<div class="dashboard-panel"><h3>Customer Directory</h3><p>Read-only preview. No passwords, credit reports, or dispute documents are accessible.</p>
+<div class="dashboard-panel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
   <button class="button outline" id="ownerRefresh" type="button">Refresh customers</button>
   <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Account</th><th>Joined</th><th>Email status</th><th>Role</th></tr></thead><tbody id="ownerCustomers"><tr><td colspan="4">Loading authorized customer records…</td></tr></tbody></table></div>
   <p class="dash-small">Directory is limited to the 250 most recently registered accounts. Administrative actions and audit logs are not yet enabled.</p></div>
@@ -1208,7 +1249,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
- resetOnboarding();resetOwnerAgreements();
+ resetOnboarding();resetOwnerAgreements();resetReportFiles();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1223,7 +1264,7 @@ function showView(id) {
 }
 
 function showHome() {
- resetOnboarding();resetOwnerAgreements();
+ resetOnboarding();resetOwnerAgreements();resetReportFiles();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1310,6 +1351,7 @@ async function loadOwnerConsole() {
     return;
   }
   showView('ownerView');
+  initOwnerReportFiles(customers);
   void loadOwnerBetaFeedback();
   if(developmentAI)void loadOwnerAgreements();
   if(developmentAI)void loadSupport(ownerSupport);
@@ -1947,7 +1989,8 @@ document.querySelectorAll('[data-support-link]').forEach(link=>link.addEventList
 }));
 
 function activateDashboardPanel(name) {
- if((name==='ai'||name==='support')&&!developmentAI)name='overview';
+ if((name==='ai'||name==='support'||name==='report-files')&&!developmentAI)name='overview';
+ if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';}
  if(name!=='support')clearSupport(customerSupport);
  if(name!=='disputes')clearProtectedLetters();
  if(gatedSections.has(name)&&!gateActive){el('serviceGate').classList.remove('hidden');name='billing';}
@@ -1962,6 +2005,7 @@ function activateDashboardPanel(name) {
     else tab.removeAttribute('aria-current');
   });
   if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
+  if(name==='report-files')void loadCustomerReportFiles();
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -2372,10 +2416,149 @@ el('signOutButton').addEventListener('click',async() => {
   showLogin();
 });
 
+// Report Files: fixed synthetic report only. No uploaded bytes go to the network.
+const reportSampleKey='creditpilot-demo-2026-11-01-v1';
+const reportSampleHash='daf58a63bbd4b4f5177f541fe38ddee3864d6435ba864138b28211104b801a52';
+const reportStates={imported:'Awaiting AI analysis',analyzed:'Awaiting owner review',published:'Released to customer'};
+const reportObservations=[
+ ['DEMO-1042','Example Bank','Balance difference: Experian $2,450; Equifax and TransUnion $1,250.'],
+ ['DEMO-2077','Sample Card Co.','Payment marker differs: Experian 30 days late; Equifax and TransUnion current.'],
+ ['DEMO-4055','Example Finance','Account status differs: Experian open; Equifax and TransUnion closed.']
+];
+let reportOwnerSeq=0,reportCustomerSeq=0,reportOwnerBusy=false,reportOwnerRows=[],reportOwnerReady=false;
+const reportNode=(tag,value,cls)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;};
+function reportOwnerActive(seq,target){return seq===reportOwnerSeq&&developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('portal').classList.contains('hidden')&&el('reportOwnerCustomer').value===target;}
+function reportCustomerActive(seq){return seq===reportCustomerSeq&&developmentAI&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden')&&!document.querySelector('[data-section="report-files"]').classList.contains('hidden');}
+function resetReportFiles(){
+ reportOwnerSeq++;reportCustomerSeq++;reportOwnerBusy=false;reportOwnerReady=false;reportOwnerRows=[];
+ el('reportOwnerCustomer').replaceChildren(reportNode('option','Select a verified account'));el('reportOwnerCustomer').firstChild.value='';
+ el('reportOwnerCustomer').disabled=true;el('reportOwnerFile').value='';el('reportOwnerList').replaceChildren();el('reportCustomerList').replaceChildren();
+ el('reportOwnerStatus').textContent='';el('reportCustomerStatus').textContent='';reportOwnerControls();
+}
+function reportOwnerControls(){
+ const selected=!!el('reportOwnerCustomer').value;
+ el('reportOwnerCustomer').disabled=!reportOwnerReady||reportOwnerBusy;
+ for(const id of ['reportOwnerFile','reportOwnerImport','reportOwnerBuiltin','reportOwnerRefresh'])el(id).disabled=!selected||!reportOwnerReady||reportOwnerBusy||(id==='reportOwnerImport'&&!el('reportOwnerFile').files?.length);
+ el('reportOwnerList').querySelectorAll('button').forEach(b=>{const review=b.closest('article')?.querySelector('[data-report-review]');b.disabled=reportOwnerBusy||(review&&!review.checked);});
+ el('reportOwnerList').querySelectorAll('[data-report-review]').forEach(c=>{c.disabled=reportOwnerBusy;});
+}
+async function reportRpc(args){const {data,error}=await supabase.rpc('creditpilot_preview_report_files',args);if(error)throw error;return data;}
+function reportDate(value){const date=new Date(value);return value&&!isNaN(date)?date.toLocaleString():'—';}
+function reportGuidance(card,guidance){
+ const details=reportNode('details');details.append(reportNode('summary','Review three-bureau findings (3 potential differences)'));
+ details.append(reportNode('p','Five sample accounts compared across three bureaus. One matching account and one account with limited coverage were not flagged. A difference is not proof of an error.'));
+ for(const [id,name,observation] of reportObservations){
+  const g=Array.isArray(guidance)?guidance.find(x=>x.id===id):null;
+  details.append(reportNode('h4',name+' · '+id),reportNode('p',observation));
+  if(!g){details.append(reportNode('p','AI guidance unavailable.'));continue;}
+  for(const [title,items] of [['Possible explanations',g.possible_explanations],['Evidence to review',g.evidence_to_review]]){
+   details.append(reportNode('strong',title));const ul=reportNode('ul');for(const item of Array.isArray(items)?items:[])ul.append(reportNode('li',item));details.append(ul);
+  }
+  details.append(reportNode('strong','Suggested verification step'),reportNode('p',g.next_step));
+ }
+ details.append(reportNode('p','Fictional AI output only. Verify the facts independently; do not dispute accurate reporting or send these examples.'));
+ card.append(details);
+}
+function reportCard(r,owner){
+ const card=reportNode('article',null,'report-preview-card');
+ card.append(reportNode('span',reportStates[r.status]||'Unknown state','report-preview-state '+(Object.hasOwn(reportStates,r.status)?r.status:'')),reportNode('h4','Fictional three-bureau report'),reportNode('p','Statement date November 1, 2026 · Attached '+reportDate(r.created_at),'dash-small'));
+ if(r.status==='published')card.append(reportNode('p','Released '+reportDate(r.published_at),'dash-small'));
+ if((owner&&r.status==='analyzed')||r.status==='published')reportGuidance(card,r.guidance);
+ else card.append(reportNode('p',owner?'Run AI to generate guidance for this fixed fictional sample.':'The team is preparing this fictional sample. Findings will appear after owner review.'));
+ if(owner&&r.status!=='published'){
+  const actions=reportNode('div',null,'report-preview-actions'),btn=reportNode('button',r.status==='imported'?'Run AI analysis':'Approve and release to customer','button');
+  btn.type='button';
+  if(r.status==='analyzed'){
+   const label=reportNode('label'),check=reportNode('input');check.type='checkbox';check.dataset.reportReview='true';
+   label.append(check,document.createTextNode(' I reviewed these fictional findings and approve releasing them to this account.'));
+   label.style.cssText='display:flex;gap:10px;align-items:flex-start;margin-top:14px;line-height:1.5';
+   card.append(label);check.addEventListener('change',reportOwnerControls);btn.disabled=true;
+  }
+  btn.addEventListener('click',()=>void reportOwnerAction(r.status==='imported'?'analyze':'publish',r));actions.append(btn);card.append(actions);
+ }
+ return card;
+}
+function renderOwnerReportRows(rows){reportOwnerRows=rows;const list=el('reportOwnerList');list.replaceChildren();
+ if(!rows.length)list.append(reportNode('p','No fictional reports attached yet.','dash-empty'));else for(const r of rows)list.append(reportCard(r,true));
+ reportOwnerControls();
+}
+function initOwnerReportFiles(customers){
+ if(!developmentAI)return;reportOwnerReady=true;
+ const select=el('reportOwnerCustomer');select.replaceChildren(reportNode('option','Select a verified account'));select.firstChild.value='';
+ for(const c of customers.filter(x=>x.email_verified&&x.user_id)){
+  const opt=reportNode('option',(c.email||'Account')+(c.is_owner?' (owner/test account)':''));opt.value=c.user_id;select.append(opt);
+ }
+ el('reportOwnerStatus').textContent=select.options.length>1?'Select the account to attach a sample report.':'No verified customer accounts are available. Complete registration and onboarding first.';
+ reportOwnerControls();
+}
+async function refreshOwnerReportFiles(){
+ if(!developmentAI||reportOwnerBusy||!reportOwnerReady)return;const target=el('reportOwnerCustomer').value,seq=++reportOwnerSeq;
+ el('reportOwnerFile').value='';el('reportOwnerList').replaceChildren();reportOwnerRows=[];
+ if(!target){el('reportOwnerStatus').textContent='Select a verified account.';reportOwnerControls();return;}
+ reportOwnerBusy=true;reportOwnerControls();el('reportOwnerStatus').textContent='Loading report history…';
+ try{const rows=await reportRpc({p_action:'owner_list',p_customer_id:target});if(!reportOwnerActive(seq,target))return;if(!Array.isArray(rows))throw Error();renderOwnerReportRows(rows);el('reportOwnerStatus').textContent=rows.length+' fictional report record(s).';}
+ catch(e){if(reportOwnerActive(seq,target))el('reportOwnerStatus').textContent='Unable to load reports. Verify owner access and retry.';}
+ finally{if(reportOwnerActive(seq,target)){reportOwnerBusy=false;reportOwnerControls();}}
+}
+async function verifiedSampleFile(file){
+ if(!file||file.size>32000||file.size<1||!globalThis.crypto?.subtle)return false;
+ const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===reportSampleHash;
+}
+async function reportOwnerAction(action,row=null){
+ if(!developmentAI||!reportOwnerReady||reportOwnerBusy)return;
+ const target=el('reportOwnerCustomer').value,seq=++reportOwnerSeq;
+ if(!target||((action==='analyze'||action==='publish')&&!reportOwnerRows.some(r=>r.id===row?.id&&r.customer_id===target)))return;
+ if(action==='publish'&&!confirm('Release these reviewed fictional findings to the selected customer account?'))return;
+ reportOwnerBusy=true;reportOwnerControls();let success='';
+ const status=el('reportOwnerStatus');
+ try{
+  if(action==='file'){
+   status.textContent='Checking the selected file locally…';
+   if(!await verifiedSampleFile(el('reportOwnerFile').files[0])){status.textContent='This is not the unchanged fictional test report. No contents were uploaded. Download our test report and try again.';return;}
+  }
+  if(!reportOwnerActive(seq,target))return;
+  if(action==='file'||action==='builtin'){
+   status.textContent='Attaching fictional report to the selected account…';
+   await reportRpc({p_action:'import',p_customer_id:target,p_sample_key:reportSampleKey});
+   success='Fictional report attached (existing record retained if already attached).';
+  }else if(action==='analyze'){
+   status.textContent='Running AI on the fixed fictional report…';
+   const {data:{session},error}=await supabase.auth.getSession();if(!reportOwnerActive(seq,target))return;if(error||!session?.access_token)throw Error('session');
+   const response=await fetch('/api/ai-credit-analysis?view=portfolio&report_file='+encodeURIComponent(row.id),{method:'POST',headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:AbortSignal.timeout(48000)});
+   const body=await response.json().catch(()=>null);
+   if(!response.ok){if(reportOwnerActive(seq,target))status.textContent=response.status===403?'Verify your owner permissions and activate your free preview in Billing.':aiStatusError(response.status,body)+' Refresh reports before retrying.';return;}
+   if(body?.demo!==true||body.report_file!==row.id||body.status!=='analyzed')throw Error('receipt');
+   success='AI findings saved. Review the findings before releasing them.';
+  }else if(action==='publish'){
+   status.textContent='Releasing reviewed findings…';await reportRpc({p_action:'publish',p_file_id:row.id});success='Fictional findings released to the customer dashboard.';
+  }else return;
+  if(!reportOwnerActive(seq,target))return;
+  const rows=await reportRpc({p_action:'owner_list',p_customer_id:target});if(!reportOwnerActive(seq,target))return;if(!Array.isArray(rows))throw Error();
+  renderOwnerReportRows(rows);status.textContent=success;el('reportOwnerFile').value='';
+ }catch(e){if(reportOwnerActive(seq,target))status.textContent=e?.code==='42501'?'Access denied. Verify owner access and the selected customer’s email and onboarding.':'Unable to complete the action. Refresh report history before retrying.';}
+ finally{if(reportOwnerActive(seq,target)){reportOwnerBusy=false;reportOwnerControls();}}
+}
+async function loadCustomerReportFiles(){
+ if(!developmentAI)return;const seq=++reportCustomerSeq,list=el('reportCustomerList'),status=el('reportCustomerStatus');
+ list.replaceChildren();status.textContent='Loading your fictional report records…';
+ try{const rows=await reportRpc({p_action:'mine'});if(!reportCustomerActive(seq))return;if(!Array.isArray(rows))throw Error();
+  if(!rows.length)list.append(reportNode('p','No report files yet. The CreditPilot AI team can attach a fictional sample to your account.','dash-empty'));
+  else for(const r of rows)list.append(reportCard(r,false));status.textContent=rows.length+' report record(s).';
+ }catch{if(reportCustomerActive(seq))status.textContent='Unable to load your report files. Refresh or contact support.';}
+}
+el('reportOwnerCustomer').addEventListener('change',()=>void refreshOwnerReportFiles());
+el('reportOwnerFile').addEventListener('change',reportOwnerControls);
+el('reportOwnerRefresh').addEventListener('click',()=>void refreshOwnerReportFiles());
+el('reportOwnerImport').addEventListener('click',()=>void reportOwnerAction('file'));
+el('reportOwnerBuiltin').addEventListener('click',()=>void reportOwnerAction('builtin'));
+el('reportCustomerRefresh').addEventListener('click',()=>void loadCustomerReportFiles());
+document.querySelectorAll('[data-report-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
+
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
     if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
-      resetSupport();resetOnboarding();resetOwnerAgreements();supportSessionUser=null;
+      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
     if (event === 'PASSWORD_RECOVERY') {
@@ -2383,7 +2566,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
-      resetSupport();resetOnboarding();resetOwnerAgreements();supportSessionUser=null;
+      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();supportSessionUser=null;
       ++ownerCheckSequence;
       el('ownerOpen').classList.add('hidden');
     }
