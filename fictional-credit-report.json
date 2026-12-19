@@ -1,0 +1,149 @@
+{
+  "format": "creditpilot-demo-v1",
+  "fictional": true,
+  "statement_date": "2026-11-01",
+  "payment_period": "2026-09",
+  "reports": [
+    {
+      "bureau": "Experian",
+      "tradelines": [
+        {
+          "reference": "DEMO-1042",
+          "creditor": "Example Bank",
+          "account_type": "Credit card",
+          "current_balance_cents": 245000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-2077",
+          "creditor": "Sample Card Co.",
+          "account_type": "Credit card",
+          "current_balance_cents": 36000,
+          "account_state": "Open",
+          "payment_marker": "30 days late",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-4055",
+          "creditor": "Example Finance",
+          "account_type": "Installment loan",
+          "current_balance_cents": 0,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-6088",
+          "creditor": "Sample Retail",
+          "account_type": "Credit card",
+          "current_balance_cents": 42000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-7100",
+          "creditor": "Demo Auto",
+          "account_type": "Auto loan",
+          "current_balance_cents": 740000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        }
+      ]
+    },
+    {
+      "bureau": "Equifax",
+      "tradelines": [
+        {
+          "reference": "DEMO-7100",
+          "creditor": "Demo Auto",
+          "account_type": "Auto loan",
+          "current_balance_cents": 740000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-6088",
+          "creditor": "Sample Retail",
+          "account_type": "Credit card",
+          "current_balance_cents": 42000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-4055",
+          "creditor": "Example Finance",
+          "account_type": "Installment loan",
+          "current_balance_cents": 0,
+          "account_state": "Closed",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-2077",
+          "creditor": "Sample Card Co.",
+          "account_type": "Credit card",
+          "current_balance_cents": 36000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-1042",
+          "creditor": "Example Bank",
+          "account_type": "Credit card",
+          "current_balance_cents": 125000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        }
+      ]
+    },
+    {
+      "bureau": "TransUnion",
+      "tradelines": [
+        {
+          "reference": "DEMO-1042",
+          "creditor": "Example Bank",
+          "account_type": "Credit card",
+          "current_balance_cents": 125000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-4055",
+          "creditor": "Example Finance",
+          "account_type": "Installment loan",
+          "current_balance_cents": 0,
+          "account_state": "Closed",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-2077",
+          "creditor": "Sample Card Co.",
+          "account_type": "Credit card",
+          "current_balance_cents": 36000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        },
+        {
+          "reference": "DEMO-6088",
+          "creditor": "Sample Retail",
+          "account_type": "Credit card",
+          "current_balance_cents": 42000,
+          "account_state": "Open",
+          "payment_marker": "Current",
+          "reported_on": "2026-11-01"
+        }
+      ]
+    }
+  ]
+}
