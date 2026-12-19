@@ -429,6 +429,40 @@ footer {
 .support-case-detail{padding:20px 0 0;margin-top:20px;border-top:1px solid #dbe6f5}
 @media(max-width:720px){.support-layout{grid-template-columns:1fr}.support-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.support-panel{padding:18px}.support-ticket{flex-wrap:wrap}}
 
+/* First-login agreement review */
+.onboard-wrap{max-width:940px;margin:32px auto 50px}
+.onboard-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 20px}
+.onboard-top h2{font-size:clamp(28px,4vw,40px);margin:6px 0;color:var(--navy)}
+.onboard-top p{color:var(--muted);margin:0;line-height:1.55}
+.onboard-banner{background:#fff7e4;border:1px solid #ead5a0;border-radius:13px;padding:15px 18px;color:#704b07;margin:16px 0}
+.onboard-banner p{margin:7px 0 0;line-height:1.5}
+.onboard-partner{border:1px solid #d8e5f7;background:#f5f8fd;border-radius:16px;padding:22px;margin:20px 0}
+.onboard-partner h3{margin:0 0 8px;font-size:21px}
+.onboard-partner p{color:#50647e;line-height:1.65}
+.onboard-partner .onboard-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.onboard-partner .onboard-disclosure{font-size:13px;color:#485c74}
+.onboard-review{background:#fff;border:1px solid #dbe6f5;border-radius:16px;padding:24px;margin:20px 0}
+.onboard-review h3{margin:0;font-size:23px}
+.onboard-progress{height:8px;background:#e8eef8;border-radius:6px;overflow:hidden;margin:14px 0}
+.onboard-progress span{display:block;background:#2479f2;height:100%;width:0;transition:width .2s}
+.onboard-document{border:1px solid #dbe6f5;border-radius:12px;margin:13px 0;overflow:hidden}
+.onboard-document summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px;font-weight:750;background:#f6f9ff;color:#183b6a}
+.onboard-document summary::after{content:'+';font-size:24px;line-height:1}
+.onboard-document details[open] summary::after{content:'−'}
+.onboard-document summary:focus-visible{outline:3px solid #2464c3;outline-offset:-3px}
+.onboard-doc-state{margin-left:auto;color:#596c85;font-size:12px;font-weight:600;text-align:right}
+.onboard-document-body{padding:18px;max-height:330px;overflow:auto;line-height:1.65;color:#334b68}
+.onboard-document-body h4{margin:21px 0 6px;color:#17365e}
+.onboard-document-body p{margin:0 0 12px}
+.onboard-document-body a{color:#1762c8}
+.onboard-check{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;border-top:1px solid #e1eaf7;background:white;color:#294463;font-size:14px;line-height:1.6;cursor:pointer}
+.onboard-check input{width:18px;height:18px;margin:3px 0 0;accent-color:#1762c8;flex:0 0 18px}
+.onboard-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+.onboard-home{padding:56px 0}
+.onboard-home .onboard-partner{margin:0 auto}
+.onboard-receipts{overflow-x:auto;max-height:360px}
+@media(max-width:620px){.onboard-review,.onboard-partner{padding:16px}.onboard-document summary{padding:14px}.onboard-document-body{padding:14px}.onboard-actions .button{width:100%}.onboard-doc-state{max-width:105px}.onboard-wrap{margin:20px auto}}
+@media(prefers-reduced-motion:reduce){.onboard-progress span{transition:none}}
 </style>
 </head>
 
@@ -586,6 +620,7 @@ footer {
   </div>
 </section>
 
+<section id="identityiq" class="onboard-home hidden" data-onboarding-preview><div class="wrap"><div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>New to IdentityIQ? Review its enrollment offer directly with our credit monitoring partner. Already a member? Open its member portal. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Existing member sign-in ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div></section>
 <section id="satisfaction" class="hidden" data-satisfaction-preview aria-labelledby="satisfaction-title">
   <div class="wrap">
     <div class="satisfaction-hero">
@@ -711,27 +746,8 @@ footer {
         autocomplete="new-password" minlength="12" required>
     </div>
     <div class="field" style="margin:18px 0">
-      <h3>Review the development agreements</h3>
-      <p><a href="./terms.html" target="_blank" rel="noopener">Full Terms of Use</a> · <a href="./privacy.html" target="_blank" rel="noopener">Full Privacy Policy</a></p>
-      <p class="dash-small">Scroll each document to its end to unlock the acceptance checkbox. Draft policies for the development preview only.</p>
-      <label for="termsScroll">Terms of Use (draft)</label>
-      <div id="termsScroll" tabindex="0" role="region" aria-label="Scroll through Terms of Use" style="height:170px;overflow-y:auto;border:1px solid #dbe6f5;border-radius:9px;padding:12px;margin:8px 0 16px">
-        <strong>Development Terms · November 22, 2026</strong>
-        <p>CreditPilot AI LLC offers a development preview of credit education and fictional dispute workflows, not paid credit repair services. Users must be at least 18, provide accurate account information, protect their credentials, and refrain from uploading real credit reports, IDs, SSNs, or other sensitive financial information.</p>
-        <p>AI and educational content may contain errors and does not constitute individualized legal or financial advice. No credit-score improvements or removals are guaranteed. No actual disputes or physical mail are sent through this preview.</p>
-        <p>Do not impersonate others or misuse the service. Preview features may change or be unavailable. Nothing limits non-waivable statutory rights or lawful remedies. Future paid credit services require separate disclosures, agreements and authorizations.</p>
-        <p><strong>End of development Terms summary.</strong> Read the full linked Terms of Use for all sections.</p>
-      </div>
-      <label for="privacyScroll">Privacy Policy (draft)</label>
-      <div id="privacyScroll" tabindex="0" role="region" aria-label="Scroll through Privacy Policy" style="height:170px;overflow-y:auto;border:1px solid #dbe6f5;border-radius:9px;padding:12px;margin:8px 0 16px">
-        <strong>Development Privacy Policy · November 22, 2026</strong>
-        <p>We collect registration email addresses, authentication identifiers and verification details to operate and secure the preview. Netlify hosts the website and functions; Supabase supports authentication; owner-only Lob tests use fictional information.</p>
-        <p>Hosting and authentication providers may process technical request logs. Do not submit real credit or financial documents. We do not intend to sell preview account information. Contact support@mycreditpilotai.com for access, correction or deletion requests, subject to verification and applicable exceptions.</p>
-        <p>We use service-provider safeguards but cannot guarantee absolute security. Retention details require review. The preview is not intended for minors under 18. Policy changes may be communicated as required.</p>
-        <p><strong>End of development Privacy summary.</strong> Read the full linked Privacy Policy for all sections.</p>
-      </div>
-      <label style="display:flex;gap:9px;align-items:flex-start"><input id="registerAgreement" type="checkbox" required disabled style="width:auto;margin-top:3px"><span>I agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms of Use</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a> (development drafts, version dev-2026-11-22).</span></label>
-      <p id="agreementProgress" class="dash-small" role="status">Scroll through both agreements to enable acceptance.</p>
+      <p class="dash-small">Before creating an account, review how the preview handles your email and login: <a href="preview-agreements-2026-12-19.html#terms" target="_blank" rel="noopener noreferrer">Preview Terms of Use</a> and <a href="preview-agreements-2026-12-19.html#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. After email verification, you will review and acknowledge all four documents before entering the dashboard.</p>
+      <label style="display:flex;gap:9px;align-items:flex-start"><input id="registerAgreement" type="checkbox" required style="width:auto;margin-top:3px"><span>I have reviewed the account registration terms and privacy information.</span></label>
     </div>
     <button class="button full" type="submit" id="registerSubmit" disabled>
       Create Account
@@ -783,6 +799,23 @@ footer {
   </form>
 </div>
 
+<div class="onboard-wrap hidden" id="onboardingView">
+ <div class="onboard-top"><div><div class="eyebrow">Welcome to CreditPilot AI</div><h2>Before you enter your dashboard</h2><p>Review your enrollment options and four development documents.</p></div><button class="button outline" id="onboardSignout" type="button">Sign out</button></div>
+ <div class="onboard-banner"><strong>Development preview only</strong><p>No paid CreditPilot services, live reports, actual signatures, or billing authorizations are created. You can review the documents without purchasing anything.</p></div>
+ <div class="onboard-partner"><h3>Optional: enroll with IdentityIQ</h3><p>New to IdentityIQ? Review its enrollment offer directly with our credit monitoring partner. Already a member? Open its member portal. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Existing member sign-in ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
+ <p role="status" aria-live="polite" id="onboardStatus" class="status-message"></p><button type="button" class="button outline hidden" id="onboardRetry">Retry agreement check</button>
+ <form id="onboardForm" class="onboard-review hidden">
+ <h3>Review and acknowledge your documents</h3><p class="dash-small">Open each document and read it before checking its acknowledgment. Version dev-2026-12-19-v1.</p>
+ <div class="onboard-progress" role="progressbar" aria-label="Documents acknowledged" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="onboardProgressBar"></span></div><p id="onboardProgressText" class="dash-small" aria-live="polite">0 of 4 documents acknowledged</p>
+ <article class="onboard-document"><details id="onboardDoc-agreement"><summary><span>1. User Agreement</span><span class="onboard-doc-state" id="onboardState-agreement">Not reviewed</span></summary><div class="onboard-document-body"><p><strong>Development preview only.</strong> CreditPilot AI LLC provides an educational technology preview. Access is free; no paid credit repair services, actual dispute submissions, monitoring retrieval, or physical mailing are offered through this preview.</p><h4>Scope of the preview</h4><p>You may review educational materials and fictional examples of report organization, AI analysis, potential error review, and correspondence preparation. You retain control of your credit information. Do not upload real reports, identity documents, SSNs or financial records.</p><h4>Eligibility and expectations</h4><p>You must be 18 or older, use your own account, and review AI output independently. We do not promise credit score increases, removal of accurate information, credit approval, or any particular outcome. Consumers can dispute inaccurate credit information themselves at no charge.</p><h4>IdentityIQ enrollment</h4><p>IdentityIQ is a separate provider. Its promotional link is optional in this preview; it may have its own fees, terms and cancellation rules. CreditPilot AI may receive compensation for enrollment through the promotional link. Enrollment does not connect your account or authorize CreditPilot AI to obtain reports. No IdentityIQ credentials should be entered here.</p><h4>Future service contract</h4><p>A future live service agreement would need individualized services, complete payment and timing terms, applicable disclosures, company and agent addresses, any required bond or escrow disclosures, and completed cancellation notices. This preview does not create that agreement, collect a signature, or authorize future charges or disputes.</p><p>Questions: <a href="mailto:support@mycreditpilotai.com">support@mycreditpilotai.com</a>.</p><p><a href="preview-agreements-2026-12-19.html#agreement" target="_blank" rel="noopener noreferrer">Open printable document ↗</a></p></div></details><label class="onboard-check"><input type="checkbox" id="onboardAck-agreement" disabled required><span>I reviewed the development User Agreement and understand that it is not a paid credit-services contract.</span></label></article>
+<article class="onboard-document"><details id="onboardDoc-terms"><summary><span>2. Terms of Use</span><span class="onboard-doc-state" id="onboardState-terms">Not reviewed</span></summary><div class="onboard-document-body"><p><strong>Development draft.</strong> These rules govern use of the free educational preview, not the purchase of credit services.</p><h4>1. Account and security</h4><p>Provide accurate account information, use a unique password and keep your credentials private. Contact support if you suspect unauthorized access. Do not impersonate another person or access someone else's account.</p><h4>2. Permitted use</h4><p>Use the preview only for lawful educational evaluation. Do not upload real credit reports, personal identifiers, financial documents or unauthorized information; attempt to bypass security; or interfere with service operation.</p><h4>3. AI and educational information</h4><p>Outputs may be inaccurate or incomplete and should be reviewed independently. They are not individualized legal, financial, or credit advice. No credit improvements, removals, or other results are promised. Real disputes and physical mail are not sent.</p><h4>4. Availability</h4><p>Features may change, be temporarily unavailable, or contain bugs. We welcome reports and work to improve the experience. Our proposed service satisfaction policy is not an active guarantee or refund offer.</p><h4>5. Rights and future services</h4><p>Nothing in these rules waives non-waivable consumer protections or limits remedies that cannot lawfully be limited. Live credit services would require separate approved terms, disclosures, authorizations, and agreements. No CreditPilot fees are charged in this preview.</p><p>Contact: <a href="mailto:support@mycreditpilotai.com">support@mycreditpilotai.com</a>.</p><p><a href="preview-agreements-2026-12-19.html#terms" target="_blank" rel="noopener noreferrer">Open printable document ↗</a></p></div></details><label class="onboard-check"><input type="checkbox" id="onboardAck-terms" disabled required><span>I reviewed the development Terms of Use and agree to the preview's account and use rules.</span></label></article>
+<article class="onboard-document"><details id="onboardDoc-privacy"><summary><span>3. Privacy Policy</span><span class="onboard-doc-state" id="onboardState-privacy">Not reviewed</span></summary><div class="onboard-document-body"><p><strong>Development draft.</strong> This describes the current preview, not future live credit-report processing.</p><h4>1. Information and purpose</h4><p>We collect your registration email, authentication identifier, verification and account timestamps, versioned document acknowledgements, and account activity needed to operate the preview. If you submit support requests, beta feedback or optional referral inquiries, we store the information you provide to respond and improve the platform. Billing records are free-preview records only. Hosting and authentication providers may process technical request logs.</p><h4>2. Providers</h4><p>Netlify hosts the website and functions; Supabase provides authentication and database services; development AI and Lob sandbox tools use fictional examples. IdentityIQ enrollment opens its separate website, whose terms and privacy practices apply. We do not currently retrieve IdentityIQ reports or collect its credentials. The promotional link includes referral codes, not your personal account identifier.</p><h4>3. Access and sharing</h4><p>Authorized owners may review account metadata, acknowledgements and submitted support items to manage the preview. Information may be shared with service providers for operation or as legally required. Do not submit real credit reports, SSNs, identity documents, bank credentials or financial details.</p><h4>4. Retention and choices</h4><p>We use access controls but cannot guarantee absolute security. Detailed retention schedules and live-service processing disclosures require approval. You may contact support to request access, correction or deletion, subject to verification and applicable law. The preview is not intended for minors.</p><p>Questions or requests: <a href="mailto:support@mycreditpilotai.com">support@mycreditpilotai.com</a>.</p><p><a href="preview-agreements-2026-12-19.html#privacy" target="_blank" rel="noopener noreferrer">Open printable document ↗</a></p></div></details><label class="onboard-check"><input type="checkbox" id="onboardAck-privacy" disabled required><span>I reviewed the development Privacy Policy and acknowledge how preview account information is handled.</span></label></article>
+<article class="onboard-document"><details id="onboardDoc-cancellation"><summary><span>4. Notice of Cancellation</span><span class="onboard-doc-state" id="onboardState-cancellation">Not reviewed</span></summary><div class="onboard-document-body"><p><strong>Informational development notice — not an executed cancellation form.</strong> You are not purchasing CreditPilot AI services, signing a paid contract, or authorizing a payment in this preview. There is no CreditPilot paid service to cancel.</p><h4>Leaving the free preview</h4><p>You can sign out and stop using the preview at any time. To request account deletion or ask a cancellation question, contact <a href="mailto:support@mycreditpilotai.com">support@mycreditpilotai.com</a>. Do not include sensitive account or credit report information.</p><h4>Future credit-services contract</h4><p>Applicable federal and North Carolina credit repair laws provide a cancellation period of three business days for covered contracts. A live agreement needs the completed, legally required cancellation forms in duplicate, including the verified seller address, actual deadline and the required wording, plus copies of the signed agreement and other required disclosures. This information is not a substitute for those documents.</p><p>Official references: <a href="https://uscode.house.gov/us/usc/t15/s1679e/" target="_blank" rel="noopener noreferrer">15 U.S.C. § 1679e</a> and <a href="https://www.ncleg.gov/enactedlegislation/statutes/html/bysection/chapter_66/gs_66-224.html" target="_blank" rel="noopener noreferrer">N.C.G.S. § 66-224</a>. Read the separate example in the <a href="enrollment-preview.html" target="_blank" rel="noopener noreferrer">future contract walkthrough</a>.</p><h4>IdentityIQ subscriptions</h4><p>IdentityIQ has a separate enrollment and billing relationship. Stopping CreditPilot AI or acknowledging this notice does not cancel an IdentityIQ subscription. Review IdentityIQ's own terms and cancellation instructions before enrolling.</p><p><a href="preview-agreements-2026-12-19.html#cancellation" target="_blank" rel="noopener noreferrer">Open printable document ↗</a></p></div></details><label class="onboard-check"><input type="checkbox" id="onboardAck-cancellation" disabled required><span>I reviewed the preview cancellation information and understand that acknowledging it does not waive my rights or cancel anything.</span></label></article>
+ <p class="dash-small"><a href="preview-agreements-2026-12-19.html" target="_blank" rel="noopener noreferrer">Open all four documents to print or save a copy ↗</a> · <a href="https://uscode.house.gov/us/usc/t15/s1679c/" target="_blank" rel="noopener noreferrer">Federal consumer credit file rights ↗</a></p>
+ <div class="onboard-actions"><span class="dash-small">Your verified account, document version and server time are recorded. This is not a signed paid-service agreement.</span><button class="button" type="submit" id="onboardContinue" disabled>Continue to dashboard</button></div>
+ </form><p class="dash-small">Need help reviewing the documents? <a href="mailto:support@mycreditpilotai.com">Contact support</a>.</p>
+</div>
+
 <div class="dashboard hidden" id="dashboardView">
   <div class="demo-tag">DEVELOPMENT DEMO — Credit analysis and dispute features are previews only. Do not upload credit reports, SSNs, or financial documents.</div>
   <div class="dash-head">
@@ -807,6 +840,7 @@ footer {
       <div class="metric">Disputes submitted <strong>0</strong><small>Submission disabled</small></div>
       <div class="metric">Account status <strong class="metric-status">Verified</strong><small>Email-confirmed preview</small></div>
     </div>
+    <div class="hidden" data-onboarding-preview><div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>New to IdentityIQ? Review its enrollment offer directly with our credit monitoring partner. Already a member? Open its member portal. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Existing member sign-in ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div>
     <div class="dashboard-panel"><h3>Getting started</h3><p>Learn how to obtain your credit reports, review the information, and understand your rights. CreditPilot AI does not currently process real credit reports.</p><button class="button" type="button" data-go="education">Explore Credit Education</button></div>
   </div>
   <div class="dash-panel hidden" data-section="reports">
@@ -816,8 +850,7 @@ footer {
         <h3 style="margin:0">IdentityIQ</h3><span class="dash-pill" style="background:#fff3dc;color:#875111">Integration pending</span>
       </div>
       <p>Live report access and customer sign-on are awaiting IDIQ technical documentation and approval. No IdentityIQ credentials are collected here.</p>
-      <a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Open IdentityIQ ↗</a>
-      <p class="dash-small">Opens IdentityIQ directly in a separate tab. This does not connect your account to CreditPilot AI.</p>
+      <div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>New to IdentityIQ? Review its enrollment offer directly with our credit monitoring partner. Already a member? Open its member portal. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Existing member sign-in ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
       <div style="border-top:1px solid #dbe6f5;margin:22px 0"></div>
       <h3>Import a fictional JSON report</h3>
       <p>Test our internal report format. It includes separate bureau records that are validated and matched into a single account list before analysis. This is not an IdentityIQ report format.</p>
@@ -1028,7 +1061,7 @@ footer {
     </div>
   </div>
   <div class="dash-panel hidden" data-section="billing"><div class="dashboard-panel"><div class="demo-tag">BILLING PREVIEW — NO REAL CHARGES</div><h3>My Subscription</h3><p>Explore subscription management before paid services become available. No card or bank information is required.</p><div class="dashboard-grid"><div class="metric">Current plan<strong id="billingPlan">—</strong></div><div class="metric">Monthly cost<strong>$0.00</strong><small>Free preview only</small></div><div class="metric">Status<strong id="billingState">—</strong></div></div><p id="billingUpdated"></p><button class="button" type="button" id="billingStart" disabled>Activate free preview</button> <button class="button outline" type="button" id="billingCancel" disabled>Cancel preview</button> <button class="button outline" type="button" id="billingRefresh">Refresh</button><p id="billingNotice" role="status" aria-live="polite"></p></div><div class="dashboard-panel"><h3>Payment history</h3><p>No payments have been collected. Paid plans and payment methods are not available in this preview.</p></div><div class="dashboard-panel hidden" data-satisfaction-preview><h3>Service Satisfaction Guarantee</h3><p>Read the proposed CreditPilot Promise, focused on continuous improvement and customer support. This policy is not active and no refund terms are currently offered.</p><a href="#satisfaction" class="button outline" data-home>View proposed policy</a> <button type="button" class="button outline" data-go="support">Open Help &amp; Support</button></div></div><div class="dash-panel hidden" data-section="settings">
-    <div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. This preview does not store credit report data.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
+    <div class="dashboard-panel hidden" id="onboardReceiptPanel"><h3>Agreement acknowledgements</h3><p>Development review receipt — not a paid-service contract or signature.</p><div class="dash-detail"><span>Document version</span><strong id="onboardReceiptVersion">—</strong></div><div class="dash-detail"><span>Acknowledged at</span><strong id="onboardReceiptDate">—</strong></div><p><a class="button outline" href="preview-agreements-2026-12-19.html" target="_blank" rel="noopener noreferrer">View and print your documents ↗</a></p></div><div class="dashboard-panel"><h3>Account Settings</h3><p>Your account is authenticated through Supabase. This preview does not store credit report data.</p><div class="dash-detail"><span>Email address</span><strong id="settingsEmail">—</strong></div><div class="dash-detail"><span>Email verification</span><strong id="settingsVerified">Verified</strong></div><button class="button outline" type="button" id="settingsReset">Send password reset email</button><p class="dash-small">We'll email a password-reset link to your verified account address.</p></div>
   </div>
 </div>
 
@@ -1041,6 +1074,7 @@ footer {
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
     <div class="metric">Owner accounts<strong id="ownerCount">—</strong><small>Privileged access</small></div>
   </div>
+  <div class="dashboard-panel hidden" data-onboarding-preview><h3>Document acknowledgements</h3><p class="dash-small">Development review records only. These are not signed credit-services contracts. The latest 250 account records are available.</p><button type="button" class="button outline" id="ownerAgreementRefresh">Refresh records</button><p id="ownerAgreementStatus" role="status"></p><div class="owner-table-wrap onboard-receipts"><table class="owner-table"><thead><tr><th>Account</th><th>Version</th><th>Reviewed at</th><th>Documents</th></tr></thead><tbody id="ownerAgreementRows"></tbody></table></div></div>
   <section class="dashboard-panel support-panel hidden" id="ownerSupportPanel" data-support-preview aria-labelledby="ownerSupportTitle">
     <div class="support-heading"><div><h3 id="ownerSupportTitle">Support Center</h3><p class="dash-small">Review the latest 100 customer requests, respond in the portal, and update their status. No emails are sent.</p></div><button class="button outline" id="supportOwnerRefresh" type="button">Refresh queue</button></div>
     <div class="support-metrics"><div><span>Open</span><strong id="supportOpenCount">—</strong></div><div><span>In progress</span><strong id="supportProgressCount">—</strong></div><div><span>Waiting on customer</span><strong id="supportWaitingCount">—</strong></div><div><span>Resolved</span><strong id="supportResolvedCount">—</strong></div></div>
@@ -1105,6 +1139,7 @@ footer {
           <a href="#features" data-home>Credit Education</a>
           <a href="#status" data-home>Product Updates</a>
           <a href="#satisfaction" class="hidden" data-home data-satisfaction-preview>Service Satisfaction Guarantee</a>
+          <a href="preview-agreements-2026-12-19.html" class="hidden" data-onboarding-preview>Preview agreements</a>
           <a href="#portal" id="footerPortalLink">Client Portal</a>
         </nav>
       </div>
@@ -1154,6 +1189,7 @@ const views = [
   'registerView',
   'resetView',
   'updatePasswordView',
+  'onboardingView',
   'dashboardView',
   'ownerView'
 ];
@@ -1172,6 +1208,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+ resetOnboarding();resetOwnerAgreements();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1186,6 +1223,7 @@ function showView(id) {
 }
 
 function showHome() {
+ resetOnboarding();resetOwnerAgreements();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1211,12 +1249,11 @@ async function showPortal() {
     showLogin();
     return;
   }
+  const seq=++onboardingSeq;
   const {data,error} = await supabase.auth.getUser();
-  if(recoveryPending)return;
+  if(recoveryPending||seq!==onboardingSeq)return;
   if (!error && data.user && data.user.email_confirmed_at) {
-    showView('dashboardView');
-    populateDashboard(data.user);
-    void refreshLobTestAccess();
+    await openVerifiedPortal(data.user);
   } else {
     showLogin();
     if (data?.user && !data.user.email_confirmed_at) {
@@ -1260,9 +1297,8 @@ async function loadOwnerConsole() {
   if (authError || !user?.email_confirmed_at) { showLogin();return; }
   const {data:allowed,error:permissionError}=await supabase.rpc('creditpilot_is_owner');
   if (permissionError || allowed!==true) {
-    showView('dashboardView');
-    populateDashboard(user);
-    msg('Owner access is not enabled for this account.',true);
+    await openVerifiedPortal(user);
+    if(!el('dashboardView').classList.contains('hidden'))msg('Owner access is not enabled for this account.',true);
     return;
   }
   const {data:customers,error}=await supabase.rpc('creditpilot_owner_customers');
@@ -1275,6 +1311,7 @@ async function loadOwnerConsole() {
   }
   showView('ownerView');
   void loadOwnerBetaFeedback();
+  if(developmentAI)void loadOwnerAgreements();
   if(developmentAI)void loadSupport(ownerSupport);
   void loadOwnerReferrals();
   void loadMarketing();
@@ -1579,6 +1616,7 @@ demoPreview.addEventListener('click',()=>{
 });
 
 const developmentAI=location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app';
+document.querySelectorAll('[data-onboarding-preview]').forEach(node=>node.classList.toggle('hidden',!developmentAI));
 document.querySelectorAll('[data-satisfaction-preview]').forEach(node=>node.classList.toggle('hidden',!developmentAI));
 el('aiDashboardTab').classList.toggle('hidden',!developmentAI);
 el('reportImportDev').classList.toggle('hidden',!developmentAI);
@@ -2162,49 +2200,115 @@ el('loginForm').addEventListener('submit',e => {
       throw Error('Please verify your email using the confirmation link before signing in.');
     }
     el('loginForm').reset();
-    showView('dashboardView');
-    populateDashboard(data.user);
+    await openVerifiedPortal(data.user);
   });
 });
 
-const agreementState={terms:false,privacy:false};
-function refreshAgreement(){
-  const ready=agreementState.terms && agreementState.privacy;
-  const checkbox=el('registerAgreement');
-  checkbox.disabled=!ready;
-  if(!ready) checkbox.checked=false;
-  el('registerSubmit').disabled=!(ready && checkbox.checked);
-  el('agreementProgress').textContent=ready?'Both documents reviewed to the end. Check the box to continue.':
-    'Scroll to the end of '+[!agreementState.terms?'Terms':'',!agreementState.privacy?'Privacy':''].filter(Boolean).join(' and ')+'.';
+// The digest-bearing acknowledgement receipt lives in Supabase, not user-editable metadata.
+const onboardingVersion='dev-2026-12-19-v1';
+const onboardingKeys=['agreement','terms','privacy','cancellation'];
+let onboardingSeq=0,onboardingUser=null,onboardingReady=false,onboardingBusy=false;
+let ownerAgreementsSeq=0;
+function resetOnboarding(){
+ onboardingSeq++;onboardingUser=null;onboardingReady=false;onboardingBusy=false;
+ for(const key of onboardingKeys){const doc=el('onboardDoc-'+key),check=el('onboardAck-'+key);doc.open=false;check.checked=false;check.disabled=true;check.dataset.reviewed='false';el('onboardState-'+key).textContent='Not reviewed';}
+ el('onboardForm').classList.add('hidden');el('onboardRetry').classList.add('hidden');el('onboardStatus').textContent='';
+ el('onboardContinue').disabled=true;el('onboardProgressText').textContent='0 of 4 documents acknowledged';el('onboardProgressBar').style.width='0%';document.querySelector('.onboard-progress').setAttribute('aria-valuenow','0');
 }
-for(const [id,key] of [['termsScroll','terms'],['privacyScroll','privacy']]){
-  el(id).addEventListener('scroll',()=>{
-    const box=el(id);
-    if(box.scrollTop+box.clientHeight>=box.scrollHeight-4){agreementState[key]=true;refreshAgreement();}
-  });
+function updateOnboardingProgress(){
+ const count=onboardingKeys.filter(k=>el('onboardAck-'+k).dataset.reviewed==='true'&&el('onboardAck-'+k).checked).length;
+ el('onboardProgressText').textContent=count+' of 4 documents acknowledged';el('onboardProgressBar').style.width=String(count*25)+'%';
+ document.querySelector('.onboard-progress').setAttribute('aria-valuenow',String(count));
+ for(const key of onboardingKeys){const check=el('onboardAck-'+key);el('onboardState-'+key).textContent=check.checked?'Acknowledged':check.dataset.reviewed==='true'?'Opened':'Not reviewed';}
+ el('onboardContinue').disabled=!(onboardingReady&&!onboardingBusy&&count===4);
 }
-el('registerAgreement').addEventListener('change',refreshAgreement);
-refreshAgreement();
+function resetOwnerAgreements(){
+ ownerAgreementsSeq++;el('ownerAgreementRows').replaceChildren();el('ownerAgreementStatus').textContent='';
+}
+function onboardingActive(seq,user){
+ return seq===onboardingSeq&&onboardingUser===user&&!el('portal').classList.contains('hidden')&&!el('onboardingView').classList.contains('hidden')&&!recoveryPending;
+}
+function renderAgreementReceipt(receipt){
+ el('onboardReceiptPanel').classList.toggle('hidden',!developmentAI||!receipt?.acknowledged_at);
+ el('onboardReceiptVersion').textContent=receipt?.version||'—';el('onboardReceiptDate').textContent=receipt?.acknowledged_at?new Date(receipt.acknowledged_at).toLocaleString():'—';
+}
+function enterDashboard(user,receipt){
+ showView('dashboardView');renderAgreementReceipt(receipt);populateDashboard(user);void refreshLobTestAccess();
+}
+async function openVerifiedPortal(user){
+ if(!developmentAI){enterDashboard(user,null);return;}
+ showView('onboardingView');onboardingUser=user.id;
+ const seq=onboardingSeq;el('onboardStatus').textContent='Checking your agreement acknowledgements…';
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_preview_onboarding_status');
+  if(error)throw error;
+  if(!onboardingActive(seq,user.id))return;
+  const receipt=Array.isArray(data)?data[0]:null;
+  if(!receipt||receipt.version!==onboardingVersion)throw Error('Agreement version unavailable');
+  if(receipt.acknowledged_at){enterDashboard(user,receipt);return;}
+  onboardingReady=true;el('onboardForm').classList.remove('hidden');el('onboardStatus').textContent='Open each document, review it, and acknowledge it before continuing.';updateOnboardingProgress();
+ }catch{
+  if(onboardingActive(seq,user.id)){el('onboardStatus').textContent='We could not verify your agreement status. Please retry or contact support. Dashboard access is paused until the check succeeds.';el('onboardRetry').classList.remove('hidden');}
+ }
+}
+for(const key of onboardingKeys){
+ const details=el('onboardDoc-'+key),check=el('onboardAck-'+key);
+ details.addEventListener('toggle',()=>{if(details.open&&onboardingReady){check.dataset.reviewed='true';check.disabled=false;updateOnboardingProgress();}});
+ check.addEventListener('change',updateOnboardingProgress);
+}
+el('onboardForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!onboardingReady||onboardingBusy||!onboardingUser||!onboardingKeys.every(k=>el('onboardAck-'+k).checked&&el('onboardAck-'+k).dataset.reviewed==='true'))return;
+ const seq=onboardingSeq,uid=onboardingUser;onboardingBusy=true;updateOnboardingProgress();el('onboardStatus').textContent='Saving your acknowledgements…';
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(!onboardingActive(seq,uid))return;
+  if(authError||!user?.email_confirmed_at||user.id!==uid)throw Error('Verified session required');
+  const {data,error}=await supabase.rpc('creditpilot_preview_onboarding_acknowledge',{p_version:onboardingVersion,p_agreement:true,p_terms:true,p_privacy:true,p_cancellation:true});
+  if(error)throw error;if(!onboardingActive(seq,uid))return;
+  const receipt=Array.isArray(data)?data[0]:null;
+  if(!receipt?.acknowledged_at||receipt.version!==onboardingVersion)throw Error('No saved receipt');
+  enterDashboard(user,receipt);
+ }catch{
+  if(onboardingActive(seq,uid)){el('onboardStatus').textContent='We could not save your acknowledgements. Please try again or contact support.';}
+ }finally{if(onboardingActive(seq,uid)){onboardingBusy=false;updateOnboardingProgress();}}
+});
+el('onboardRetry').addEventListener('click',()=>void showPortal());
+el('onboardSignout').addEventListener('click',async()=>{try{const {error}=await supabase.auth.signOut();if(error)throw error;showLogin();}catch{el('onboardStatus').textContent='Unable to sign out. Please try again.';}});
+async function loadOwnerAgreements(){
+ if(!developmentAI||el('ownerView').classList.contains('hidden'))return;
+ const seq=++ownerAgreementsSeq,rows=el('ownerAgreementRows'),status=el('ownerAgreementStatus');
+ rows.replaceChildren();status.textContent='Loading review records…';
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_preview_onboarding_owner_list');if(error||!Array.isArray(data))throw Error();
+  if(seq!==ownerAgreementsSeq||el('ownerView').classList.contains('hidden'))return;
+  status.textContent=data.length+' recent acknowledgement records (up to 250).';
+  for(const r of data){const tr=document.createElement('tr');for(const value of [r.customer_email,r.version,new Date(r.acknowledged_at).toLocaleString(),'All four acknowledged']){const cell=document.createElement('td');cell.textContent=value;tr.append(cell);}rows.append(tr);}
+ }catch{if(seq===ownerAgreementsSeq)status.textContent='Unable to load acknowledgement records. Verify owner permissions.';}
+}
+el('ownerAgreementRefresh').addEventListener('click',()=>void loadOwnerAgreements());
+
+function refreshAgreement(){el('registerSubmit').disabled=!el('registerAgreement').checked;}
+el('registerAgreement').addEventListener('change',refreshAgreement);refreshAgreement();
 el('registerForm').addEventListener('submit',e => {
   e.preventDefault();
   void handle('registerForm',async() => {
     if (!supabase) {
       throw Error('Supabase is not configured.');
     }
-    if (!agreementState.terms || !agreementState.privacy || !el('registerAgreement').checked) throw Error('Review and accept the development agreements first.');
+    if (!el('registerAgreement').checked) throw Error('Review the account registration terms and privacy information first.');
     const {error} = await supabase.auth.signUp({
       email:el('registerEmail').value.trim(),
       password:el('registerPassword').value,
       options:{
-        data:{agreement_version:'dev-2026-11-22',agreement_accepted_at:new Date().toISOString(),privacy_acknowledged:true},
+        data:{registration_notice_version:onboardingVersion},
         emailRedirectTo:
           location.origin + location.pathname + '#portal'
       }
     });
     if (error) throw error;
     el('registerForm').reset();
-    agreementState.terms=false;agreementState.privacy=false;
-    el('termsScroll').scrollTop=0;el('privacyScroll').scrollTop=0;refreshAgreement();
+    refreshAgreement();
     showView('loginView');
     msg(
       'If registration was accepted, check your email ' +
@@ -2270,8 +2374,8 @@ el('signOutButton').addEventListener('click',async() => {
 
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
-    if(event==='SIGNED_IN'&&supportSessionUser&&session?.user?.id!==supportSessionUser){
-      resetSupport();supportSessionUser=null;
+    if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
+      resetSupport();resetOnboarding();resetOwnerAgreements();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
     if (event === 'PASSWORD_RECOVERY') {
@@ -2279,7 +2383,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
-      resetSupport();supportSessionUser=null;
+      resetSupport();resetOnboarding();resetOwnerAgreements();supportSessionUser=null;
       ++ownerCheckSequence;
       el('ownerOpen').classList.add('hidden');
     }
@@ -2326,4 +2430,5 @@ window.addEventListener('hashchange',() => {
 <!-- Development rebuild: refresh sandbox environment configuration. -->
 
 <!-- Development rebuild: refresh V2 sandbox credential configuration. -->
+
 
