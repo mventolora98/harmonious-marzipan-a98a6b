@@ -39,6 +39,14 @@ export default async function(req){
  if((await b.json())?.[0]?.allowed!==true)return reply({error:'Service preview access unavailable'},403);
  const view=new URL(req.url).searchParams.get('view');
  if(view!==null&&view!=='dashboard'&&view!=='portfolio')return reply({error:'Invalid analysis view'},400);
+ const fileId=new URL(req.url).searchParams.get('report_file');
+ if(fileId!==null){
+  if(view!=='portfolio'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(fileId))||req.body!==null)return reply({error:'Invalid fictional report request'},400);
+  const check=await fetch(base+'/rest/v1/rpc/creditpilot_preview_report_files',{method:'POST',headers,body:JSON.stringify({p_action:'check_analysis',p_file_id:fileId}),signal:AbortSignal.timeout(5000)});
+  if(!check.ok)return reply({error:'Owner access or imported report required'},403);
+  const file=await check.json();
+  if(file?.id!==fileId||file.sample_key!=='creditpilot-demo-2026-11-01-v1'||file.status!=='imported')return reply({error:'Report unavailable'},403);
+ }
  const dashboard=view==='dashboard';
  const multi=view==='portfolio';
  const format={type:'json_schema',name:'creditpilot_demo_analysis',strict:true,schema:{type:'object',additionalProperties:false,properties:{summary:{type:'string'},possible_explanations:{type:'array',items:{type:'string'}},evidence_to_review:{type:'array',items:{type:'string'}},next_step:{type:'string'}},required:['summary','possible_explanations','evidence_to_review','next_step']}};
@@ -66,6 +74,14 @@ export default async function(req){
   byId.set(a.id,{possible_explanations:a.possible_explanations,evidence_to_review:a.evidence_to_review,next_step:a.next_step});
  }
  const accounts=comparison.map(a=>({...a,...(byId.has(a.id)?{ai:byId.get(a.id)}:{ai:null})}));
+ if(fileId!==null){
+  const guidance=accounts.filter(a=>a.classification==='review').map(a=>({id:a.id,...a.ai}));
+  const saved=await fetch(base+'/rest/v1/rpc/creditpilot_preview_report_files',{method:'POST',headers,body:JSON.stringify({p_action:'save_analysis',p_file_id:fileId,p_guidance:guidance}),signal:AbortSignal.timeout(5000)});
+  if(!saved.ok)return reply({error:'Analysis could not be saved. Refresh the customer record.'},409);
+  const record=await saved.json();
+  if(record?.id!==fileId||record.status!=='analyzed')return reply({error:'Analysis receipt unavailable'},502);
+  return reply({demo:true,report_file:fileId,status:'analyzed'});
+ }
  return reply({demo:true,view:'portfolio',accounts,reviewCandidates:getAnalysisCases().filter(x=>review.some(a=>a.id===x.accountId)).map(toReviewCard),summary:{total:accounts.length,review:accounts.filter(a=>a.classification==='review').length,consistent:accounts.filter(a=>a.classification==='consistent').length,limitedCoverage:accounts.filter(a=>a.classification==='limited_coverage').length}});
  }
  if(dashboard){
