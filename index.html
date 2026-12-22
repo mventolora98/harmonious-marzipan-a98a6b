@@ -1100,6 +1100,14 @@ footer {
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
     <div class="metric">Owner accounts<strong id="ownerCount">—</strong><small>Privileged access</small></div>
   </div>
+  <section class="dashboard-panel hidden" id="idiqStagePanel" data-idiq-preview aria-labelledby="idiqStageTitle">
+    <div class="demo-tag">IDENTITYIQ — STAGING AUTHENTICATION ONLY</div>
+    <h3 id="idiqStageTitle">IdentityIQ connection</h3>
+    <p>Test partner authentication in the staging environment. Credentials stay on the server; no customer information, credit reports, enrollments or report orders are requested.</p>
+    <button class="button outline" type="button" id="idiqStageTest">Test staging connection</button>
+    <p id="idiqStageStatus" role="status" aria-live="polite">Not tested</p>
+    <p class="dash-small">Requires verified owner access and current preview agreement acknowledgement. Live report retrieval is not enabled.</p>
+  </section>
   <section class="dashboard-panel hidden" data-report-preview id="ownerReportFiles" aria-labelledby="ownerReportTitle">
   <div class="support-heading"><div><div class="eyebrow">Manual report workflow</div><h3 id="ownerReportTitle">Customer credit report files</h3><p class="dash-small">Assign an approved fictional report to a verified customer, run AI analysis, review the findings, then release them to their dashboard.</p></div></div>
   <div class="report-preview-alert"><strong>Development only</strong> · Real PDFs, personal information and IdentityIQ credentials are not accepted. Only the exact downloadable fictional JSON sample can be selected. File contents are checked locally; only its fixed sample identifier is saved.</div>
@@ -1249,7 +1257,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
- resetOnboarding();resetOwnerAgreements();resetReportFiles();
+ resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1264,7 +1272,7 @@ function showView(id) {
 }
 
 function showHome() {
- resetOnboarding();resetOwnerAgreements();resetReportFiles();
+ resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -2555,10 +2563,52 @@ el('reportOwnerBuiltin').addEventListener('click',()=>void reportOwnerAction('bu
 el('reportCustomerRefresh').addEventListener('click',()=>void loadCustomerReportFiles());
 document.querySelectorAll('[data-report-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
 
+// IdentityIQ stage authentication diagnostic: never accept or display credentials.
+let idiqStageSeq=0, idiqStageController=null;
+function resetIdiqStage(){
+ ++idiqStageSeq;
+ idiqStageController?.abort();idiqStageController=null;
+ el('idiqStageTest').disabled=false;el('idiqStageStatus').textContent='Not tested';
+}
+function idiqStageActive(seq){
+ return seq===idiqStageSeq&&developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
+}
+async function testIdiqStage(){
+ if(!idiqStageActive(idiqStageSeq)||idiqStageController||!supabase)return;
+ const seq=++idiqStageSeq,controller=new AbortController();
+ idiqStageController=controller;
+ const button=el('idiqStageTest'),status=el('idiqStageStatus');
+ button.disabled=true;status.textContent='Checking staging authentication…';
+ const timer=setTimeout(()=>controller.abort(),25000);
+ try{
+  const {data,error}=await supabase.auth.getSession();
+  if(!idiqStageActive(seq)||controller.signal.aborted)return;
+  if(error||!data?.session?.access_token){status.textContent='Please sign in again.';return;}
+  const r=await fetch('/api/idiq-stage-connection',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store',signal:controller.signal});
+  const result=await r.json().catch(()=>null);
+  if(!idiqStageActive(seq))return;
+  const messages={
+   not_configured:'Setup required: staging credentials have not been configured on the server.',
+   invalid_credentials:'IdentityIQ did not accept the staging credentials. Check your staging setup.',
+   provider_unavailable:'IdentityIQ staging is unavailable or returned an unexpected response. Try again later.',
+   authorization_unavailable:'Access verification is temporarily unavailable.',
+   agreement_required:'Review and acknowledge the current preview agreements first.',
+   owner_required:'Owner access is required.',
+   login_required:'Please sign in again.'
+  };
+  status.textContent=r.ok&&result?.code==='connected'
+   ? (result.cached===true?'Staging authentication recently succeeded (cached).':'Staging partner authentication succeeded. No customer data retrieved.')
+   : messages[result?.code]||(r.status===429?'Too many tests. Please wait a minute.':'Connection test unavailable. Try again later.');
+ }catch{if(idiqStageActive(seq))status.textContent='Connection test could not finish. Try again later.';}
+ finally{clearTimeout(timer);if(seq===idiqStageSeq){idiqStageController=null;button.disabled=false;}}
+}
+el('idiqStageTest').addEventListener('click',()=>void testIdiqStage());
+document.querySelectorAll('[data-idiq-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
+
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
     if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
-      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();supportSessionUser=null;
+      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
     if (event === 'PASSWORD_RECOVERY') {
@@ -2566,7 +2616,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
-      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();supportSessionUser=null;
+      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       ++ownerCheckSequence;
       el('ownerOpen').classList.add('hidden');
     }
