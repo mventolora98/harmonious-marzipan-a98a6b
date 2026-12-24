@@ -858,6 +858,18 @@ footer {
       <div class="metric">Account status <strong class="metric-status">Verified</strong><small>Email-confirmed preview</small></div>
     </div>
     <div class="hidden" data-onboarding-preview><div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>Review IdentityIQ's enrollment offer through our promotional link. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div>
+    <section class="dashboard-panel hidden" data-idiq-preview id="idiqEnrollmentCustomer" aria-labelledby="idiqEnrollTitle">
+      <div class="demo-tag">IDENTITYIQ · FICTIONAL ENROLLMENT PREVIEW</div>
+      <h3 id="idiqEnrollTitle">Enrollment progress</h3>
+      <p>Try the customer-to-owner review process using an imaginary enrollment. No purchase, IdentityIQ account, credentials, or membership number are needed.</p>
+      <div class="metric"><span>Preview status</span><strong id="idiqEnrollState" style="font-size:20px">Checking…</strong><small>Live connection not enabled</small></div>
+      <div class="onboard-links" style="margin-top:16px">
+        <button class="button" type="button" id="idiqEnrollSubmit" disabled>Simulate enrollment completion</button>
+        <button class="button outline" type="button" id="idiqEnrollRefresh" disabled>Refresh status</button>
+      </div>
+      <p class="dash-small" id="idiqEnrollStatus" role="status" aria-live="polite">Sign in to check your preview status.</p>
+      <p class="dash-small">This simulation does not enroll you, verify a real enrollment, connect a credit report, or request any data from IdentityIQ.</p>
+    </section>
     <div class="dashboard-panel"><h3>Getting started</h3><p>Learn how to obtain your credit reports, review the information, and understand your rights. CreditPilot AI does not currently process real credit reports.</p><button class="button" type="button" data-go="education">Explore Credit Education</button></div>
   </div>
   <div class="dash-panel hidden" data-section="reports">
@@ -1117,6 +1129,15 @@ footer {
     <p id="idiqStageReportStatus" role="status" aria-live="polite">Not tested</p>
     <p class="dash-small">The documented report endpoint returns an existing TransUnion-only report. This check validates its JSON structure; it does not show, store, analyze, refresh or order reports. Never configure a real consumer membership.</p>
   </section>
+  <section class="dashboard-panel hidden" data-idiq-preview id="idiqEnrollmentOwner" aria-labelledby="idiqOwnerEnrollTitle">
+    <div class="demo-tag">IDENTITYIQ · FICTIONAL REQUESTS ONLY</div>
+    <h3 id="idiqOwnerEnrollTitle">Enrollment preview requests</h3>
+    <p>Review simulated completion requests from verified preview accounts. Reviewing a request does not verify identity, enrollment, or consent, and does not retrieve any report.</p>
+    <button type="button" class="button outline" id="idiqOwnerEnrollRefresh" disabled>Refresh requests</button>
+    <p id="idiqOwnerEnrollStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+    <div id="idiqOwnerEnrollList" class="report-preview-list"></div>
+    <p class="dash-small">Live connection not enabled. Showing up to 250 requests, with requests awaiting review first.</p>
+  </section>
   <section class="dashboard-panel hidden" data-report-preview id="ownerReportFiles" aria-labelledby="ownerReportTitle">
   <div class="support-heading"><div><div class="eyebrow">Manual report workflow</div><h3 id="ownerReportTitle">Customer credit report files</h3><p class="dash-small">Assign an approved fictional report to a verified customer, run AI analysis, review the findings, then release them to their dashboard.</p></div></div>
   <div class="report-preview-alert"><strong>Development only</strong> · Real PDFs, personal information and IdentityIQ credentials are not accepted. Only the exact downloadable fictional JSON sample can be selected. File contents are checked locally; only its fixed sample identifier is saved.</div>
@@ -1369,6 +1390,7 @@ async function loadOwnerConsole() {
   }
   showView('ownerView');
   initOwnerReportFiles(customers);
+  if(developmentAI)void loadIdiqEnrollmentOwner();
   void loadOwnerBetaFeedback();
   if(developmentAI)void loadOwnerAgreements();
   if(developmentAI)void loadSupport(ownerSupport);
@@ -2023,6 +2045,8 @@ function activateDashboardPanel(name) {
   });
   if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
   if(name==='report-files')void loadCustomerReportFiles();
+  if(developmentAI&&name==='overview')void loadIdiqEnrollmentCustomer(false);
+  else resetIdiqEnrollmentCustomer();
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -2572,9 +2596,72 @@ el('reportOwnerBuiltin').addEventListener('click',()=>void reportOwnerAction('bu
 el('reportCustomerRefresh').addEventListener('click',()=>void loadCustomerReportFiles());
 document.querySelectorAll('[data-report-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
 
+// Persistent fictional enrollment preview. This workflow never calls IdentityIQ.
+let idiqEnrollCustomerSeq=0,idiqEnrollOwnerSeq=0;
+function resetIdiqEnrollmentCustomer(){
+ ++idiqEnrollCustomerSeq;
+ el('idiqEnrollState').textContent='Checking…';el('idiqEnrollStatus').textContent='Sign in to check your preview status.';
+ el('idiqEnrollSubmit').disabled=true;el('idiqEnrollSubmit').classList.remove('hidden');el('idiqEnrollRefresh').disabled=true;
+}
+function resetIdiqEnrollmentOwner(){
+ ++idiqEnrollOwnerSeq;el('idiqOwnerEnrollList').replaceChildren();
+ el('idiqOwnerEnrollStatus').textContent='Not loaded.';el('idiqOwnerEnrollRefresh').disabled=true;
+}
+function idiqEnrollmentVisible(view){
+ return developmentAI&&!el('portal').classList.contains('hidden')&&!el(view).classList.contains('hidden');
+}
+function idiqEnrollmentDate(value){
+ const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toLocaleString():'—';
+}
+async function loadIdiqEnrollmentCustomer(submit=false){
+ if(!supabase||!idiqEnrollmentVisible('dashboardView')||document.querySelector('[data-section="overview"]').classList.contains('hidden'))return;
+ const seq=++idiqEnrollCustomerSeq,active=()=>seq===idiqEnrollCustomerSeq&&idiqEnrollmentVisible('dashboardView')&&!document.querySelector('[data-section="overview"]').classList.contains('hidden');
+ const state=el('idiqEnrollState'),status=el('idiqEnrollStatus'),btn=el('idiqEnrollSubmit'),refresh=el('idiqEnrollRefresh');
+ btn.disabled=true;refresh.disabled=true;status.textContent=submit?'Saving fictional request…':'Checking preview status…';
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_preview_idiq_customer_request',{p_submit:submit});
+  if(!active())return;
+  if(error||!Array.isArray(data)||data.length>1)throw Error('Preview unavailable');
+  const result=data[0];
+  if(!result){state.textContent='Not started';status.textContent='You can submit a fictional completion request to the Owner Console.';btn.classList.remove('hidden');btn.disabled=false;}
+  else if(result.status==='submitted'){state.textContent='Awaiting owner review';status.textContent='Fictional request saved '+idiqEnrollmentDate(result.submitted_at)+'.';btn.classList.add('hidden');}
+  else if(result.status==='reviewed'){state.textContent='Preview request reviewed';status.textContent='Reviewed '+idiqEnrollmentDate(result.reviewed_at)+'. This is not a live connection.';btn.classList.add('hidden');}
+  else throw Error('Unknown preview status');
+ }catch{if(active()){state.textContent='Status unavailable';status.textContent='Unable to check the preview. Verify your current agreement acknowledgement or refresh status.';}}
+ finally{if(active())refresh.disabled=false;}
+}
+async function loadIdiqEnrollmentOwner(reviewUser=null){
+ if(!supabase||!idiqEnrollmentVisible('ownerView'))return;
+ const seq=++idiqEnrollOwnerSeq,active=()=>seq===idiqEnrollOwnerSeq&&idiqEnrollmentVisible('ownerView');
+ const list=el('idiqOwnerEnrollList'),status=el('idiqOwnerEnrollStatus'),refresh=el('idiqOwnerEnrollRefresh');
+ refresh.disabled=true;list.replaceChildren();status.textContent=reviewUser?'Saving preview review…':'Loading fictional requests…';
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_preview_idiq_owner_requests',{p_review_user:reviewUser});
+  if(!active())return;
+  if(error||!Array.isArray(data))throw Error('Preview unavailable');
+  status.textContent=reviewUser?'Review saved. ':'';
+  status.textContent+=data.length?data.length+' preview request(s).':'No fictional requests yet.';
+  data.forEach(item=>{
+   const card=document.createElement('div');card.className='dashboard-panel';card.style.marginTop='12px';
+   const name=document.createElement('h4');name.textContent=item.customer_email||'Account';card.append(name);
+   const detail=document.createElement('p');detail.className='dash-small';detail.textContent=(item.status==='reviewed'?'Preview request reviewed':'Awaiting owner review')+' · Submitted '+idiqEnrollmentDate(item.submitted_at)+(item.reviewed_at?' · Reviewed '+idiqEnrollmentDate(item.reviewed_at):'');card.append(detail);
+   if(item.status==='submitted'&&typeof item.user_id==='string'){
+    const button=document.createElement('button');button.type='button';button.className='button outline';button.textContent='Mark preview reviewed';
+    button.addEventListener('click',()=>void loadIdiqEnrollmentOwner(item.user_id));card.append(button);
+   }
+   list.append(card);
+  });
+ }catch{if(active())status.textContent='Unable to load requests. Verified owner access and current preview acknowledgements are required. Try again.';}
+ finally{if(active())refresh.disabled=false;}
+}
+el('idiqEnrollSubmit').addEventListener('click',()=>void loadIdiqEnrollmentCustomer(true));
+el('idiqEnrollRefresh').addEventListener('click',()=>void loadIdiqEnrollmentCustomer(false));
+el('idiqOwnerEnrollRefresh').addEventListener('click',()=>void loadIdiqEnrollmentOwner());
+
 // IdentityIQ stage authentication diagnostic: never accept or display credentials.
 let idiqStageSeq=0, idiqStageController=null;
 function resetIdiqStage(){
+ resetIdiqEnrollmentCustomer();resetIdiqEnrollmentOwner();
  resetIdiqReport();
  ++idiqStageSeq;
  idiqStageController?.abort();idiqStageController=null;
