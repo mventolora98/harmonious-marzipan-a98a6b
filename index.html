@@ -2600,6 +2600,20 @@ async function testIdiqStage(){
   status.textContent=r.ok&&result?.code==='connected'
    ? (result.cached===true?'Staging authentication recently succeeded (cached).':'Staging partner authentication succeeded. No customer data retrieved.')
    : messages[result?.code]||(r.status===429?'Too many tests. Please wait a minute.':'Connection test unavailable. Try again later.');
+  if(!r.ok&&['invalid_credentials','provider_unavailable'].includes(result?.code)){
+   const details={
+    http_status:'The provider returned an unexpected HTTP status.',
+    http_rejected:'The provider rejected authentication.',
+    invalid_json:'The provider response was not valid JSON.',
+    token_not_found:'No recognized access token field was returned.',
+    expiry_unrecognized:'A token field was returned, but its lifetime was not recognized.',
+    timeout:'The provider request timed out.',
+    network_error:'The provider connection failed.'
+   };
+   const http=Number.isInteger(result.providerStatus)&&result.providerStatus>=100&&result.providerStatus<=599?' HTTP '+result.providerStatus+'.':'';
+   const diagnostic=details[result.detail];
+   if(http||diagnostic)status.textContent+=' Diagnostic:'+http+(diagnostic?' '+diagnostic:'');
+  }
  }catch{if(idiqStageActive(seq))status.textContent='Connection test could not finish. Try again later.';}
  finally{clearTimeout(timer);if(seq===idiqStageSeq){idiqStageController=null;button.disabled=false;}}
 }
