@@ -1109,6 +1109,14 @@ footer {
     <p id="idiqStageStatus" role="status" aria-live="polite">Not tested</p>
     <p class="dash-small">Requires verified owner access and current preview agreement acknowledgement. Live report retrieval is not enabled.</p>
   </section>
+  <section class="dashboard-panel hidden" id="idiqStageReportPanel" data-idiq-preview aria-labelledby="idiqStageReportTitle">
+    <div class="demo-tag">IDENTITYIQ — STAGING ONLY · NO REPORT ORDERS</div>
+    <h3 id="idiqStageReportTitle">Retrieve test credit report</h3>
+    <p>Use a single provider-confirmed fictional staging membership with completed bureau verification, active ShareView consent and an existing report on file.</p>
+    <button class="button outline" type="button" id="idiqStageReportTest">Retrieve test credit report</button>
+    <p id="idiqStageReportStatus" role="status" aria-live="polite">Not tested</p>
+    <p class="dash-small">The documented report endpoint returns an existing TransUnion-only report. This check validates its JSON structure; it does not show, store, analyze, refresh or order reports. Never configure a real consumer membership.</p>
+  </section>
   <section class="dashboard-panel hidden" data-report-preview id="ownerReportFiles" aria-labelledby="ownerReportTitle">
   <div class="support-heading"><div><div class="eyebrow">Manual report workflow</div><h3 id="ownerReportTitle">Customer credit report files</h3><p class="dash-small">Assign an approved fictional report to a verified customer, run AI analysis, review the findings, then release them to their dashboard.</p></div></div>
   <div class="report-preview-alert"><strong>Development only</strong> · Real PDFs, personal information and IdentityIQ credentials are not accepted. Only the exact downloadable fictional JSON sample can be selected. File contents are checked locally; only its fixed sample identifier is saved.</div>
@@ -2567,6 +2575,7 @@ document.querySelectorAll('[data-report-preview]').forEach(x=>x.classList.toggle
 // IdentityIQ stage authentication diagnostic: never accept or display credentials.
 let idiqStageSeq=0, idiqStageController=null;
 function resetIdiqStage(){
+ resetIdiqReport();
  ++idiqStageSeq;
  idiqStageController?.abort();idiqStageController=null;
  el('idiqStageTest').disabled=false;el('idiqStageStatus').textContent='Not tested';
@@ -2618,6 +2627,67 @@ async function testIdiqStage(){
  finally{clearTimeout(timer);if(seq===idiqStageSeq){idiqStageController=null;button.disabled=false;}}
 }
 el('idiqStageTest').addEventListener('click',()=>void testIdiqStage());
+document.querySelectorAll('[data-idiq-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
+
+// Single fictional IdentityIQ membership, configured server-side. No identifiers from the browser.
+let idiqReportSeq=0,idiqReportController=null;
+function resetIdiqReport(){
+ ++idiqReportSeq;idiqReportController?.abort();idiqReportController=null;
+ el('idiqStageReportTest').disabled=false;
+ el('idiqStageReportStatus').textContent='Not tested';
+}
+function idiqReportActive(seq){
+ return seq===idiqReportSeq&&developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
+}
+async function testIdiqReport(){
+ if(!idiqReportActive(idiqReportSeq)||idiqReportController||!supabase)return;
+ const seq=++idiqReportSeq,controller=new AbortController();
+ idiqReportController=controller;
+ const button=el('idiqStageReportTest'),status=el('idiqStageReportStatus');
+ button.disabled=true;status.textContent='Checking the configured fictional membership, consent-controlled metadata and existing report…';
+ const timer=setTimeout(()=>controller.abort(),31000);
+ try{
+  const {data,error}=await supabase.auth.getSession();
+  if(!idiqReportActive(seq)||controller.signal.aborted)return;
+  if(error||!data?.session?.access_token){status.textContent='Please sign in again.';return;}
+  const r=await fetch('/api/idiq-stage-test-report',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store',signal:controller.signal});
+  const result=await r.json().catch(()=>null);
+  if(!idiqReportActive(seq))return;
+  const summary=result?.summary;
+  if(r.ok&&result?.code==='report_json_received'&&result.metadataConfirmed===true&&
+    ['object','array'].includes(summary?.rootKind)&&Number.isInteger(summary?.topLevelEntries)&&summary.topLevelEntries>0&&summary.topLevelEntries<=100000&&
+    Number.isInteger(summary.structureDepth)&&summary.structureDepth>=0&&summary.structureDepth<=100){
+   status.textContent='Success: existing staging report JSON retrieved and parsed. Structure: '+summary.rootKind+' with '+summary.topLevelEntries+' top-level entries. Report schema and credit findings are not yet validated. No report content retained or sent to AI.';
+   return;
+  }
+  const messages={
+   partner_not_configured:'Setup required: staging partner credentials are not configured.',
+   fixture_not_configured:'Setup required: a provider-confirmed fictional staging membership and fixture confirmation must be configured on the server.',
+   fixture_invalid:'Setup required: the configured fictional membership identifier has an unsupported format.',
+   partner_rejected:'IdentityIQ rejected staging partner authentication.',
+   membership_not_found:'The configured fictional membership was not found.',
+   provider_access_denied:'Access denied by IdentityIQ. Verify the membership belongs to this partner, bureau verification is complete and ShareView consent is active.',
+   report_unavailable:'No existing report is available for this fictional membership. No report was ordered.',
+   provider_rate_limited:'IdentityIQ rate-limited the request. Please try later.',
+   provider_unavailable:'The provider did not complete the request.',
+   provider_timeout:'The provider request timed out.',
+   response_too_large:'The response exceeded the safe preview parsing limits. No report content was returned.',
+   invalid_response:'The provider response format was not recognized. No report content was returned.',
+   authorization_unavailable:'Access verification is temporarily unavailable.',
+   agreement_required:'Review and acknowledge the preview agreements first.',
+   owner_required:'Owner access is required.',
+   login_required:'Please sign in again.'
+  };
+  status.textContent=Object.hasOwn(messages,result?.code)?messages[result.code]:(r.status===429?'Too many tests. Please wait a minute.':'Report test unavailable. Try again later.');
+  const steps={partner:'partner authentication',member:'membership authentication',metadata:'report metadata',report:'existing report retrieval'};
+  if(!r.ok&&Object.hasOwn(steps,result?.step)){
+   status.textContent+=' Step: '+steps[result.step]+'.';
+   if(Number.isInteger(result.providerStatus)&&result.providerStatus>=100&&result.providerStatus<=599)status.textContent+=' HTTP '+result.providerStatus+'.';
+  }
+ }catch{if(idiqReportActive(seq))status.textContent='The report test could not finish. Try again later.';}
+ finally{clearTimeout(timer);if(seq===idiqReportSeq){idiqReportController=null;button.disabled=false;}}
+}
+el('idiqStageReportTest').addEventListener('click',()=>void testIdiqReport());
 document.querySelectorAll('[data-idiq-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
 
 if (supabase) {
