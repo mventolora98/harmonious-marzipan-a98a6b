@@ -18,17 +18,26 @@ async function checkPartner(id, secret) {
       const response = await fetch(TOKEN_URL,{
         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify({PartnerId:id,PartnerSecret:secret}),
-        signal:AbortSignal.timeout(8000),redirect:'error'
+        signal:AbortSignal.timeout(8000),redirect:'manual'
       });
-      if ([400,401,403].includes(response.status)) return {code:'invalid_credentials'};
-      if (!response.ok) return {code:'provider_unavailable'};
-      const data = await response.json();
-      if (typeof data?.AccessToken!=='string' || !data.AccessToken.trim() ||
-          !Number.isFinite(data.ExpiresIn) || data.ExpiresIn<=60 || data.ExpiresIn>3600) return {code:'provider_unavailable'};
-      // Cache only successful authentication metadata, not the provider access token.
-      cache = {fingerprint,until:Date.now()+(data.ExpiresIn-60)*1000};
-      return {code:'connected',cached:false};
-    } catch { return {code:'provider_unavailable'}; }
+      const providerStatus=response.status;
+      if ([400,401,403].includes(providerStatus)) return {code:'invalid_credentials',providerStatus,detail:'http_rejected'};
+      if (providerStatus!==200) return {code:'provider_unavailable',providerStatus,detail:'http_status'};
+      let data;
+      try { data=await response.json(); }
+      catch(e) { return {code:'provider_unavailable',providerStatus,detail:e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':'invalid_json'}; }
+      // Support the documented field names and common JSON serializer casing.
+      const token=data?.AccessToken??data?.accessToken??data?.access_token;
+      const rawExpiry=data?.ExpiresIn??data?.expiresIn??data?.expires_in;
+      const expiry=typeof rawExpiry==='string'&&/^\d+$/.test(rawExpiry)?Number(rawExpiry):rawExpiry;
+      if (data?.success===false||data?.Success===false||typeof token!=='string'||!token.trim())
+        return {code:'provider_unavailable',providerStatus,detail:'token_not_found'};
+      if (!Number.isFinite(expiry)||!Number.isInteger(expiry)||expiry<=0||expiry>86400)
+        return {code:'provider_unavailable',providerStatus,detail:'expiry_unrecognized'};
+      // Cache only successful authentication metadata, never the access token.
+      if (expiry>60) cache={fingerprint,until:Date.now()+(Math.min(expiry,3600)-60)*1000};
+      return {code:'connected',cached:false,providerStatus};
+    } catch(e) { return {code:'provider_unavailable',detail:e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':'network_error'}; }
   })();
   pending = {fingerprint,promise};
   try { return await promise; }
@@ -59,7 +68,7 @@ export default async function(req) {
     if(!id?.trim() || !secret?.trim()) return reply('not_configured',503);
     const result=await checkPartner(id,secret);
     return reply(result.code,result.code==='connected'?200:502,
-      result.code==='connected'?{cached:result.cached}:{});
+      result.code==='connected'?{cached:result.cached}:{detail:result.detail,...(Number.isInteger(result.providerStatus)?{providerStatus:result.providerStatus}:{})});
   } catch { return reply('authorization_unavailable',503); }
 }
 export const config={path:'/api/idiq-stage-connection',rateLimit:{action:'rate_limit',aggregateBy:'ip',windowSize:60,windowLimit:4}};
