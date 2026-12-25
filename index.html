@@ -510,6 +510,9 @@ footer {
 [data-ops-record],#ownerReportFiles,#idiqEnrollmentOwner,#disputeTrackOwner,#ownerSupportPanel{scroll-margin-top:115px}
 @media(max-width:560px){.ops-row{align-items:stretch;flex-direction:column}.ops-row button{width:100%}.ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-metric{padding:12px}.ops-queue-heading .field{width:100%}}
 @media(max-width:350px){.ops-grid{grid-template-columns:1fr}}
+
+.idiq-mfe-frame{display:block;width:100%;height:720px;max-height:85vh;min-height:420px;margin:14px 0;border:1px solid #dbe5f3;border-radius:10px;background:white}
+@media(max-width:600px){.idiq-mfe-frame{height:75vh;min-height:390px}}
 </style>
 </head>
 
@@ -1191,6 +1194,20 @@ footer {
     <button class="button outline" type="button" id="idiqStageReportTest">Retrieve test credit report</button>
     <p id="idiqStageReportStatus" role="status" aria-live="polite">Not tested</p>
     <p class="dash-small">The documented report endpoint returns an existing TransUnion-only report. This check validates its JSON structure; it does not show, store, analyze, refresh or order reports. Never configure a real consumer membership.</p>
+  </section>
+
+  <section class="dashboard-panel hidden" id="idiqStageMfePanel" data-idiq-preview aria-labelledby="idiqStageMfeTitle">
+    <div class="demo-tag">IDENTITYIQ — STAGING VIEWER · FICTIONAL MEMBERSHIP ONLY</div>
+    <h3 id="idiqStageMfeTitle">Three-bureau credit report viewer</h3>
+    <p>Open IdentityIQ’s official embedded report component for the configured fictional staging membership. The displayed bureau coverage depends on the report available to that membership.</p>
+    <div class="report-preview-alert"><strong>Owner preview only.</strong> No live customer reports, new enrollments, report orders, downloads or AI analysis are enabled by CreditPilot AI here. Do not use refresh or order controls inside the provider viewer. Only use a fixture confirmed by IdentityIQ.</div>
+    <div class="onboard-links" style="margin-top:16px">
+      <button class="button" type="button" id="idiqStageMfeOpen">Open staging report viewer</button>
+      <button class="button outline" type="button" id="idiqStageMfeClose" disabled>Close viewer</button>
+    </div>
+    <p class="dash-small" id="idiqStageMfeStatus" role="status" aria-live="polite">Not opened.</p>
+    <div id="idiqStageMfeHost" class="hidden"></div>
+    <p class="dash-small">Requires verified owner access, current preview acknowledgement, an existing staging report, completed bureau verification and active ShareView consent. The isolated viewer closes after at most five minutes, when you leave the console, or when you switch tabs.</p>
   </section>
   <section class="dashboard-panel hidden" data-idiq-preview id="idiqEnrollmentOwner" aria-labelledby="idiqOwnerEnrollTitle">
     <div class="demo-tag">IDENTITYIQ · FICTIONAL REQUESTS ONLY</div>
@@ -3023,7 +3040,7 @@ function resetIdiqStage(){
  resetOwnerOperations();
  resetPreviewNotifications();
  resetIdiqEnrollmentCustomer();resetIdiqEnrollmentOwner();
- resetIdiqReport();
+ resetIdiqReport();resetIdiqMfe();
  ++idiqStageSeq;
  idiqStageController?.abort();idiqStageController=null;
  el('idiqStageTest').disabled=false;el('idiqStageStatus').textContent='Not tested';
@@ -3136,6 +3153,93 @@ async function testIdiqReport(){
  finally{clearTimeout(timer);if(seq===idiqReportSeq){idiqReportController=null;button.disabled=false;}}
 }
 el('idiqStageReportTest').addEventListener('click',()=>void testIdiqReport());
+
+// Stage-only provider MFE. No report content is read, exported, stored or passed to AI.
+let idiqMfeSeq=0,idiqMfeController=null,idiqMfeFrame=null,idiqMfeTimer=null,idiqMfeBlocked=false;
+function idiqMfeActive(seq){
+ return seq===idiqMfeSeq&&developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
+}
+function resetIdiqMfe(message='Not opened.'){
+ ++idiqMfeSeq;idiqMfeController?.abort();idiqMfeController=null;
+ if(idiqMfeTimer!==null){clearTimeout(idiqMfeTimer);idiqMfeTimer=null;}
+ idiqMfeFrame=null;idiqMfeBlocked=false;
+ const host=el('idiqStageMfeHost');host.replaceChildren();host.classList.add('hidden');
+ el('idiqStageMfeStatus').textContent=message;el('idiqStageMfeOpen').disabled=false;el('idiqStageMfeClose').disabled=true;
+}
+async function openIdiqMfe(){
+ if(!idiqMfeActive(idiqMfeSeq)||idiqMfeController||idiqMfeFrame||!supabase||document.hidden)return;
+ const seq=++idiqMfeSeq,controller=new AbortController();idiqMfeController=controller;
+ const open=el('idiqStageMfeOpen'),close=el('idiqStageMfeClose'),status=el('idiqStageMfeStatus');
+ open.disabled=true;close.disabled=false;status.textContent='Checking owner authorization, the configured staging membership and report availability…';
+ const timeout=setTimeout(()=>controller.abort(),31000);
+ try{
+  const {data,error}=await supabase.auth.getSession();
+  if(!idiqMfeActive(seq)||controller.signal.aborted)return;
+  if(error||!data?.session?.access_token){status.textContent='Please sign in again.';return;}
+  const r=await fetch('/api/idiq-stage-mfe-viewer',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store',signal:controller.signal});
+  if(!idiqMfeActive(seq)||controller.signal.aborted)return;
+  if(!r.ok){
+   const result=await r.json().catch(()=>null);if(!idiqMfeActive(seq))return;
+   const messages={
+    login_required:'Please sign in again.',owner_required:'Only verified owners can open the staging viewer.',
+    agreement_required:'Review and acknowledge the current preview agreements first.',
+    authorization_unavailable:'Unable to verify your access. Try again later.',
+    partner_not_configured:'Setup required: staging partner credentials are missing.',
+    fixture_not_configured:'Setup required: configure a provider-confirmed fictional staging membership and its confirmation flag.',
+    fixture_invalid:'The configured fictional membership identifier has an unsupported format.',
+    partner_rejected:'IdentityIQ rejected the staging partner credentials.',
+    membership_not_found:'IdentityIQ could not find the fictional staging membership.',
+    provider_access_denied:'IdentityIQ denied access. Confirm the membership belongs to your partner, completed bureau verification and enabled ShareView.',
+    report_unavailable:'No existing staging report was found. No report was ordered.',
+    provider_rate_limited:'IdentityIQ has rate-limited the request. Wait before retrying.',
+    provider_unavailable:'IdentityIQ returned an unexpected response. Try again later.',
+    provider_timeout:'IdentityIQ’s staging request timed out.',
+    response_too_large:'The staging response exceeded the safe limit.',
+    invalid_response:'The staging response format was not recognized.'
+   };
+   status.textContent=Object.hasOwn(messages,result?.code)?messages[result.code]:(r.status===429?'Too many tests. Please wait a minute.':'Unable to open the staging viewer.');
+   if(['partner','member','metadata'].includes(result?.step))status.textContent+=' Step: '+result.step+'.';
+   if(Number.isInteger(result?.providerStatus)&&result.providerStatus>=100&&result.providerStatus<=599)status.textContent+=' HTTP '+result.providerStatus+'.';
+   return;
+  }
+  if(!r.headers.get('content-type')?.toLowerCase().startsWith('text/html'))throw Error('unexpected response');
+  const seconds=Number(r.headers.get('X-Preview-Seconds'));
+  if(!Number.isInteger(seconds)||seconds<1||seconds>300)throw Error('invalid duration');
+  const html=await r.text();if(!idiqMfeActive(seq)||controller.signal.aborted||document.hidden)return;
+  if(!html.startsWith('<!doctype html>')||html.length>64000)throw Error('unexpected viewer');
+  const frame=document.createElement('iframe');
+  // Never add allow-same-origin or permit parent access by the provider script.
+  frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('title','IdentityIQ fictional three-bureau staging report');
+  frame.className='idiq-mfe-frame';idiqMfeFrame=frame;idiqMfeBlocked=false;
+  frame.srcdoc=html;
+  const host=el('idiqStageMfeHost');host.classList.remove('hidden');host.replaceChildren(frame);
+  status.textContent='Authorized staging viewer opened. Waiting for IdentityIQ’s component to load…';
+  idiqMfeTimer=setTimeout(()=>resetIdiqMfe('Preview session ended. Reopen to test again.'),seconds*1000);
+ }catch{
+  if(idiqMfeActive(seq))status.textContent='The staging viewer could not open. Try again later.';
+ }finally{
+  clearTimeout(timeout);
+  if(idiqMfeActive(seq)){
+   if(controller.signal.aborted&&!idiqMfeFrame)status.textContent='The staging viewer request timed out. Try again later.';
+   idiqMfeController=null;
+   open.disabled=!!idiqMfeFrame;close.disabled=!idiqMfeFrame;
+  }
+ }
+}
+window.addEventListener('message',event=>{
+ if(!idiqMfeFrame||!idiqMfeActive(idiqMfeSeq)||event.source!==idiqMfeFrame.contentWindow||event.origin!=='null'||event.data?.type!=='creditpilot-idiq-stage-viewer')return;
+ const status=el('idiqStageMfeStatus'),code=event.data.code;
+ if(code==='resource_blocked'){idiqMfeBlocked=true;status.textContent='A resource was blocked by the isolated preview. If the report does not display, confirm the supported stage origins and iframe settings with IdentityIQ.';}
+ if(code==='script_loaded'&&!idiqMfeBlocked)status.textContent='IdentityIQ script loaded. Waiting for the report component…';
+ if(code==='component_ready')status.textContent='IdentityIQ component registered. Check the viewer below for the actual report and bureau coverage.'+(idiqMfeBlocked?' A resource was blocked; rendering may be incomplete.':'');
+ if(code==='script_error'||code==='component_timeout')status.textContent='The IdentityIQ component did not finish loading. Close and retry, or confirm the stage browser settings with IdentityIQ.';
+ if(code==='expired')resetIdiqMfe('Preview session ended. Reopen to test again.');
+});
+el('idiqStageMfeOpen').addEventListener('click',()=>void openIdiqMfe());
+el('idiqStageMfeClose').addEventListener('click',()=>resetIdiqMfe('Viewer closed.'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(idiqMfeFrame||idiqMfeController))resetIdiqMfe('Preview closed when you switched tabs. Reopen to continue.');});
+window.addEventListener('pagehide',()=>{if(idiqMfeFrame||idiqMfeController)resetIdiqMfe();});
+
 document.querySelectorAll('[data-idiq-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
 
 if (supabase) {
