@@ -915,6 +915,13 @@ footer {
     <div class="report-preview-alert"><strong>Fictional educational records only.</strong> No real credit reports, monitoring connection, or dispute submission is available.</div>
     <p class="dash-small" id="reportCustomerStatus" role="status" aria-live="polite"></p><div class="report-preview-list" id="reportCustomerList"></div>
   </div>
+  <section class="dashboard-panel hidden" id="disputeTrackCustomer" data-report-preview aria-labelledby="disputeTrackCustomerTitle">
+    <div class="support-heading"><div><span class="dash-pill">Fictional preview</span><h3 id="disputeTrackCustomerTitle">Dispute progress tracker</h3></div><button class="button outline" type="button" id="disputeTrackCustomerRefresh" disabled>Refresh progress</button></div>
+    <p>Request review of a potential difference on a released sample report above. Follow the owner's review and compare a hypothetical follow-up with the original fictional report.</p>
+    <p id="disputeTrackCustomerStatus" class="dash-small" role="status" aria-live="polite">Loading fictional cases…</p>
+    <div id="disputeTrackCustomerList" class="report-preview-list"></div>
+    <div class="report-preview-alert"><strong>No real disputes are submitted or mailed.</strong> Follow-up outcomes are simulations, not responses from credit bureaus or promises of a correction.</div>
+  </section>
   <div class="dashboard-panel"><h3>Upload your own report</h3><p>Customer uploads are disabled during development. When approved, customers will be able to submit their own authorized report for owner review. Do not email or upload real credit reports in the meantime.</p><button type="button" class="button outline" disabled>Customer report upload — unavailable</button><p class="dash-small">Live report processing and PDF uploads require a separate approved workflow.</p></div>
 </div>
 
@@ -952,6 +959,7 @@ footer {
     </div>
   </div>
   <div class="dash-panel hidden" data-section="disputes">
+    <div class="dashboard-panel hidden" data-report-preview><h3>Track fictional report findings</h3><p>Use My Report Files to request owner review and see simulated follow-up progress for a released report.</p><button type="button" class="button outline" data-go="report-files">Open My Report Files</button></div>
     <div class="dashboard-panel">
 <span class="dash-pill">Fictional demo — No real disputes or mailing</span>
 <h3>Advanced FCRA Dispute Letter Builder</h3>
@@ -1153,6 +1161,13 @@ footer {
   <p class="dash-small">One record per fictional sample and customer. Owners need an active free preview in Billing to run AI. No disputes or mailing take place.</p>
 </section>
 
+  <section class="dashboard-panel hidden" data-report-preview id="disputeTrackOwner" aria-labelledby="disputeTrackOwnerTitle">
+    <div class="support-heading"><div><div class="eyebrow">Fictional dispute workflow</div><h3 id="disputeTrackOwnerTitle">Customer dispute preview cases</h3></div><button class="button outline" type="button" id="disputeTrackOwnerRefresh" disabled>Refresh cases</button></div>
+    <p>Review sample findings requested by customers and record an invented follow-up scenario. This never sends letters, initiates disputes or retrieves reports from a bureau.</p>
+    <p id="disputeTrackOwnerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+    <div id="disputeTrackOwnerList" class="report-preview-list"></div>
+    <p class="dash-small">Showing up to 250 cases, with open cases first. Outcomes are educational simulations only.</p>
+  </section>
   <div class="dashboard-panel hidden" data-onboarding-preview><h3>Document acknowledgements</h3><p class="dash-small">Development review records only. These are not signed credit-services contracts. The latest 250 account records are available.</p><button type="button" class="button outline" id="ownerAgreementRefresh">Refresh records</button><p id="ownerAgreementStatus" role="status"></p><div class="owner-table-wrap onboard-receipts"><table class="owner-table"><thead><tr><th>Account</th><th>Version</th><th>Reviewed at</th><th>Documents</th></tr></thead><tbody id="ownerAgreementRows"></tbody></table></div></div>
   <section class="dashboard-panel support-panel hidden" id="ownerSupportPanel" data-support-preview aria-labelledby="ownerSupportTitle">
     <div class="support-heading"><div><h3 id="ownerSupportTitle">Support Center</h3><p class="dash-small">Review the latest 100 customer requests, respond in the portal, and update their status. No emails are sent.</p></div><button class="button outline" id="supportOwnerRefresh" type="button">Refresh queue</button></div>
@@ -1390,6 +1405,7 @@ async function loadOwnerConsole() {
   }
   showView('ownerView');
   initOwnerReportFiles(customers);
+  if(developmentAI)void loadDisputeTrackOwner();
   if(developmentAI)void loadIdiqEnrollmentOwner();
   void loadOwnerBetaFeedback();
   if(developmentAI)void loadOwnerAgreements();
@@ -2029,7 +2045,7 @@ document.querySelectorAll('[data-support-link]').forEach(link=>link.addEventList
 
 function activateDashboardPanel(name) {
  if((name==='ai'||name==='support'||name==='report-files')&&!developmentAI)name='overview';
- if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';}
+ if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';resetDisputeTrackCustomer();}
  if(name!=='support')clearSupport(customerSupport);
  if(name!=='disputes')clearProtectedLetters();
  if(gatedSections.has(name)&&!gateActive){el('serviceGate').classList.remove('hidden');name='billing';}
@@ -2471,6 +2487,7 @@ const reportNode=(tag,value,cls)=>{const n=document.createElement(tag);if(value!
 function reportOwnerActive(seq,target){return seq===reportOwnerSeq&&developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('portal').classList.contains('hidden')&&el('reportOwnerCustomer').value===target;}
 function reportCustomerActive(seq){return seq===reportCustomerSeq&&developmentAI&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden')&&!document.querySelector('[data-section="report-files"]').classList.contains('hidden');}
 function resetReportFiles(){
+ resetDisputeTrackCustomer();resetDisputeTrackOwner();
  reportOwnerSeq++;reportCustomerSeq++;reportOwnerBusy=false;reportOwnerReady=false;reportOwnerRows=[];
  el('reportOwnerCustomer').replaceChildren(reportNode('option','Select a verified account'));el('reportOwnerCustomer').firstChild.value='';
  el('reportOwnerCustomer').disabled=true;el('reportOwnerFile').value='';el('reportOwnerList').replaceChildren();el('reportCustomerList').replaceChildren();
@@ -2506,6 +2523,9 @@ function reportCard(r,owner){
  if(r.status==='published')card.append(reportNode('p','Released '+reportDate(r.published_at),'dash-small'));
  if((owner&&r.status==='analyzed')||r.status==='published')reportGuidance(card,r.guidance);
  else card.append(reportNode('p',owner?'Run AI to generate guidance for this fixed fictional sample.':'The team is preparing this fictional sample. Findings will appear after owner review.'));
+  if(!owner&&r.status==='published'){
+  const requests=reportNode('div');requests.dataset.disputeReport=r.id;requests.style.marginTop='16px';requests.append(reportNode('p','Checking available review requests…','dash-small'));card.append(requests);
+ }
  if(owner&&r.status!=='published'){
   const actions=reportNode('div',null,'report-preview-actions'),btn=reportNode('button',r.status==='imported'?'Run AI analysis':'Approve and release to customer','button');
   btn.type='button';
@@ -2582,11 +2602,11 @@ async function reportOwnerAction(action,row=null){
 }
 async function loadCustomerReportFiles(){
  if(!developmentAI)return;const seq=++reportCustomerSeq,list=el('reportCustomerList'),status=el('reportCustomerStatus');
- list.replaceChildren();status.textContent='Loading your fictional report records…';
+ resetDisputeTrackCustomer();list.replaceChildren();status.textContent='Loading your fictional report records…';
  try{const rows=await reportRpc({p_action:'mine'});if(!reportCustomerActive(seq))return;if(!Array.isArray(rows))throw Error();
   if(!rows.length)list.append(reportNode('p','No report files yet. The CreditPilot AI team can attach a fictional sample to your account.','dash-empty'));
-  else for(const r of rows)list.append(reportCard(r,false));status.textContent=rows.length+' report record(s).';
- }catch{if(reportCustomerActive(seq))status.textContent='Unable to load your report files. Refresh or contact support.';}
+  else for(const r of rows)list.append(reportCard(r,false));status.textContent=rows.length+' report record(s).';void loadDisputeTrackCustomer();
+ }catch{if(reportCustomerActive(seq)){status.textContent='Unable to load your report files. Refresh or contact support.';el('disputeTrackCustomerStatus').textContent='Refresh report history before tracking a sample.';}}
 }
 el('reportOwnerCustomer').addEventListener('change',()=>void refreshOwnerReportFiles());
 el('reportOwnerFile').addEventListener('change',reportOwnerControls);
@@ -2595,6 +2615,95 @@ el('reportOwnerImport').addEventListener('click',()=>void reportOwnerAction('fil
 el('reportOwnerBuiltin').addEventListener('click',()=>void reportOwnerAction('builtin'));
 el('reportCustomerRefresh').addEventListener('click',()=>void loadCustomerReportFiles());
 document.querySelectorAll('[data-report-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
+
+// Fictional case tracking and deterministic follow-up comparisons. No bureau calls or mail.
+const disputeTrackFindings=Object.freeze({
+ 'DEMO-1042':{name:'Example Bank',issue:'Balance difference',original:'Experian $2,450; Equifax and TransUnion $1,250',matched:'Experian $1,250; Equifax and TransUnion $1,250'},
+ 'DEMO-2077':{name:'Sample Card Co.',issue:'Payment marker difference',original:'Experian 30 days late; Equifax and TransUnion current',matched:'All three bureaus current'},
+ 'DEMO-4055':{name:'Example Finance',issue:'Account status difference',original:'Experian open; Equifax and TransUnion closed',matched:'All three bureaus closed'}
+});
+const disputeTrackStates={requested:'Review requested',reviewed:'Owner reviewed',closed:'Simulation complete'};
+const disputeTrackOutcomes={sample_matches:'Sample records match',sample_unchanged:'Sample difference remains',sample_unavailable:'Follow-up unavailable'};
+let disputeTrackCustomerSeq=0,disputeTrackOwnerSeq=0,disputeTrackCustomerRows=[];
+function resetDisputeTrackCustomer(){
+ ++disputeTrackCustomerSeq;disputeTrackCustomerRows=[];el('disputeTrackCustomerList').replaceChildren();el('disputeTrackCustomerStatus').textContent='Loading fictional cases…';el('disputeTrackCustomerRefresh').disabled=true;
+}
+function resetDisputeTrackOwner(){
+ ++disputeTrackOwnerSeq;el('disputeTrackOwnerList').replaceChildren();el('disputeTrackOwnerStatus').textContent='Not loaded.';el('disputeTrackOwnerRefresh').disabled=true;
+}
+function disputeTrackVisible(owner){
+ return developmentAI&&!el('portal').classList.contains('hidden')&&!el(owner?'ownerView':'dashboardView').classList.contains('hidden')&&(owner||!document.querySelector('[data-section="report-files"]').classList.contains('hidden'));
+}
+async function disputeTrackRpc(args){
+ const {data,error}=await supabase.rpc('creditpilot_preview_dispute_cases',args);if(error||!Array.isArray(data))throw Error('Case list unavailable');return data;
+}
+function renderDisputeTrackRequests(rows,busy=false){
+ for(const container of el('reportCustomerList').querySelectorAll('[data-dispute-report]')){
+  container.replaceChildren(reportNode('h4','Request owner review of a fictional finding'));
+  for(const [id,info] of Object.entries(disputeTrackFindings)){
+   const existing=rows.find(c=>c.report_id===container.dataset.disputeReport&&c.finding_id===id);
+   const btn=reportNode('button',existing?info.name+' — '+disputeTrackStates[existing.status]:'Request review: '+info.name,'button outline');
+   btn.type='button';btn.style.margin='4px 6px 4px 0';btn.disabled=busy||!!existing;
+   if(!existing)btn.addEventListener('click',()=>void loadDisputeTrackCustomer({p_action:'request',p_report_id:container.dataset.disputeReport,p_finding_id:id}));
+   container.append(btn);
+  }
+ }
+}
+function disputeTrackCaseCard(c,owner){
+ const info=disputeTrackFindings[c.finding_id];if(!info||!Object.hasOwn(disputeTrackStates,c.status))return null;
+ const card=reportNode('article',null,'report-preview-card');
+ card.append(reportNode('span',disputeTrackStates[c.status],'report-preview-state '+(c.status==='closed'?'published':c.status==='reviewed'?'analyzed':'imported')),reportNode('h4',info.name+' · '+info.issue));
+ if(owner)card.append(reportNode('p',c.customer_email||'Preview account','dash-small'));
+ card.append(reportNode('p',info.original,'dash-small'));
+ const timeline=reportNode('ol');timeline.style.cssText='line-height:1.65;padding-left:24px;margin:12px 0';
+ timeline.append(reportNode('li','Requested: '+reportDate(c.requested_at)),reportNode('li',c.reviewed_at?'Owner reviewed: '+reportDate(c.reviewed_at):'Awaiting owner review'),reportNode('li',c.closed_at?'Simulated follow-up: '+reportDate(c.closed_at):'Follow-up not simulated yet'));
+ card.append(timeline);
+ if(c.status==='closed'){
+  const comparison=reportNode('div',null,'report-preview-alert');
+  comparison.append(reportNode('strong',disputeTrackOutcomes[c.outcome]||'Simulated follow-up'),reportNode('p','Original sample: '+info.original),reportNode('p','Hypothetical follow-up: '+(c.outcome==='sample_matches'?info.matched:c.outcome==='sample_unchanged'?info.original:'No new fictional record available to compare.')),reportNode('small','Illustration only — not an actual bureau response or verified correction.'));
+  card.append(comparison);
+ }else if(owner&&c.status==='requested'){
+  const btn=reportNode('button','Mark sample finding reviewed','button');btn.type='button';btn.addEventListener('click',()=>void loadDisputeTrackOwner({p_action:'owner_review',p_case_id:c.id}));card.append(btn);
+ }else if(owner&&c.status==='reviewed'){
+  const label=reportNode('label','Choose a hypothetical follow-up scenario');const select=reportNode('select');select.id='dispute-outcome-'+c.id;label.htmlFor=select.id;select.style.cssText='display:block;width:100%;max-width:360px;margin:8px 0 12px;padding:10px;border:1px solid #ccd8e9;border-radius:8px';
+  const placeholder=reportNode('option','Select a fictional outcome');placeholder.value='';select.append(placeholder);
+  for(const [value,name] of Object.entries(disputeTrackOutcomes)){const option=reportNode('option',name);option.value=value;select.append(option);}
+  const btn=reportNode('button','Record simulated follow-up','button');btn.type='button';btn.disabled=true;
+  select.addEventListener('change',()=>{btn.disabled=!Object.hasOwn(disputeTrackOutcomes,select.value);});
+  btn.addEventListener('click',()=>{if(Object.hasOwn(disputeTrackOutcomes,select.value))void loadDisputeTrackOwner({p_action:'owner_close',p_case_id:c.id,p_outcome:select.value});});card.append(label,select,btn);
+ }
+ return card;
+}
+function renderDisputeTrackList(list,rows,owner){
+ list.replaceChildren();
+ if(!rows.length){list.append(reportNode('p',owner?'No fictional review cases yet.':'No fictional cases yet. Request review from a released sample report above.','dash-empty'));return;}
+ for(const c of rows){const card=disputeTrackCaseCard(c,owner);if(card)list.append(card);}
+}
+async function loadDisputeTrackCustomer(args={p_action:'mine'}){
+ if(!supabase||!disputeTrackVisible(false))return;
+ const seq=++disputeTrackCustomerSeq,active=()=>seq===disputeTrackCustomerSeq&&disputeTrackVisible(false);
+ const status=el('disputeTrackCustomerStatus'),list=el('disputeTrackCustomerList'),refresh=el('disputeTrackCustomerRefresh');
+ refresh.disabled=true;renderDisputeTrackRequests(disputeTrackCustomerRows,true);status.textContent=args.p_action==='request'?'Saving fictional review request…':'Checking case progress…';
+ try{
+  const rows=await disputeTrackRpc(args);if(!active())return;disputeTrackCustomerRows=rows;
+  renderDisputeTrackList(list,rows,false);renderDisputeTrackRequests(rows,false);
+  status.textContent=(args.p_action==='request'?'Fictional request saved. ':'')+rows.length+' preview case(s).';
+ }catch{if(active()){status.textContent='Unable to load or save case progress. Refresh to check before retrying.';renderDisputeTrackRequests(disputeTrackCustomerRows,true);}}
+ finally{if(active())refresh.disabled=false;}
+}
+async function loadDisputeTrackOwner(args={p_action:'owner_list'}){
+ if(!supabase||!disputeTrackVisible(true))return;
+ const seq=++disputeTrackOwnerSeq,active=()=>seq===disputeTrackOwnerSeq&&disputeTrackVisible(true);
+ const status=el('disputeTrackOwnerStatus'),list=el('disputeTrackOwnerList'),refresh=el('disputeTrackOwnerRefresh');
+ refresh.disabled=true;list.replaceChildren();status.textContent=args.p_action==='owner_list'?'Loading fictional cases…':'Saving fictional case update…';
+ try{
+  const rows=await disputeTrackRpc(args);if(!active())return;renderDisputeTrackList(list,rows,true);
+  status.textContent=(args.p_action==='owner_list'?'':'Preview update saved. ')+rows.length+' preview case(s).';
+ }catch{if(active())status.textContent='Unable to load or update cases. Verify owner access, then refresh before retrying.';}
+ finally{if(active())refresh.disabled=false;}
+}
+el('disputeTrackCustomerRefresh').addEventListener('click',()=>void loadDisputeTrackCustomer());
+el('disputeTrackOwnerRefresh').addEventListener('click',()=>void loadDisputeTrackOwner());
 
 // Persistent fictional enrollment preview. This workflow never calls IdentityIQ.
 let idiqEnrollCustomerSeq=0,idiqEnrollOwnerSeq=0;
