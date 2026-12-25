@@ -339,6 +339,14 @@ footer {
 .dash-tabs { display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px;border-bottom:1px solid #dbe6f5; }
 .dash-tab { flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-weight:700;padding:12px 15px;border-radius:9px;cursor:pointer;font-size:14px; }
 .dash-tab.active,.dash-tab:hover { background:#e5efff;color:var(--navy); }
+.notify-badge { display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#1762c8;color:white;font-size:12px;font-weight:800;vertical-align:middle; }
+.notify-row { border:1px solid #dbe6f5;border-radius:14px;padding:18px;display:grid;gap:10px;background:white; }
+.notify-row.unread { border-left:4px solid #2479f2;background:#f7faff; }
+.notify-row h4,.notify-row p { margin:0; }
+.notify-row-head { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px; }
+.notify-actions { display:flex;gap:8px;flex-wrap:wrap; }
+.notify-row .button { padding:9px 14px;font-size:14px; }
+@media(max-width:560px) { .notify-row { padding:15px; } .notify-actions .button { flex:1 1 auto; } }
 .dash-tab:focus-visible,.dash-resource-grid a:focus-visible { outline:3px solid var(--blue);outline-offset:2px; }
 .dash-panel { padding-top:20px; }
 .dash-banner { background:linear-gradient(120deg,#0d2d60,#2479f2);color:white;padding:32px;border-radius:18px; }
@@ -842,6 +850,7 @@ footer {
   <div class="dashboard-panel hidden" id="serviceGate" role="status" aria-live="polite"><div class="demo-tag">FREE PREVIEW — NO PAYMENT REQUIRED</div><h3 id="serviceGateTitle">Checking service access…</h3><p id="serviceGateText">Billing and account settings remain available.</p><button type="button" class="button" id="serviceGateBilling">Open Billing &amp; Subscription</button> <a class="button outline" href="mailto:support@mycreditpilotai.com">Contact support</a></div>
   <nav class="dash-tabs" aria-label="Customer dashboard sections">
     <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
+    <button type="button" class="dash-tab hidden" id="previewNotificationsTab" data-panel="notifications">Notifications<span id="previewNotificationsBadge" class="notify-badge hidden" aria-hidden="true"></span></button>
     <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button><button type="button" class="dash-tab hidden" data-report-preview data-panel="report-files">My Report Files</button>
     <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
     <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
@@ -871,6 +880,15 @@ footer {
       <p class="dash-small">This simulation does not enroll you, verify a real enrollment, connect a credit report, or request any data from IdentityIQ.</p>
     </section>
     <div class="dashboard-panel"><h3>Getting started</h3><p>Learn how to obtain your credit reports, review the information, and understand your rights. CreditPilot AI does not currently process real credit reports.</p><button class="button" type="button" data-go="education">Explore Credit Education</button></div>
+  </div>
+  <div class="dash-panel hidden" data-section="notifications">
+    <div class="dashboard-panel" aria-labelledby="previewNotificationsTitle">
+      <div class="support-heading"><div><span class="dash-pill">In-app preview</span><h3 id="previewNotificationsTitle">Notifications</h3></div><div class="notify-actions"><button type="button" class="button outline" id="previewNotificationsRefresh" disabled>Refresh</button><button type="button" class="button outline" id="previewNotificationsReadAll" disabled>Mark all as read</button></div></div>
+      <p>See updates when your fictional report is released, your simulated enrollment is reviewed, or a fictional dispute case progresses.</p>
+      <p class="dash-small" id="previewNotificationsStatus" role="status" aria-live="polite">Checking your notifications…</p>
+      <div id="previewNotificationsList" class="report-preview-list"></div>
+      <p class="dash-small">In-app only. Updates refresh automatically while your dashboard is open and visible. No email, text messages, browser push alerts, or live credit activity are sent.</p>
+    </div>
   </div>
   <div class="dash-panel hidden" data-section="reports">
     <div class="dashboard-panel"><span class="dash-pill">Demo only</span><h3>Credit Report Center</h3><p>Manual report assignment does not require a monitoring API. Owners can attach our fictional report and release reviewed results in My Report Files. Live report processing is not enabled.</p><div class="dash-empty">No live reports connected. Real credit reports, account passwords, and document uploads are not accepted.</div><p><a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer">Visit AnnualCreditReport.com ↗</a></p></div>
@@ -2044,7 +2062,7 @@ document.querySelectorAll('[data-support-link]').forEach(link=>link.addEventList
 }));
 
 function activateDashboardPanel(name) {
- if((name==='ai'||name==='support'||name==='report-files')&&!developmentAI)name='overview';
+ if((name==='ai'||name==='support'||name==='report-files'||name==='notifications')&&!developmentAI)name='overview';
  if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';resetDisputeTrackCustomer();}
  if(name!=='support')clearSupport(customerSupport);
  if(name!=='disputes')clearProtectedLetters();
@@ -2061,6 +2079,7 @@ function activateDashboardPanel(name) {
   });
   if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
   if(name==='report-files')void loadCustomerReportFiles();
+  if(developmentAI&&name==='notifications')void loadPreviewNotifications();
   if(developmentAI&&name==='overview')void loadIdiqEnrollmentCustomer(false);
   else resetIdiqEnrollmentCustomer();
 }
@@ -2214,6 +2233,7 @@ function populateDashboard(user) {
   el('settingsEmail').textContent = user.email;
   el('settingsVerified').textContent = user.email_confirmed_at ? 'Verified' : 'Unverified';
   activateDashboardPanel(developmentAI&&location.hash==='#support'?'support':'overview');
+  startPreviewNotifications();
   void checkOwnerAccess();
 }
 document.querySelectorAll('.dash-tab').forEach(tab =>
@@ -2705,6 +2725,95 @@ async function loadDisputeTrackOwner(args={p_action:'owner_list'}){
 el('disputeTrackCustomerRefresh').addEventListener('click',()=>void loadDisputeTrackCustomer());
 el('disputeTrackOwnerRefresh').addEventListener('click',()=>void loadDisputeTrackOwner());
 
+// Private in-app preview notifications. No delivery provider or browser permissions.
+const previewNotificationTypes=Object.freeze({
+ report_released:{title:'Your fictional report is ready',body:'The team released reviewed sample findings for you to explore.',panel:'report-files',action:'View report'},
+ enrollment_reviewed:{title:'Enrollment preview reviewed',body:'An owner reviewed your imaginary enrollment completion. No live IdentityIQ connection was made.',panel:'overview',action:'View enrollment progress'},
+ case_reviewed:{title:'Fictional finding reviewed',body:'An owner reviewed your sample finding. Nothing was submitted to a credit bureau.',panel:'report-files',action:'View case progress'},
+ case_followup:{title:'Simulated follow-up ready',body:'A hypothetical outcome was recorded. Compare it with the original fictional report.',panel:'report-files',action:'View comparison'}
+});
+let previewNotificationSeq=0,previewNotificationBusy=false,previewNotificationTimer=null,previewNotificationData=null;
+function previewNotificationActive(){
+ return developmentAI&&!el('portal').classList.contains('hidden')&&!el('dashboardView').classList.contains('hidden');
+}
+function previewNotificationPanelOpen(){
+ return previewNotificationActive()&&!document.querySelector('[data-section="notifications"]').classList.contains('hidden');
+}
+function resetPreviewNotifications(){
+ ++previewNotificationSeq;previewNotificationBusy=false;previewNotificationData=null;
+ if(previewNotificationTimer!==null){clearInterval(previewNotificationTimer);previewNotificationTimer=null;}
+ el('previewNotificationsBadge').classList.add('hidden');el('previewNotificationsBadge').textContent='';
+ el('previewNotificationsTab').setAttribute('aria-label','Notifications');
+ el('previewNotificationsList').replaceChildren();el('previewNotificationsStatus').textContent='Checking your notifications…';
+ el('previewNotificationsRefresh').disabled=true;el('previewNotificationsReadAll').disabled=true;
+}
+function previewNotificationControls(){
+ el('previewNotificationsRefresh').disabled=previewNotificationBusy||!previewNotificationActive();
+ el('previewNotificationsReadAll').disabled=previewNotificationBusy||!previewNotificationData||previewNotificationData.unread_count===0;
+ el('previewNotificationsList').querySelectorAll('button').forEach(btn=>{btn.disabled=previewNotificationBusy;});
+}
+function previewNotificationBadge(count){
+ const badge=el('previewNotificationsBadge'),tab=el('previewNotificationsTab');
+ badge.textContent=count>99?'99+':String(count);badge.classList.toggle('hidden',count===0);
+ tab.setAttribute('aria-label','Notifications, '+count+' unread');
+}
+async function openPreviewNotification(item,type){
+ if(!previewNotificationPanelOpen()||previewNotificationBusy)return;
+ if(!item.read_at){
+  const updated=await loadPreviewNotifications({p_action:'mark_read',p_event_kind:item.event_kind,p_source_id:item.source_id});
+  if(!updated||!previewNotificationPanelOpen())return;
+ }
+ activateDashboardPanel(type.panel);
+}
+function renderPreviewNotifications(data){
+ previewNotificationBadge(data.unread_count);
+ const list=el('previewNotificationsList');list.replaceChildren();
+ if(!data.notifications.length){list.append(reportNode('p','No preview updates yet. New milestones will appear here when an owner releases a report or updates a fictional case.','dash-empty'));return;}
+ for(const item of data.notifications){
+  if(!Object.hasOwn(previewNotificationTypes,item.event_kind))continue;
+  const type=previewNotificationTypes[item.event_kind],unread=!item.read_at;
+  const card=reportNode('article',null,'notify-row'+(unread?' unread':''));
+  const head=reportNode('div',null,'notify-row-head');
+  head.append(reportNode('span',unread?'Unread':'Read','dash-pill'),reportNode('span',reportDate(item.occurred_at),'dash-small'));card.append(head);
+  const finding=Object.hasOwn(disputeTrackFindings,item.finding_id)?disputeTrackFindings[item.finding_id]:null;
+  card.append(reportNode('h4',type.title+(finding?' · '+finding.name:'')),reportNode('p',type.body));
+  const actions=reportNode('div',null,'notify-actions'),open=reportNode('button',type.action,'button outline');open.type='button';
+  open.addEventListener('click',()=>void openPreviewNotification(item,type));actions.append(open);
+  if(unread){
+   const mark=reportNode('button','Mark as read','button outline');mark.type='button';
+   mark.addEventListener('click',()=>void loadPreviewNotifications({p_action:'mark_read',p_event_kind:item.event_kind,p_source_id:item.source_id}));actions.append(mark);
+  }
+  card.append(actions);list.append(card);
+ }
+}
+async function loadPreviewNotifications(args={p_action:'list'},quiet=false){
+ if(!supabase||!previewNotificationActive()||previewNotificationBusy)return false;
+ const seq=++previewNotificationSeq,active=()=>seq===previewNotificationSeq&&previewNotificationActive();
+ previewNotificationBusy=true;previewNotificationControls();
+ const status=el('previewNotificationsStatus');
+ if(!quiet)status.textContent=args.p_action==='list'?'Checking your notifications…':'Saving read status…';
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_preview_notifications',args);if(!active())return false;
+  if(error||!data||!Number.isSafeInteger(data.unread_count)||data.unread_count<0||!Array.isArray(data.notifications))throw Error('Notifications unavailable');
+  const changed=!previewNotificationData||JSON.stringify(previewNotificationData)!==JSON.stringify(data);
+  previewNotificationData=data;if(changed)renderPreviewNotifications(data);else previewNotificationBadge(data.unread_count);
+  const text=data.unread_count+' unread · '+data.notifications.length+' update'+(data.notifications.length===1?'':'s');
+  if(status.textContent!==text)status.textContent=text;
+  return true;
+ }catch{if(active())status.textContent='Unable to refresh preview notifications. Retry using Refresh; any displayed updates may be out of date.';return false;}
+ finally{if(active()){previewNotificationBusy=false;previewNotificationControls();}}
+}
+function startPreviewNotifications(){
+ if(!previewNotificationActive()||!supabase)return;
+ void loadPreviewNotifications();
+ if(previewNotificationTimer!==null)clearInterval(previewNotificationTimer);
+ previewNotificationTimer=setInterval(()=>{if(document.visibilityState==='visible'&&previewNotificationActive())void loadPreviewNotifications({p_action:'list'},true);},60000);
+}
+el('previewNotificationsTab').classList.toggle('hidden',!developmentAI);
+el('previewNotificationsRefresh').addEventListener('click',()=>void loadPreviewNotifications());
+el('previewNotificationsReadAll').addEventListener('click',()=>void loadPreviewNotifications({p_action:'mark_all'}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&previewNotificationActive())void loadPreviewNotifications({p_action:'list'},true);});
+
 // Persistent fictional enrollment preview. This workflow never calls IdentityIQ.
 let idiqEnrollCustomerSeq=0,idiqEnrollOwnerSeq=0;
 function resetIdiqEnrollmentCustomer(){
@@ -2770,6 +2879,7 @@ el('idiqOwnerEnrollRefresh').addEventListener('click',()=>void loadIdiqEnrollmen
 // IdentityIQ stage authentication diagnostic: never accept or display credentials.
 let idiqStageSeq=0, idiqStageController=null;
 function resetIdiqStage(){
+ resetPreviewNotifications();
  resetIdiqEnrollmentCustomer();resetIdiqEnrollmentOwner();
  resetIdiqReport();
  ++idiqStageSeq;
