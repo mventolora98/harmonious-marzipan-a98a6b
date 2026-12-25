@@ -488,6 +488,28 @@ footer {
 .report-preview-state.analyzed{background:#fff3dc;color:#875111}
 .report-preview-state.published{background:#e4f6ea;color:#17643b}
 @media(max-width:600px){.report-preview-actions .button{width:100%}.report-preview-card{padding:14px}}
+
+#ownerOperations{scroll-margin-top:115px}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0}
+.ops-metric{border:1px solid #dbe5f3;border-radius:12px;padding:16px;background:#f7faff;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.ops-metric>span{font-weight:700;font-size:14px;color:var(--navy)}
+.ops-metric>strong{font-size:32px;line-height:1.15;color:var(--navy);font-variant-numeric:tabular-nums}
+.ops-metric>small{font-size:12px;line-height:1.5;color:var(--muted)}
+.ops-link{background:none;border:0;color:#1762c8;text-decoration:underline;font:inherit;font-size:13px;font-weight:700;padding:4px 0;margin-top:auto;cursor:pointer;text-align:left}
+.ops-link:disabled{opacity:.55;cursor:not-allowed}
+.ops-completed{display:flex;flex-wrap:wrap;gap:8px 16px;border:1px solid #cde6db;border-radius:10px;background:#f2fbf7;padding:14px 16px;line-height:1.5;font-size:14px;color:#205c40}
+.ops-queue-heading{margin-top:22px;align-items:flex-end}
+.ops-queue-heading .field{margin:0;min-width:min(100%,210px)}
+.ops-queue-heading h4{margin:0}
+.ops-queue{display:grid;gap:10px}
+.ops-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #dbe5f3;border-radius:10px;padding:13px 15px;background:white}
+.ops-row>div{min-width:0;overflow-wrap:anywhere}
+.ops-row h4{font-size:15px;margin:0 0 5px}
+.ops-row p{margin:3px 0;font-size:13px}
+.ops-row button{flex-shrink:0}
+[data-ops-record],#ownerReportFiles,#idiqEnrollmentOwner,#disputeTrackOwner,#ownerSupportPanel{scroll-margin-top:115px}
+@media(max-width:560px){.ops-row{align-items:stretch;flex-direction:column}.ops-row button{width:100%}.ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-metric{padding:12px}.ops-queue-heading .field{width:100%}}
+@media(max-width:350px){.ops-grid{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -1132,7 +1154,22 @@ footer {
 
 <div class="dashboard hidden" id="ownerView">
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
-  <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div><div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
+  <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
+  <section class="dashboard-panel hidden" id="ownerOperations" aria-labelledby="ownerOpsTitle">
+    <div class="support-heading"><div><h3 id="ownerOpsTitle">Owner Operations Dashboard</h3><p class="dash-small">Your shared work queue for the development preview. No live credit reports or bureau disputes.</p></div><button class="button outline" type="button" id="ownerOpsRefresh">Refresh</button></div>
+    <div class="ops-grid">
+      <div class="ops-metric"><span>Enrollment requests</span><strong id="opsEnrollment">—</strong><small>Awaiting owner review</small><button class="ops-link" type="button" data-ops-filter="enrollment">View requests</button></div>
+      <div class="ops-metric"><span>Reports to prepare</span><strong id="opsReports">—</strong><small id="opsReportDetail">Awaiting analysis or approval</small><button class="ops-link" type="button" data-ops-filter="reports">View reports</button></div>
+      <div class="ops-metric"><span>Open dispute cases</span><strong id="opsCases">—</strong><small id="opsCaseDetail">Awaiting review or follow-up</small><button class="ops-link" type="button" data-ops-filter="cases">View cases</button></div>
+      <div class="ops-metric"><span>Support to handle</span><strong id="opsSupport">—</strong><small id="opsSupportDetail">Open or in progress</small><button class="ops-link" type="button" id="opsSupportOpen">Open Support Center</button></div>
+    </div>
+    <div class="ops-completed"><strong>Completed work</strong><span id="opsCompleted">—</span></div>
+    <div class="support-heading ops-queue-heading"><div><h4>Preview review queue</h4><p class="dash-small">Oldest waiting step first. Open a review without changing its status.</p></div><div class="field"><label for="opsFilter">Show</label><select id="opsFilter"><option value="all">All preview work</option><option value="enrollment">Enrollment requests</option><option value="reports">Reports</option><option value="cases">Dispute cases</option></select></div></div>
+    <p class="dash-small" id="opsStatus" role="status" aria-live="polite">Waiting to load.</p>
+    <div id="opsQueue" class="ops-queue"></div>
+    <p class="dash-small" id="opsUpdated"></p>
+  </section>
+  <div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
   <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
 <div class="dashboard-grid">
     <div class="metric">Registered accounts<strong id="ownerTotal">—</strong><small>Verified owner query</small></div>
@@ -1423,6 +1460,7 @@ async function loadOwnerConsole() {
   }
   showView('ownerView');
   initOwnerReportFiles(customers);
+  if(developmentAI)startOwnerOperations();
   if(developmentAI)void loadDisputeTrackOwner();
   if(developmentAI)void loadIdiqEnrollmentOwner();
   void loadOwnerBetaFeedback();
@@ -2048,7 +2086,7 @@ for(const s of supportStates){
   try{
    const {error}=await supabase.rpc('creditpilot_support_reply',{p_ticket_id:row.id,p_body:body,p_owner:s.owner,p_status:nextStatus,p_expected_status:s.owner?row.status:null});
    if(error)throw error;if(!supportCurrent(s,seq))return;
-   supportNode(s,'Reply').reset();s.busy=false;await loadSupport(s,row.id);
+   supportNode(s,'Reply').reset();s.busy=false;if(s.owner)void loadOwnerOperations(true);await loadSupport(s,row.id);
    if(supportActive(s)&&s.selected?.id===row.id&&!s.busy&&supportNode(s,'ThreadStatus').textContent==='')supportNode(s,'ThreadStatus').textContent='Update saved.';
    else if(supportActive(s)&&!s.ready)supportNode(s,'Status').textContent='Update saved, but we could not refresh the conversation. Refresh to check the result.';
   }catch(error){if(supportCurrent(s,seq))supportNode(s,'ThreadStatus').textContent=supportError(error);}
@@ -2539,6 +2577,7 @@ function reportGuidance(card,guidance){
 }
 function reportCard(r,owner){
  const card=reportNode('article',null,'report-preview-card');
+ if(owner)card.dataset.opsRecord=r.id;
  card.append(reportNode('span',reportStates[r.status]||'Unknown state','report-preview-state '+(Object.hasOwn(reportStates,r.status)?r.status:'')),reportNode('h4','Fictional three-bureau report'),reportNode('p','Statement date November 1, 2026 · Attached '+reportDate(r.created_at),'dash-small'));
  if(r.status==='published')card.append(reportNode('p','Released '+reportDate(r.published_at),'dash-small'));
  if((owner&&r.status==='analyzed')||r.status==='published')reportGuidance(card,r.guidance);
@@ -2616,7 +2655,7 @@ async function reportOwnerAction(action,row=null){
   }else return;
   if(!reportOwnerActive(seq,target))return;
   const rows=await reportRpc({p_action:'owner_list',p_customer_id:target});if(!reportOwnerActive(seq,target))return;if(!Array.isArray(rows))throw Error();
-  renderOwnerReportRows(rows);status.textContent=success;el('reportOwnerFile').value='';
+  renderOwnerReportRows(rows);status.textContent=success;el('reportOwnerFile').value='';void loadOwnerOperations(true);
  }catch(e){if(reportOwnerActive(seq,target))status.textContent=e?.code==='42501'?'Access denied. Verify owner access and the selected customer’s email and onboarding.':'Unable to complete the action. Refresh report history before retrying.';}
  finally{if(reportOwnerActive(seq,target)){reportOwnerBusy=false;reportOwnerControls();}}
 }
@@ -2672,6 +2711,7 @@ function renderDisputeTrackRequests(rows,busy=false){
 function disputeTrackCaseCard(c,owner){
  const info=disputeTrackFindings[c.finding_id];if(!info||!Object.hasOwn(disputeTrackStates,c.status))return null;
  const card=reportNode('article',null,'report-preview-card');
+ if(owner)card.dataset.opsRecord=c.id;
  card.append(reportNode('span',disputeTrackStates[c.status],'report-preview-state '+(c.status==='closed'?'published':c.status==='reviewed'?'analyzed':'imported')),reportNode('h4',info.name+' · '+info.issue));
  if(owner)card.append(reportNode('p',c.customer_email||'Preview account','dash-small'));
  card.append(reportNode('p',info.original,'dash-small'));
@@ -2719,6 +2759,7 @@ async function loadDisputeTrackOwner(args={p_action:'owner_list'}){
  try{
   const rows=await disputeTrackRpc(args);if(!active())return;renderDisputeTrackList(list,rows,true);
   status.textContent=(args.p_action==='owner_list'?'':'Preview update saved. ')+rows.length+' preview case(s).';
+  if(args.p_action!=='owner_list')void loadOwnerOperations(true);
  }catch{if(active())status.textContent='Unable to load or update cases. Verify owner access, then refresh before retrying.';}
  finally{if(active())refresh.disabled=false;}
 }
@@ -2859,8 +2900,9 @@ async function loadIdiqEnrollmentOwner(reviewUser=null){
   if(error||!Array.isArray(data))throw Error('Preview unavailable');
   status.textContent=reviewUser?'Review saved. ':'';
   status.textContent+=data.length?data.length+' preview request(s).':'No fictional requests yet.';
+  if(reviewUser)void loadOwnerOperations(true);
   data.forEach(item=>{
-   const card=document.createElement('div');card.className='dashboard-panel';card.style.marginTop='12px';
+   const card=document.createElement('div');card.className='dashboard-panel';card.style.marginTop='12px';card.dataset.opsRecord=item.user_id;
    const name=document.createElement('h4');name.textContent=item.customer_email||'Account';card.append(name);
    const detail=document.createElement('p');detail.className='dash-small';detail.textContent=(item.status==='reviewed'?'Preview request reviewed':'Awaiting owner review')+' · Submitted '+idiqEnrollmentDate(item.submitted_at)+(item.reviewed_at?' · Reviewed '+idiqEnrollmentDate(item.reviewed_at):'');card.append(detail);
    if(item.status==='submitted'&&typeof item.user_id==='string'){
@@ -2876,9 +2918,109 @@ el('idiqEnrollSubmit').addEventListener('click',()=>void loadIdiqEnrollmentCusto
 el('idiqEnrollRefresh').addEventListener('click',()=>void loadIdiqEnrollmentCustomer(false));
 el('idiqOwnerEnrollRefresh').addEventListener('click',()=>void loadIdiqEnrollmentOwner());
 
+// Owner operations: read-only consolidated preview status and navigation.
+const opsMetricIds=['opsEnrollment','opsReports','opsCases','opsSupport','opsCompleted'];
+const opsCountKeys=['enrollment_pending','enrollment_reviewed','reports_imported','reports_analyzed','reports_published','cases_requested','cases_reviewed','cases_closed','support_open','support_progress','support_waiting','support_resolved'];
+const opsTasks=Object.freeze({
+ enrollment_review:{title:'Review enrollment request',panel:'idiqEnrollmentOwner'},
+ report_analyze:{title:'Prepare fictional report analysis',panel:'ownerReportFiles'},
+ report_approve:{title:'Review and approve fictional findings',panel:'ownerReportFiles'},
+ case_review:{title:'Review fictional dispute case',panel:'disputeTrackOwner'},
+ case_followup:{title:'Record simulated follow-up',panel:'disputeTrackOwner'}
+});
+let opsSeq=0,opsBusy=false,opsTimer=null,opsEpoch=0;
+function opsActive(){return developmentAI&&!el('portal').classList.contains('hidden')&&!el('ownerView').classList.contains('hidden');}
+function opsClear(){
+ for(const id of opsMetricIds)el(id).textContent='—';
+ el('opsReportDetail').textContent='Awaiting analysis or approval';
+ el('opsCaseDetail').textContent='Awaiting review or follow-up';
+ el('opsSupportDetail').textContent='Open or in progress';
+ el('opsQueue').replaceChildren();el('opsUpdated').textContent='';
+}
+function resetOwnerOperations(){
+ ++opsSeq;++opsEpoch;opsBusy=false;if(opsTimer!==null){clearInterval(opsTimer);opsTimer=null;}
+ opsClear();el('opsFilter').value='all';el('opsStatus').textContent='Waiting to load.';el('ownerOpsRefresh').disabled=true;
+}
+function startOwnerOperations(){
+ if(!opsActive())return;
+ if(opsTimer!==null)clearInterval(opsTimer);
+ void loadOwnerOperations();
+ opsTimer=setInterval(()=>{if(opsActive()&&!document.hidden&&!opsBusy)void loadOwnerOperations(true);},60000);
+}
+function opsScroll(panel,recordId){
+ const found=Array.from(panel.querySelectorAll('[data-ops-record]')).find(node=>node.dataset.opsRecord===recordId);
+ (found||panel).scrollIntoView({behavior:'smooth',block:'start'});
+ if(found){found.setAttribute('tabindex','-1');found.focus({preventScroll:true});}
+ return !!found;
+}
+async function openOpsTask(row){
+ if(!opsActive()||!Object.hasOwn(opsTasks,row.kind))return;
+ const epoch=opsEpoch,panel=el(opsTasks[row.kind].panel);
+ if(row.category==='reports'){
+  if(!reportOwnerReady||reportOwnerBusy||!row.email_verified){el('opsStatus').textContent='The report workspace is busy or the account is not verified. Refresh and try again.';return;}
+  const select=el('reportOwnerCustomer');
+  if(!Array.from(select.options).some(o=>o.value===row.customer_id)){
+   const option=reportNode('option',row.customer_email||'Verified account');option.value=row.customer_id;select.append(option);
+  }
+  select.value=row.customer_id;await refreshOwnerReportFiles();
+ }else if(row.category==='enrollment'&&!el('idiqOwnerEnrollRefresh').disabled){
+  await loadIdiqEnrollmentOwner();
+ }else if(row.category==='cases'&&!el('disputeTrackOwnerRefresh').disabled){
+  await loadDisputeTrackOwner();
+ }
+ if(epoch!==opsEpoch||!opsActive())return;
+ if(!opsScroll(panel,row.record_id))el('opsStatus').textContent='Review workspace opened. The item may have changed or may be outside the panel’s recent-record limit. Refresh the dashboard to check its status.';
+}
+function renderOwnerOperations(data){
+ const c=data?.counts;
+ if(!c||!opsCountKeys.every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)||!Array.isArray(data.queue)||data.queue.length>50||!Number.isSafeInteger(data.matching_pending)||data.matching_pending<0)throw Error('Invalid operations summary');
+ el('opsEnrollment').textContent=String(c.enrollment_pending);
+ el('opsReports').textContent=String(c.reports_imported+c.reports_analyzed);
+ el('opsReportDetail').textContent=c.reports_imported+' to analyze · '+c.reports_analyzed+' to approve';
+ el('opsCases').textContent=String(c.cases_requested+c.cases_reviewed);
+ el('opsCaseDetail').textContent=c.cases_requested+' to review · '+c.cases_reviewed+' follow-up';
+ el('opsSupport').textContent=String(c.support_open+c.support_progress);
+ el('opsSupportDetail').textContent=c.support_open+' open · '+c.support_progress+' in progress · '+c.support_waiting+' waiting on customer';
+ el('opsCompleted').textContent=c.enrollment_reviewed+' enrollments reviewed · '+c.reports_published+' reports released · '+c.cases_closed+' cases completed · '+c.support_resolved+' support requests resolved';
+ const list=el('opsQueue');list.replaceChildren();
+ for(const row of data.queue){
+  if(!Object.hasOwn(opsTasks,row.kind)||typeof row.record_id!=='string'||typeof row.customer_id!=='string')continue;
+  const card=reportNode('article',null,'ops-row'),info=reportNode('div'),btn=reportNode('button','Open review','button outline');
+  info.append(reportNode('h4',opsTasks[row.kind].title),reportNode('p',(row.customer_email||'Preview account')+(row.finding_id?' · '+row.finding_id:'')),reportNode('p','Waiting since '+reportDate(row.waiting_since),'dash-small'));
+  btn.type='button';btn.disabled=row.category==='reports'&&!row.email_verified;
+  if(btn.disabled)info.append(reportNode('p','Account verification required.','dash-small'));
+  btn.addEventListener('click',()=>void openOpsTask(row));card.append(info,btn);list.append(card);
+ }
+ if(!data.queue.length)list.append(reportNode('p','No pending preview tasks match this filter.','dash-empty'));
+ el('opsStatus').textContent='Showing '+data.queue.length+' of '+data.matching_pending+' pending preview tasks. '+(data.matching_pending>data.queue.length?'The oldest 50 are shown. ':'')+'Support requests are managed separately.';
+ el('opsUpdated').textContent='Updated '+reportDate(data.generated_at)+' · Refreshes every minute while this console is open.';
+}
+async function loadOwnerOperations(quiet=false){
+ if(!opsActive()||!supabase)return;
+ const seq=++opsSeq,filter=el('opsFilter').value;
+ opsBusy=true;el('ownerOpsRefresh').disabled=true;
+ if(!quiet){el('opsQueue').replaceChildren();el('opsStatus').textContent='Loading current work…';}
+ try{
+  const {data,error}=await supabase.rpc('creditpilot_preview_owner_operations',{p_filter:filter});
+  if(seq!==opsSeq||!opsActive())return;
+  if(error)throw error;renderOwnerOperations(data);
+ }catch{
+  if(seq===opsSeq&&opsActive()){opsClear();el('opsStatus').textContent='Unable to load the owner summary. Verify owner access and the current preview agreement, then refresh.';}
+ }finally{if(seq===opsSeq&&opsActive()){opsBusy=false;el('ownerOpsRefresh').disabled=false;}}
+}
+el('ownerOperations').classList.toggle('hidden',!developmentAI);
+el('ownerOpsRefresh').addEventListener('click',()=>void loadOwnerOperations());
+el('opsFilter').addEventListener('change',()=>void loadOwnerOperations());
+document.querySelectorAll('[data-ops-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(!opsActive())return;el('opsFilter').value=btn.dataset.opsFilter;void loadOwnerOperations();el('opsFilter').scrollIntoView({behavior:'smooth',block:'center'});
+}));
+el('opsSupportOpen').addEventListener('click',()=>{if(opsActive())el('ownerSupportPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&opsActive()&&!opsBusy)void loadOwnerOperations(true);});
+
 // IdentityIQ stage authentication diagnostic: never accept or display credentials.
 let idiqStageSeq=0, idiqStageController=null;
 function resetIdiqStage(){
+ resetOwnerOperations();
  resetPreviewNotifications();
  resetIdiqEnrollmentCustomer();resetIdiqEnrollmentOwner();
  resetIdiqReport();
