@@ -953,7 +953,7 @@ footer {
             <li>Our system prepares individualized letters for owner review, including evidence and the requested correction. Customer approval is requested only where necessary.</li>
             <li>Our team manages authorized submission, delivery tracking, responses and follow-up through the portal when live services are available.</li>
           </ul>
-          <button type="button" class="button outline" data-go="report-files">View preview case progress</button>
+          <button type="button" class="button outline" data-go="report-files">View preview case progress</button> <button type="button" class="button outline" data-go="mailing">View letter &amp; delivery updates</button>
           <p class="dash-small">Credit bureau investigations usually take 30 days after receipt and sometimes up to 45 days. Results are not guaranteed by day 30.</p>
           <p class="dash-small"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/" target="_blank" rel="noopener noreferrer">CFPB dispute guidance</a></p>
         </article>
@@ -1117,7 +1117,16 @@ footer {
     </div>
   </div>
   <div class="dash-panel hidden" data-section="mailing">
-    <div class="dashboard-panel">
+    <section class="dashboard-panel hidden" id="customerMailPreview" aria-labelledby="customerMailTitle">
+      <span class="dash-pill">Fictional preview · no physical mail</span>
+      <h3 id="customerMailTitle">Your letter &amp; delivery updates</h3>
+      <p>Our team prepares, reviews and manages your correspondence. In this preview, you can follow simulated progress without any mailing steps to complete yourself.</p>
+      <button type="button" class="button outline" id="mailCustomerRefresh">Refresh updates</button>
+      <p id="mailCustomerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+      <div id="mailCustomerRows" class="ops-queue"></div>
+      <p class="roadmap-note">All entries here are fictional samples. No mail has been ordered, printed, sent or delivered. Simulated delivery does not mean a freeze was applied, an investigation was started or a credit report was corrected.</p>
+    </section>
+    <div class="dashboard-panel" id="legacyMailDemo">
       <span class="dash-pill">Simulation only — No physical mail sent</span>
       <h3>Mailing Center</h3>
       <p>Explore how approved dispute letters could be printed and mailed in the future. This demo uses fictional recipient information and never sends a mailing request.</p>
@@ -1274,17 +1283,28 @@ footer {
             </ul>
             <p class="dash-small">CreditPilot AI will handle preparation, authorized submission (where the provider permits a representative) and follow-up. When a provider requires consumer-only verification or a signature, request only that necessary action through the portal. Record already-frozen, declined, unavailable or inapplicable cases as exceptions. Never ask customers for bureau passwords or freeze PINs.</p>
           </details>
-      <h4 style="margin-top:20px">Fictional Phase 1 letter preview</h4>
-      <p class="dash-small">Generate a generic sample for a fictional consumer. Not a provider-approved form, a real request, or a letter ready to mail. This preview uses no client information and creates no saved record.</p>
+      <h4 style="margin-top:20px">Fictional Phase 1 &amp; Round 1 letter preview</h4>
+      <p class="dash-small">Generate a generic sample for a fictional consumer. Not a provider-approved form, a real request, or a letter ready to mail. The sample contains no client information. You may save its template reference to a verified preview customer for owner review.</p>
       <div class="roadmap-owner-tools">
-        <div class="field"><label for="phase1DraftType">Request type</label><select id="phase1DraftType"><option value="freeze">Specialty-report security freeze</option><option value="correction">Inaccurate personal information</option></select></div>
+        <div class="field"><label for="phase1DraftType">Request type</label><select id="phase1DraftType"><option value="freeze">Specialty-report security freeze</option><option value="correction">Inaccurate personal information</option><option value="dispute">Round 1 · Sample account dispute</option></select></div>
         <div class="field"><label for="phase1DraftRecipient">Reporting company</label><select id="phase1DraftRecipient"><option value="innovis">Innovis</option><option value="lexis">LexisNexis Risk Solutions</option><option value="sage">SageStream</option><option value="chex">ChexSystems</option><option value="nctue">NCTUE</option><option value="factor">FactorTrust</option><option value="clarity">Clarity Services</option></select></div>
         <button type="button" class="button" id="phase1DraftGenerate">Generate sample draft</button>
         <button type="button" class="button outline" id="phase1DraftClear" disabled>Clear draft</button>
       </div>
       <p id="phase1DraftStatus" class="dash-small" role="status" aria-live="polite">Select a request type and reporting company.</p>
       <pre id="phase1DraftOutput" class="hidden" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fd;border:1px solid #dbe6f5;border-radius:12px;padding:16px;line-height:1.6;font:inherit" aria-label="Fictional letter preview"></pre>
-      <p class="roadmap-note"><strong>Delivery remains disabled.</strong> Before processing real requests, validate representative authority and provider-specific forms, signatures, evidence and addresses. Confirm the applicable contract and cancellation requirements before work begins. Mailing integrations remain separate sandbox previews.</p>
+      <section id="mailOwnerPanel" style="margin-top:20px" aria-labelledby="mailOwnerTitle">
+        <h4 id="mailOwnerTitle">Owner-managed letter queue</h4>
+        <p class="dash-small">Select a verified preview customer, generate the sample above, and save it as a draft. Review and approve it before simulating any mailing. Only approved samples appear in the customer dashboard.</p>
+        <div class="roadmap-owner-tools">
+          <div class="field"><label for="mailOwnerCustomer">Preview customer</label><select id="mailOwnerCustomer" disabled><option value="">Choose a verified customer</option></select></div>
+          <button type="button" class="button" id="mailCreateDraft" disabled>Save sample draft</button>
+          <button type="button" class="button outline" id="mailOwnerRefresh" disabled>Refresh queue</button>
+        </div>
+        <p id="mailOwnerStatus" class="dash-small" role="status" aria-live="polite">Choose a verified customer who has completed preview onboarding.</p>
+        <div id="mailOwnerRows" class="ops-queue"></div>
+        <p class="roadmap-note"><strong>Simulation only.</strong> The queue saves template references and status timestamps, not actual consumer letters, addresses or credit data. No Lob calls, postage, physical mail or real tracking are triggered. Before live service, confirm representative authority, required signatures, evidence, addresses and cancellation requirements.</p>
+      </section>
     </div>
   </section>
   <div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
@@ -1563,8 +1583,10 @@ async function checkOwnerAccess() {
     const {data:{user},error:authError}=await supabase.auth.getUser();
     if (authError || !user?.email_confirmed_at) return;
     const {data,error}=await supabase.rpc('creditpilot_is_owner');
-    if (seq===ownerCheckSequence && !error && data===true)
+    if (seq===ownerCheckSequence && !error && data===true){
       el('ownerOpen').classList.remove('hidden');
+      if(developmentAI&&!el('dashboardView').classList.contains('hidden'))el('legacyMailDemo').classList.remove('hidden');
+    }
   } catch (_) { /* Fail closed when owner setup is absent. */ }
 }
 async function loadOwnerConsole() {
@@ -1592,6 +1614,7 @@ async function loadOwnerConsole() {
   }
   showView('ownerView');
   initOwnerRoadmap(customers);
+  initOwnerMailings(customers);
   initOwnerReportFiles(customers);
   if(developmentAI)startOwnerOperations();
   if(developmentAI)void loadDisputeTrackOwner();
@@ -1908,7 +1931,7 @@ el('aiDashboardTab').classList.toggle('hidden',!developmentAI);
 el('reportImportDev').classList.toggle('hidden',!developmentAI);
 el('aiSampleLink').classList.toggle('hidden',!developmentAI);
 let gateSeq=0,gateActive=false,aiDashboardSeq=0,aiDashboardController=null;
-const gatedSections=new Set(['reports','ai','disputes','mailing']);
+const gatedSections=new Set(developmentAI?['reports','ai','disputes']:['reports','ai','disputes','mailing']);
 renderReviewCases();
 let reportImportSeq=0,reportImportController=null;
 function clearReportImport(){
@@ -2250,6 +2273,7 @@ function activateDashboardPanel(name) {
   });
   if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
   if(name==='report-files')void loadCustomerReportFiles();
+  if(developmentAI&&name==='mailing')void refreshCustomerMailings();
   if(developmentAI&&name==='notifications')void loadPreviewNotifications();
   if(developmentAI&&name==='overview')void loadIdiqEnrollmentCustomer(false);
   else resetIdiqEnrollmentCustomer();
@@ -2399,6 +2423,7 @@ el('crmExport').addEventListener('click',async()=>{const seq=leadSequence;try{co
 function populateDashboard(user) {
   supportSessionUser=user.id;
   initCustomerRoadmap(user);
+  initCustomerMailings(user);
   resetServiceGate();
   void refreshServiceGate();
   el('welcomeText').textContent = 'Signed in as ' + user.email;
@@ -3368,7 +3393,8 @@ let roadmapOwnerRows=[],roadmapStartDate=null;
 
 const phase1Targets=Object.freeze({
  freeze:Object.freeze({innovis:'Innovis',lexis:'LexisNexis Risk Solutions',sage:'SageStream',chex:'ChexSystems',nctue:'NCTUE',factor:'FactorTrust',clarity:'Clarity Services'}),
- correction:Object.freeze({equifax:'Equifax',experian:'Experian',transunion:'TransUnion'})
+ correction:Object.freeze({equifax:'Equifax',experian:'Experian',transunion:'TransUnion'}),
+ dispute:Object.freeze({equifax:'Equifax',experian:'Experian',transunion:'TransUnion'})
 });
 function phase1IsVisible(){
  return developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('ownerRoadmap').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
@@ -3376,6 +3402,7 @@ function phase1IsVisible(){
 function clearPhase1Draft(){
  el('phase1DraftOutput').textContent='';el('phase1DraftOutput').classList.add('hidden');
  el('phase1DraftClear').disabled=true;
+ mailGenerated=null;mailOwnerControls();
  el('phase1DraftStatus').textContent='Select a request type and reporting company.';
 }
 function populatePhase1Recipients(){
@@ -3391,7 +3418,9 @@ function phase1Letter(type,target){
  if(!Object.hasOwn(phase1Targets,type)||!Object.hasOwn(phase1Targets[type],target))return null;
  const company=phase1Targets[type][target];
  const header=['FICTIONAL PREVIEW — NOT FOR MAILING','CreditPilot AI LLC · Sample correspondence','To: '+company+' — Consumer Assistance','Consumer: Fictional example; no identifying information included.',''].join('\n');
- const body=type==='freeze'
+ const body=type==='dispute'
+ ? ['Subject: Sample review of an inaccurate payment status','','In this fictional example, an account shows a late payment that is inconsistent with the example consumer’s payment record. We would request an investigation of the specific reporting entry and correction only if it is inaccurate or incomplete.','','[Identify the exact disputed entry and verify the evidence before drafting any actual request.]','','Please provide the investigation result through the applicable secure channel.'].join('\n')
+ : type==='freeze'
  ? ['Subject: Sample security-freeze request','', 'We would like to assist the fictional consumer with placing a security freeze for identity protection. Before any real request is sent, we must verify that the reporting company accepts requests prepared or submitted by an authorized representative and obtain any required authorization, signatures and verification.', '', '[Provider-approved request form and required verification would be attached only after review.]', '', 'Please confirm any required procedure and, after a valid authorized request, provide confirmation through the applicable secure channel.'].join('\n')
  : ['Subject: Sample correction of inaccurate personal information','', 'The fictional report contains a mailing address the example consumer has confirmed is not theirs. We would request a review of that specific item and correction if determined inaccurate or incomplete. Accurate information would not be disputed.', '', '[Identify the disputed entry, correct information, and supporting evidence after verification.]', '', 'Please provide the investigation result through the applicable secure channel.'].join('\n');
  return header+'\n'+body+'\n\nCreditPilot AI LLC — fictional representative draft\nNo signature, address, consumer data, request or mailing was created.';
@@ -3404,8 +3433,120 @@ el('phase1DraftGenerate').addEventListener('click',()=>{
  const draft=phase1Letter(el('phase1DraftType').value,el('phase1DraftRecipient').value);
  if(!draft){clearPhase1Draft();el('phase1DraftStatus').textContent='Select a valid request type and reporting company.';return;}
  el('phase1DraftOutput').textContent=draft;el('phase1DraftOutput').classList.remove('hidden');
- el('phase1DraftClear').disabled=false;el('phase1DraftStatus').textContent='Fictional draft prepared. Nothing has been saved, sent or mailed.';
+ el('phase1DraftClear').disabled=false;mailGenerated={type:el('phase1DraftType').value,recipient:el('phase1DraftRecipient').value};mailOwnerControls();el('phase1DraftStatus').textContent='Fictional draft prepared. Nothing has been saved, sent or mailed.';
 });
+
+
+const mailTypeLabel=Object.freeze({freeze:'Security-freeze request',correction:'Personal information correction',dispute:'Round 1 · Account dispute'});
+const mailStateLabel=Object.freeze({draft:'Draft · awaiting owner review',approved:'Owner approved · not submitted',queued:'Simulated mailing queued',in_transit:'Simulated in transit',delivered:'Simulated delivery recorded',cancelled:'Simulation cancelled'});
+const mailNext=Object.freeze({draft:['approve','Approve sample'],approved:['queue','Simulate mailing submission'],queued:['transit','Simulate in transit'],in_transit:['deliver','Simulate delivery']});
+let mailOwnerReady=false,mailOwnerBusy=false,mailOwnerSeq=0,mailCustomerSeq=0,mailCustomerUser=null,mailGenerated=null;
+function mailNode(tag,value,cls){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n;}
+function mailOwnerControls(){
+ const ready=developmentAI&&mailOwnerReady&&!mailOwnerBusy;
+ el('mailOwnerCustomer').disabled=!ready;
+ el('mailCreateDraft').disabled=!ready||!el('mailOwnerCustomer').value||!mailGenerated;
+ el('mailOwnerRefresh').disabled=!ready||!el('mailOwnerCustomer').value;
+ el('phase1DraftGenerate').disabled=mailOwnerBusy;
+ el('phase1DraftType').disabled=mailOwnerBusy;el('phase1DraftRecipient').disabled=mailOwnerBusy;
+ for(const card of el('mailOwnerRows').querySelectorAll('article')){
+  const check=card.querySelector('input[type=checkbox]');
+  if(check)check.disabled=mailOwnerBusy;
+  for(const b of card.querySelectorAll('button'))b.disabled=mailOwnerBusy||(b.dataset.approve==='true'&&!check?.checked);
+ }
+}
+function resetMailings(){
+ ++mailOwnerSeq;++mailCustomerSeq;mailOwnerReady=false;mailOwnerBusy=false;mailCustomerUser=null;mailGenerated=null;
+ const select=el('mailOwnerCustomer');select.replaceChildren(new Option('Choose a verified customer',''));
+ el('mailOwnerRows').replaceChildren();el('mailCustomerRows').replaceChildren();el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';
+ el('mailCustomerStatus').textContent='Not loaded.';el('mailCustomerRefresh').disabled=true;
+ el('customerMailPreview').classList.add('hidden');el('legacyMailDemo').classList.toggle('hidden',developmentAI);
+ mailOwnerControls();
+}
+function initOwnerMailings(customers){
+ if(!developmentAI||!Array.isArray(customers))return;
+ mailOwnerReady=true;const select=el('mailOwnerCustomer');
+ for(const c of customers.filter(c=>c?.email_verified===true&&c?.is_owner===false&&c?.user_id))select.append(new Option(c.email||'Verified account',c.user_id));
+ el('mailOwnerStatus').textContent=select.options.length>1?'Choose a verified customer who has completed preview onboarding.':'No verified non-owner preview customer yet. Create a separate test account and acknowledge the preview agreements.';
+ mailOwnerControls();
+}
+function initCustomerMailings(user){
+ if(!developmentAI||!user?.email_confirmed_at)return;
+ mailCustomerUser=user.id;el('customerMailPreview').classList.remove('hidden');el('mailCustomerRefresh').disabled=false;
+}
+async function mailingRpc(args){const {data,error}=await supabase.rpc('creditpilot_preview_mailings',args);if(error)throw error;return data;}
+function mailTime(value){const d=new Date(value);return value&&!Number.isNaN(d.getTime())?d.toLocaleString():'—';}
+function renderMailCards(rows,owner){
+ const container=el(owner?'mailOwnerRows':'mailCustomerRows');container.replaceChildren();
+ for(const row of rows){
+  if(!row||row.template_version!=='sample-v1'||!Object.hasOwn(mailStateLabel,row.status)||!Object.hasOwn(mailTypeLabel,row.letter_type)||!Object.hasOwn(phase1Targets[row.letter_type],row.recipient)||typeof row.id!=='string')continue;
+  const card=mailNode('article',undefined,'roadmap-phase');
+  card.style.marginTop='12px';
+  card.append(mailNode('h4',mailTypeLabel[row.letter_type]+' · '+phase1Targets[row.letter_type][row.recipient]),
+   mailNode('span',mailStateLabel[row.status],'roadmap-stage'));
+  const history=mailNode('ul');
+  const milestones=[['created_at','Sample draft created'],['approved_at','Owner review approved'],['queued_at','Simulated submission'],['in_transit_at','Simulated in transit'],['delivered_at','Simulated delivery'],['cancelled_at','Simulation cancelled']];
+  for(const [key,label] of milestones)if(row[key])history.append(mailNode('li',label+' — '+mailTime(row[key])));
+  card.append(history,mailNode('p','Fictional sample · no real tracking number or carrier event.','dash-small'));
+  if(owner){
+   const details=mailNode('details');details.append(mailNode('summary','Review exact sample template (v1)'));
+   const pre=mailNode('pre',phase1Letter(row.letter_type,row.recipient));pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:12px;background:#f5f8fd;border-radius:8px';details.append(pre);
+   card.append(details);
+   const next=Object.hasOwn(mailNext,row.status)?mailNext[row.status]:null;
+   if(next){
+    const controls=mailNode('div',undefined,'roadmap-owner-tools');
+    if(row.status==='draft'){
+     const label=mailNode('label',undefined,'mailing-consent'),check=mailNode('input');check.type='checkbox';
+     label.append(check,document.createTextNode(' I reviewed this fictional template. It is not a real letter or mailing authorization.'));
+     check.addEventListener('change',mailOwnerControls);card.append(label);
+    }
+    const btn=mailNode('button',next[1],'button outline');btn.type='button';if(row.status==='draft')btn.dataset.approve='true';
+    btn.addEventListener('click',()=>{if(row.status==='draft'&&!card.querySelector('input[type=checkbox]')?.checked)return;void updateMailQueue({p_action:next[0],p_letter_id:row.id});});controls.append(btn);
+    const cancel=mailNode('button','Cancel sample','button outline');cancel.type='button';
+    cancel.addEventListener('click',()=>void updateMailQueue({p_action:'cancel',p_letter_id:row.id}));controls.append(cancel);card.append(controls);
+   }
+  }
+  container.append(card);
+ }
+ if(!container.childElementCount)container.append(mailNode('p',owner?'No sample letters yet. Generate and save a fictional draft above.':'No owner-approved sample letters yet. Our team manages future correspondence.','dash-small'));
+ if(owner)mailOwnerControls();
+}
+function mailOwnerActive(seq,target){return seq===mailOwnerSeq&&mailOwnerReady&&phase1IsVisible()&&el('mailOwnerCustomer').value===target;}
+async function updateMailQueue(action){
+ const target=el('mailOwnerCustomer').value;
+ if(!supabase||!phase1IsVisible()||!mailOwnerReady||mailOwnerBusy||!target)return;
+ const seq=++mailOwnerSeq;mailOwnerBusy=true;mailOwnerControls();el('mailOwnerStatus').textContent=action?'Saving preview update…':'Loading sample letters…';
+ let changed=false;
+ try{
+  if(action){await mailingRpc(action);changed=true;}
+  const rows=await mailingRpc({p_action:'owner_list',p_customer_id:target});
+  if(!mailOwnerActive(seq,target))return;
+  if(!Array.isArray(rows))throw Error('Invalid response');
+  renderMailCards(rows,true);
+  el('mailOwnerStatus').textContent=(changed?'Preview update saved. ':'')+rows.length+' sample letter(s) shown (up to 100).';
+  if(action?.p_action==='create'){clearPhase1Draft();}
+ }catch(e){
+  if(!mailOwnerActive(seq,target))return;
+  el('mailOwnerRows').replaceChildren();
+  const known=e?.message;
+  el('mailOwnerStatus').textContent=changed?'Update saved; refresh to reload the queue.':known==='An active sample for this recipient and type already exists'?'An active sample already exists for this recipient and type. Refresh the queue.':'Could not complete the preview request. Confirm verified owner access, current agreements and customer onboarding, then refresh.';
+ }finally{if(mailOwnerActive(seq,target)){mailOwnerBusy=false;mailOwnerControls();}}
+}
+async function refreshCustomerMailings(){
+ if(!developmentAI||!mailCustomerUser||!supabase||el('dashboardView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;
+ const seq=++mailCustomerSeq,user=mailCustomerUser;
+ const active=()=>seq===mailCustomerSeq&&user===mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
+ el('mailCustomerRefresh').disabled=true;el('mailCustomerStatus').textContent='Loading your updates…';
+ try{const rows=await mailingRpc({p_action:'mine'});if(!active())return;if(!Array.isArray(rows))throw Error('Invalid response');
+  renderMailCards(rows,false);el('mailCustomerStatus').textContent=rows.length+' owner-approved fictional sample(s) shown (up to 100).';
+ }catch{if(active()){el('mailCustomerRows').replaceChildren();el('mailCustomerStatus').textContent='Unable to load preview progress. Refresh or contact our team.';}}
+ finally{if(active())el('mailCustomerRefresh').disabled=false;}
+}
+el('mailOwnerCustomer').addEventListener('change',()=>{el('mailOwnerRows').replaceChildren();mailOwnerControls();if(el('mailOwnerCustomer').value)void updateMailQueue();else el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';});
+el('mailOwnerRefresh').addEventListener('click',()=>void updateMailQueue());
+el('mailCreateDraft').addEventListener('click',()=>{const customer=el('mailOwnerCustomer').value;if(!customer||!mailGenerated)return;void updateMailQueue({p_action:'create',p_customer_id:customer,p_letter_type:mailGenerated.type,p_recipient:mailGenerated.recipient});});
+el('mailCustomerRefresh').addEventListener('click',()=>void refreshCustomerMailings());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&developmentAI&&mailCustomerUser&&!document.querySelector('[data-section="mailing"]').classList.contains('hidden'))void refreshCustomerMailings();});
 
 function roadmapCalendarDate(value){
  if(typeof value!=='string'&&!(value instanceof Date))return null;
@@ -3422,6 +3563,7 @@ function roadmapWindow(created,now=new Date()){
 }
 function roadmapRange(start,end){return roadmapDateLabel.format(new Date(start))+' – '+roadmapDateLabel.format(new Date(end));}
 function resetRoadmap(){
+ resetMailings();
  roadmapStartDate=null;roadmapOwnerRows=[];
  el('creditRoadmap').classList.add('hidden');el('ownerRoadmap').classList.add('hidden');
  el('roadmapDay').textContent='—';el('roadmapDayLabel').textContent='Preview calendar';
