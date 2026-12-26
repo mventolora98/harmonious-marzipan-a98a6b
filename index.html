@@ -513,6 +513,38 @@ footer {
 
 .idiq-mfe-frame{display:block;width:100%;height:720px;max-height:85vh;min-height:420px;margin:14px 0;border:1px solid #dbe5f3;border-radius:10px;background:white}
 @media(max-width:600px){.idiq-mfe-frame{height:75vh;min-height:390px}}
+/* First 30 days: registration-based planning, not actual service completion. */
+.roadmap-summary{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.roadmap-summary h3{margin:0 0 5px}
+.roadmap-day{padding:12px 16px;border:1px solid #cbdcf7;border-radius:12px;background:#f0f6ff;color:var(--navy);font-weight:700;min-width:142px;text-align:center}
+.roadmap-day strong{display:block;font-size:24px;line-height:1.25}
+.roadmap-day small{display:block;font-weight:500;font-size:12px}
+.roadmap-timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 18px}
+.roadmap-track{height:8px;background:#dce6f5;border-radius:12px;overflow:hidden;margin-bottom:6px}
+.roadmap-fill{height:100%;width:0;background:var(--blue);border-radius:12px;transition:width .2s}
+.roadmap-timeline small{font-size:12px;color:var(--muted)}
+.roadmap-phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.roadmap-phase{border:1px solid #d9e4f2;border-radius:14px;padding:17px;background:#fff;min-width:0}
+.roadmap-phase.roadmap-current{border-color:#2479f2;background:#f7faff;box-shadow:inset 0 0 0 1px #2479f2}
+.roadmap-phase h4{font-size:18px;color:var(--navy);margin:10px 0 7px}
+.roadmap-phase p{margin:6px 0 12px}
+.roadmap-phase ul{padding-left:20px;margin:12px 0;line-height:1.55}
+.roadmap-phase li{margin:6px 0}
+.roadmap-phase .button{margin:6px 0 0;white-space:normal}
+.roadmap-stage{font-size:12px;font-weight:700;color:#3b526e;display:inline-block}
+.roadmap-current .roadmap-stage{color:#0b52aa}
+.roadmap-resources{border-top:1px solid #dbe6f5;margin-top:15px;padding-top:13px}
+.roadmap-resources summary{font-weight:700;color:var(--navy);cursor:pointer}
+.roadmap-resources ul{margin-bottom:10px;padding-left:20px}
+.roadmap-resources a{overflow-wrap:anywhere}
+.roadmap-note{margin:14px 0 0!important;font-size:13px;line-height:1.55;color:var(--muted)}
+.roadmap-owner-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.roadmap-owner-tools .field{min-width:190px;margin:0}
+.roadmap-owner-tools .button{white-space:normal}
+.roadmap-owner-row td{vertical-align:top}
+.roadmap-owner-row td:nth-child(1){overflow-wrap:anywhere;max-width:280px}
+.roadmap-owner-row td small{display:block;color:var(--muted);margin-top:4px}
+@media(max-width:680px){.roadmap-phases{grid-template-columns:1fr}.roadmap-summary{gap:10px}.roadmap-day{text-align:left;width:100%}.roadmap-day strong{display:inline;margin-right:8px}.roadmap-day small{display:inline}.roadmap-owner-tools .field{width:100%}}
 </style>
 </head>
 
@@ -891,6 +923,54 @@ footer {
       <div class="metric">Disputes submitted <strong>0</strong><small>Submission disabled</small></div>
       <div class="metric">Account status <strong class="metric-status">Verified</strong><small>Email-confirmed preview</small></div>
     </div>
+    <section class="dashboard-panel hidden" id="creditRoadmap" aria-labelledby="creditRoadmapTitle">
+      <div class="roadmap-summary">
+        <div><div class="eyebrow">Your first 30 days</div><h3 id="creditRoadmapTitle">Credit repair roadmap</h3><p id="roadmapCalendar" class="dash-small" role="status">Calculating your planning window…</p></div>
+        <div class="roadmap-day"><strong id="roadmapDay">—</strong><small id="roadmapDayLabel">Preview calendar</small></div>
+      </div>
+      <div class="roadmap-timeline" role="group" aria-label="Elapsed calendar days, not completed work">
+        <div><div class="roadmap-track" aria-hidden="true"><div class="roadmap-fill" id="roadmapFirstFill"></div></div><small>Days 1–15 · Preparation</small></div>
+        <div><div class="roadmap-track" aria-hidden="true"><div class="roadmap-fill" id="roadmapSecondFill"></div></div><small>Days 16–30 · Round 1</small></div>
+      </div>
+      <div class="roadmap-phases">
+        <article class="roadmap-phase" id="roadmapFirst">
+          <span class="roadmap-stage" id="roadmapFirstStatus">Days 1–15</span>
+          <h4>Personal information &amp; protection</h4>
+          <ul>
+            <li>Review the names, addresses, contact information and other identifying details in your reports.</li>
+            <li>Identify genuinely incorrect or incomplete information and gather evidence. Keep accurate historical details.</li>
+            <li>Prepare correction requests for the appropriate reporting companies after authorization.</li>
+            <li>Review optional specialty-report security freezes for identity protection. Choose only those appropriate for your needs.</li>
+          </ul>
+          <details class="roadmap-resources">
+            <summary>Specialty-report freeze resources</summary>
+            <p>Use these CFPB company pages to find report and security-freeze instructions. Freezes are voluntary, do not erase accurate information or improve scores, and may affect applications that use these reports.</p>
+            <ul>
+              <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/innovis/" target="_blank" rel="noopener noreferrer">Innovis</a></li>
+              <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/lexis-nexis-risk-solutions/" target="_blank" rel="noopener noreferrer">LexisNexis Risk Solutions</a> / <a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/sage-stream/" target="_blank" rel="noopener noreferrer">SageStream</a></li>
+              <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/chex-systems/" target="_blank" rel="noopener noreferrer">ChexSystems</a> (deposit accounts)</li>
+              <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/national-consumer-telecom-utilities-exchange/" target="_blank" rel="noopener noreferrer">NCTUE</a> (telecom and utilities)</li>
+              <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/" target="_blank" rel="noopener noreferrer">Full consumer reporting company directory</a></li>
+            </ul>
+            <p class="dash-small">Request or lift freezes directly with the provider. CreditPilot AI does not collect freeze PINs, credentials or confirmation documents.</p>
+          </details>
+        </article>
+        <article class="roadmap-phase" id="roadmapSecond">
+          <span class="roadmap-stage" id="roadmapSecondStatus">Days 16–30</span>
+          <h4>First round of disputes</h4>
+          <ul>
+            <li>Review available reports and compare account-level reporting with supporting evidence.</li>
+            <li>Identify specific inaccuracies or incomplete items; do not dispute accurate negative information.</li>
+            <li>Prepare individualized dispute drafts for customer and owner review, with evidence and the requested correction.</li>
+            <li>When authorized and appropriate, submit requests and track responses. Confirm actual results before planning follow-up.</li>
+          </ul>
+          <button type="button" class="button outline" data-go="disputes">Explore Dispute Center</button>
+          <p class="dash-small">Credit bureau investigations usually take 30 days after receipt and sometimes up to 45 days. Results are not guaranteed by day 30.</p>
+          <p class="dash-small"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/" target="_blank" rel="noopener noreferrer">CFPB dispute guidance</a></p>
+        </article>
+      </div>
+      <p class="roadmap-note"><strong>Development preview:</strong> The calendar starts on your preview account registration date (Eastern time) and shows elapsed time only, not completed services. No correction, freeze, credit report, dispute or mailing is performed here. These are target planning windows, not required waiting periods; address urgent identity-theft concerns promptly. Any future paid service requires separate approved agreements, authorization, applicable cancellation periods and legal review.</p>
+    </section>
     <div class="hidden" data-onboarding-preview><div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>Review IdentityIQ's enrollment offer through our promotional link. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" data-idiq-member-signin href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Sign in to IdentityIQ ↗</a></div><p class="dash-small">Already enrolled? Sign in on IdentityIQ’s website in a new tab to view your membership. Your CreditPilot AI account and report connection status remain unchanged.</p><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div>
     <section class="dashboard-panel hidden" data-idiq-preview id="idiqEnrollmentCustomer" aria-labelledby="idiqEnrollTitle">
       <div class="demo-tag">IDENTITYIQ · FICTIONAL ENROLLMENT PREVIEW</div>
@@ -1172,6 +1252,23 @@ footer {
     <div id="opsQueue" class="ops-queue"></div>
     <p class="dash-small" id="opsUpdated"></p>
   </section>
+  <section class="dashboard-panel hidden" id="ownerRoadmap" aria-labelledby="ownerRoadmapTitle">
+    <div class="support-heading"><div><div class="eyebrow">Customer planning</div><h3 id="ownerRoadmapTitle">First 30 days · client roadmap</h3><p class="dash-small">Calendar windows for verified non-owner preview accounts, based on registration date in Eastern time. These are not completed work, dispute deadlines, or authorization to perform a service.</p></div></div>
+    <div class="dashboard-grid">
+      <div class="metric">Days 1–15<strong id="ownerRoadmapFirst">—</strong><small>Personal information &amp; optional freezes</small></div>
+      <div class="metric">Days 16–30<strong id="ownerRoadmapSecond">—</strong><small>First-round dispute preparation</small></div>
+      <div class="metric">Day 31+<strong id="ownerRoadmapPast">—</strong><small>Check actual status and next steps</small></div>
+    </div>
+    <div class="roadmap-owner-tools">
+      <div class="field"><label for="ownerRoadmapFilter">Planning window</label><select id="ownerRoadmapFilter"><option value="current">First 30 days</option><option value="all">All verified customers</option><option value="first">Days 1–15</option><option value="second">Days 16–30</option><option value="past">Day 31+</option><option value="unknown">Date unavailable</option></select></div>
+      <button type="button" class="button outline" id="ownerRoadmapReports">Open report workflow</button>
+      <button type="button" class="button outline" id="ownerRoadmapCases">Open dispute cases</button>
+      <button type="button" class="button outline" id="ownerRoadmapRefresh">Refresh calendar</button>
+    </div>
+    <p id="ownerRoadmapStatus" class="dash-small" role="status" aria-live="polite"></p>
+    <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th scope="col">Customer</th><th scope="col">Calendar day</th><th scope="col">Target window</th><th scope="col">Planning focus</th></tr></thead><tbody id="ownerRoadmapRows"></tbody></table></div>
+    <p class="roadmap-note">A customer appearing in this calendar does not mean they accepted a paid agreement, consented to a freeze or authorized a dispute. Verify individual access and evidence in the existing preview workflows. No real work is queued or sent by this calendar.</p>
+  </section>
   <div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
   <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
 <div class="dashboard-grid">
@@ -1374,7 +1471,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
- resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
+ resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1389,7 +1486,7 @@ function showView(id) {
 }
 
 function showHome() {
- resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
+ resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
  resetBilling();
@@ -1476,6 +1573,7 @@ async function loadOwnerConsole() {
     return;
   }
   showView('ownerView');
+  initOwnerRoadmap(customers);
   initOwnerReportFiles(customers);
   if(developmentAI)startOwnerOperations();
   if(developmentAI)void loadDisputeTrackOwner();
@@ -2282,6 +2380,7 @@ el('crmExport').addEventListener('click',async()=>{const seq=leadSequence;try{co
 
 function populateDashboard(user) {
   supportSessionUser=user.id;
+  initCustomerRoadmap(user);
   resetServiceGate();
   void refreshServiceGate();
   el('welcomeText').textContent = 'Signed in as ' + user.email;
@@ -3242,10 +3341,100 @@ window.addEventListener('pagehide',()=>{if(idiqMfeFrame||idiqMfeController)reset
 
 document.querySelectorAll('[data-idiq-preview]').forEach(x=>x.classList.toggle('hidden',!developmentAI));
 
+// First-30-days educational preview. No API, local storage or customer records are written.
+const roadmapDayMs=86400000;
+const roadmapZone='America/New_York';
+const roadmapCalendarFormatter=new Intl.DateTimeFormat('en-US',{timeZone:roadmapZone,year:'numeric',month:'2-digit',day:'2-digit'});
+const roadmapDateLabel=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+let roadmapOwnerRows=[],roadmapStartDate=null;
+function roadmapCalendarDate(value){
+ if(typeof value!=='string'&&!(value instanceof Date))return null;
+ const date=new Date(value);
+ if(!Number.isFinite(date.getTime()))return null;
+ const parts=Object.fromEntries(roadmapCalendarFormatter.formatToParts(date).map(p=>[p.type,p.value]));
+ return Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+}
+function roadmapWindow(created,now=new Date()){
+ const start=roadmapCalendarDate(created),today=roadmapCalendarDate(now);
+ if(start===null||today===null||today<start||new Date(created).getTime()>now.getTime())return null;
+ const day=Math.floor((today-start)/roadmapDayMs)+1;
+ return {start,day,phase:day<=15?'first':day<=30?'second':'past',firstEnd:start+14*roadmapDayMs,secondStart:start+15*roadmapDayMs,secondEnd:start+29*roadmapDayMs};
+}
+function roadmapRange(start,end){return roadmapDateLabel.format(new Date(start))+' – '+roadmapDateLabel.format(new Date(end));}
+function resetRoadmap(){
+ roadmapStartDate=null;roadmapOwnerRows=[];
+ el('creditRoadmap').classList.add('hidden');el('ownerRoadmap').classList.add('hidden');
+ el('roadmapDay').textContent='—';el('roadmapDayLabel').textContent='Preview calendar';
+ el('roadmapCalendar').textContent='Calculating your planning window…';
+ for(const id of ['roadmapFirst','roadmapSecond'])el(id).classList.remove('roadmap-current');
+ el('roadmapFirstStatus').textContent='Days 1–15';el('roadmapSecondStatus').textContent='Days 16–30';
+ for(const id of ['roadmapFirstFill','roadmapSecondFill'])el(id).style.width='0%';
+ el('ownerRoadmapRows').replaceChildren();el('ownerRoadmapFilter').value='current';
+ for(const id of ['ownerRoadmapFirst','ownerRoadmapSecond','ownerRoadmapPast'])el(id).textContent='—';
+ el('ownerRoadmapStatus').textContent='';
+}
+function renderCustomerRoadmap(){
+ if(!developmentAI||el('dashboardView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;
+ const plan=roadmapWindow(roadmapStartDate);
+ el('creditRoadmap').classList.remove('hidden');
+ el('roadmapDay').textContent=plan?'Day '+plan.day:'—';
+ el('roadmapDayLabel').textContent=plan?.phase==='past'?'First 30 days elapsed':plan?'of initial 30-day window':'Registration date unavailable';
+ el('roadmapCalendar').textContent=plan?'Registered '+roadmapDateLabel.format(new Date(plan.start))+' · '+(plan.phase==='first'?'Preparation window':plan.phase==='second'?'First-round planning window':'Review actual progress and next steps'):'Registration date unavailable. The proposed planning windows are shown below.';
+ el('roadmapFirst').classList.toggle('roadmap-current',plan?.phase==='first');
+ el('roadmapSecond').classList.toggle('roadmap-current',plan?.phase==='second');
+ el('roadmapFirstStatus').textContent=plan?'Days 1–15 · '+roadmapRange(plan.start,plan.firstEnd):'Days 1–15';
+ el('roadmapSecondStatus').textContent=plan?'Days 16–30 · '+roadmapRange(plan.secondStart,plan.secondEnd):'Days 16–30';
+ el('roadmapFirstFill').style.width=(plan?Math.min(plan.day-1,15)/15*100:0)+'%';
+ el('roadmapSecondFill').style.width=(plan?Math.max(0,Math.min(plan.day-16,15))/15*100:0)+'%';
+}
+function initCustomerRoadmap(user){
+ if(!developmentAI||!user?.email_confirmed_at)return;
+ roadmapStartDate=typeof user.created_at==='string'?user.created_at:null;
+ renderCustomerRoadmap();
+}
+function renderOwnerRoadmap(){
+ if(!developmentAI||el('ownerView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;
+ const now=new Date();
+ const rows=roadmapOwnerRows.map(customer=>({customer,plan:roadmapWindow(customer.created_at,now)}));
+ el('ownerRoadmapFirst').textContent=String(rows.filter(r=>r.plan?.phase==='first').length);
+ el('ownerRoadmapSecond').textContent=String(rows.filter(r=>r.plan?.phase==='second').length);
+ el('ownerRoadmapPast').textContent=String(rows.filter(r=>r.plan?.phase==='past').length);
+ const filter=el('ownerRoadmapFilter').value;
+ const visible=rows.filter(r=>filter==='all'||(filter==='current'&&['first','second'].includes(r.plan?.phase))||(filter==='unknown'&&!r.plan)||r.plan?.phase===filter);
+ const rank={second:0,first:1,past:2};
+ visible.sort((a,b)=>(rank[a.plan?.phase]??3)-(rank[b.plan?.phase]??3)||(b.plan?.day??0)-(a.plan?.day??0));
+ const tbody=el('ownerRoadmapRows');tbody.replaceChildren();
+ if(!visible.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No verified customers in this planning window.';tr.append(td);tbody.append(tr);}
+ for(const {customer,plan} of visible){
+  const tr=document.createElement('tr');tr.className='roadmap-owner-row';
+  const windowText=plan?.phase==='first'?roadmapRange(plan.start,plan.firstEnd):plan?.phase==='second'?roadmapRange(plan.secondStart,plan.secondEnd):plan?.phase==='past'?'Initial window elapsed':'Registration date unavailable';
+  const focus=plan?.phase==='first'?'Personal information review; optional security freezes':plan?.phase==='second'?'Review evidence and prepare the first dispute round if appropriate':plan?.phase==='past'?'Verify actual case progress and response dates':'Verify registration information';
+  for(const value of [customer.email||'No email',plan?'Day '+plan.day:'—',windowText,focus]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+  tbody.append(tr);
+ }
+ el('ownerRoadmapStatus').textContent=visible.length+' of '+rows.length+' verified non-owner preview accounts shown.';
+ el('ownerRoadmap').classList.remove('hidden');
+}
+function initOwnerRoadmap(customers){
+ if(!developmentAI||!Array.isArray(customers))return;
+ roadmapOwnerRows=customers.filter(c=>c?.email_verified===true&&c?.is_owner===false).map(c=>({email:c.email,created_at:c.created_at}));
+ renderOwnerRoadmap();
+}
+el('ownerRoadmapFilter').addEventListener('change',renderOwnerRoadmap);
+el('ownerRoadmapRefresh').addEventListener('click',()=>void loadOwnerConsole());
+el('ownerRoadmapReports').addEventListener('click',()=>el('ownerReportFiles').scrollIntoView({block:'start',behavior:'smooth'}));
+el('ownerRoadmapCases').addEventListener('click',()=>el('disputeTrackOwner').scrollIntoView({block:'start',behavior:'smooth'}));
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&developmentAI){
+  if(!el('dashboardView').classList.contains('hidden'))renderCustomerRoadmap();
+  if(!el('ownerRoadmap').classList.contains('hidden'))renderOwnerRoadmap();
+ }
+});
+
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
     if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
-      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
+      resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
     if (event === 'PASSWORD_RECOVERY') {
@@ -3253,7 +3442,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
-      resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
+      resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       ++ownerCheckSequence;
       el('ownerOpen').classList.add('hidden');
     }
