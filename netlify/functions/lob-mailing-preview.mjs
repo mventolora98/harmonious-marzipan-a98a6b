@@ -61,7 +61,7 @@ export default async (request,context)=>{
  if(!token||token.length>4096)return reply(401,{error:'Sign in again.'});
  let body;
  try{const raw=await request.text();if(raw.length>1024)throw Error();body=JSON.parse(raw);}catch{return reply(400,{error:'Invalid sandbox request.'});}
- if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['action','letterId'].includes(k))||!['submit','sync'].includes(body.action)||typeof body.letterId!=='string'||!UUID.test(body.letterId))return reply(400,{error:'Only a linked fictional letter ID is accepted.'});
+ if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['action','letterId'].includes(k))||!['submit','sync','check'].includes(body.action)||(body.action==='check'?body.letterId!==undefined:(typeof body.letterId!=='string'||!UUID.test(body.letterId))))return reply(400,{error:'Only a linked fictional letter ID is accepted.'});
  const key=env('LOB_TEST_API_KEY'),supabaseUrl=env('SUPABASE_URL'),anon=env('SUPABASE_ANON_KEY'),secret=env('SUPABASE_SECRET_KEY')||env('SUPABASE_SERVICE_ROLE_KEY');
  if(typeof key!=='string'||!/^test_[A-Za-z0-9_-]+$/.test(key))return reply(503,{error:'Configure the Lob TEST API key in the development function environment.'});
  if(!supabaseUrl||!anon||!secret||secret===anon||(!secret.startsWith('sb_secret_')&&!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(secret)))return reply(503,{error:'Configure a server-only Supabase secret key for sandbox status storage.'});
@@ -76,6 +76,13 @@ export default async (request,context)=>{
   if(!user.ok||!user.data?.email_confirmed_at||!UUID.test(user.data?.id||''))return reply(401,{error:'Verified login required.'});
   const owner=await reqJson(base+'/rest/v1/rpc/creditpilot_is_owner',{method:'POST',headers:userHeaders,body:'{}'});
   if(!owner.ok||owner.data!==true)return reply(403,{error:'Verified owner access required.'});
+  if(body.action==='check'){
+   const check=await rpc({p_action:'check',p_actor_id:user.data.id,p_letter_id:null});
+   if(!check.ok||check.data?.ready!==true)return reply(check.data?.code==='42501'?403:503,{error:check.data?.code==='42501'?'Current owner preview acknowledgement required.':'Sandbox storage authorization is unavailable. Configure the server-only Supabase secret key.'});
+   const probe=await reqJson('https://api.lob.com/v1/letters?limit=1',{headers:lobHeaders},12000);
+   if(!probe.ok||!Array.isArray(probe.data?.data))return reply(502,{error:'Lob did not accept the test connection. Verify the test API key.'});
+   return reply(200,{mode:'test',message:'Lob test connection and status storage verified. No test letter created.'});
+  }
   const common={p_actor_id:user.data.id,p_letter_id:body.letterId};
   const claim=await rpc({...common,p_action:body.action==='submit'?'reserve_submit':'reserve_sync'});
   if(!claim.ok){
