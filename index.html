@@ -940,11 +940,11 @@ footer {
             <li>Review the names, addresses, contact information and other identifying details in your reports.</li>
             <li>Identify genuinely incorrect or incomplete information and gather evidence. Keep accurate historical details.</li>
             <li>Prepare correction requests for the appropriate reporting companies after authorization.</li>
-            <li>Review optional specialty-report security freezes for identity protection. Choose only those appropriate for your needs.</li>
+            <li><strong>Required security-freeze checkpoint:</strong> review the applicable specialty reporting companies, request security freezes with the customer's authorization, and verify confirmations or document an exception for owner review.</li>
           </ul>
           <details class="roadmap-resources">
-            <summary>Specialty-report freeze resources</summary>
-            <p>Use these CFPB company pages to find report and security-freeze instructions. Freezes are voluntary, do not erase accurate information or improve scores, and may affect applications that use these reports.</p>
+            <summary>Required security-freeze checkpoint · provider resources</summary>
+            <p>Our first-phase checklist requires addressing security freezes with each listed provider. Use these CFPB company pages to find report and freeze instructions. A freeze requires the consumer's authorization; it is not a legal prerequisite to dispute inaccurate information. Freezes protect against unauthorized access, do not erase accurate information or improve scores, and may affect applications that use these reports.</p>
             <ul>
               <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/innovis/" target="_blank" rel="noopener noreferrer">Innovis</a></li>
               <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/lexis-nexis-risk-solutions/" target="_blank" rel="noopener noreferrer">LexisNexis Risk Solutions</a> / <a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/sage-stream/" target="_blank" rel="noopener noreferrer">SageStream</a></li>
@@ -952,7 +952,7 @@ footer {
               <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/national-consumer-telecom-utilities-exchange/" target="_blank" rel="noopener noreferrer">NCTUE</a> (telecom and utilities)</li>
               <li><a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/consumer-reporting-companies/companies-list/" target="_blank" rel="noopener noreferrer">Full consumer reporting company directory</a></li>
             </ul>
-            <p class="dash-small">Request or lift freezes directly with the provider. CreditPilot AI does not collect freeze PINs, credentials or confirmation documents.</p>
+            <p class="dash-small">Customers request or lift their own freezes directly with the provider. For an applicable authorized request, verify the confirmation; if already frozen, declined, unavailable or not applicable, record the outcome for owner review when the tracking workflow is enabled. CreditPilot AI does not collect freeze PINs, credentials or confirmation documents.</p>
           </details>
         </article>
         <article class="roadmap-phase" id="roadmapSecond">
@@ -1255,7 +1255,7 @@ footer {
   <section class="dashboard-panel hidden" id="ownerRoadmap" aria-labelledby="ownerRoadmapTitle">
     <div class="support-heading"><div><div class="eyebrow">Customer planning</div><h3 id="ownerRoadmapTitle">First 30 days · client roadmap</h3><p class="dash-small">Calendar windows for verified non-owner preview accounts, based on registration date in Eastern time. These are not completed work, dispute deadlines, or authorization to perform a service.</p></div></div>
     <div class="dashboard-grid">
-      <div class="metric">Days 1–15<strong id="ownerRoadmapFirst">—</strong><small>Personal information &amp; optional freezes</small></div>
+      <div class="metric">Days 1–15<strong id="ownerRoadmapFirst">—</strong><small>Personal information &amp; required freeze checkpoint</small></div>
       <div class="metric">Days 16–30<strong id="ownerRoadmapSecond">—</strong><small>First-round dispute preparation</small></div>
       <div class="metric">Day 31+<strong id="ownerRoadmapPast">—</strong><small>Check actual status and next steps</small></div>
     </div>
@@ -3408,7 +3408,7 @@ function renderOwnerRoadmap(){
  for(const {customer,plan} of visible){
   const tr=document.createElement('tr');tr.className='roadmap-owner-row';
   const windowText=plan?.phase==='first'?roadmapRange(plan.start,plan.firstEnd):plan?.phase==='second'?roadmapRange(plan.secondStart,plan.secondEnd):plan?.phase==='past'?'Initial window elapsed':'Registration date unavailable';
-  const focus=plan?.phase==='first'?'Personal information review; optional security freezes':plan?.phase==='second'?'Review evidence and prepare the first dispute round if appropriate':plan?.phase==='past'?'Verify actual case progress and response dates':'Verify registration information';
+  const focus=plan?.phase==='first'?'Personal information review; required security-freeze checkpoint':plan?.phase==='second'?'Review evidence and prepare the first dispute round if appropriate':plan?.phase==='past'?'Verify actual case progress and response dates':'Verify registration information';
   for(const value of [customer.email||'No email',plan?'Day '+plan.day:'—',windowText,focus]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
   tbody.append(tr);
  }
