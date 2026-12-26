@@ -1300,7 +1300,9 @@ footer {
           <div class="field"><label for="mailOwnerCustomer">Preview customer</label><select id="mailOwnerCustomer" disabled><option value="">Choose a verified customer</option></select></div>
           <button type="button" class="button" id="mailCreateDraft" disabled>Save sample draft</button>
           <button type="button" class="button outline" id="mailOwnerRefresh" disabled>Refresh queue</button>
+          <button type="button" class="button outline" id="mailLobCheck" disabled>Check Lob test connection</button>
         </div>
+        <p id="mailLobCheckStatus" class="dash-small" role="status" aria-live="polite">Check the server connection without creating a letter.</p>
         <p id="mailOwnerStatus" class="dash-small" role="status" aria-live="polite">Choose a verified customer who has completed preview onboarding.</p>
         <div id="mailOwnerRows" class="ops-queue"></div>
         <p class="roadmap-note"><strong>Lob test mode only.</strong> The queue saves sample template references and limited sandbox status information. The approved sample is sent to Lob using fixed fictional contact information, not customer data. While this owner page is open, linked test records are refreshed automatically (one per minute). No postage, physical mail or real USPS tracking is triggered. Before live service, confirm representative authority, required signatures, evidence, addresses and cancellation requirements.</p>
@@ -3440,13 +3442,14 @@ el('phase1DraftGenerate').addEventListener('click',()=>{
 const mailTypeLabel=Object.freeze({freeze:'Security-freeze request',correction:'Personal information correction',dispute:'Round 1 · Account dispute'});
 const mailStateLabel=Object.freeze({draft:'Draft · awaiting owner review',approved:'Owner approved · not submitted',queued:'Simulated mailing queued',in_transit:'Simulated in transit',delivered:'Simulated delivery recorded',cancelled:'Simulation cancelled'});
 const mailNext=Object.freeze({draft:['approve','Approve sample'],approved:['lob_submit','Submit to Lob test mode'],queued:['transit','Simulate in transit (legacy demo)'],in_transit:['deliver','Simulate delivery (legacy demo)']});
-let mailOwnerReady=false,mailOwnerBusy=false,mailOwnerSeq=0,mailCustomerSeq=0,mailCustomerUser=null,mailGenerated=null,mailOwnerRowsData=[];
+let mailOwnerReady=false,mailOwnerBusy=false,mailOwnerSeq=0,mailCustomerSeq=0,mailCustomerUser=null,mailGenerated=null,mailOwnerRowsData=[],mailCheckSequence=0,mailCheckBusy=false;
 function mailNode(tag,value,cls){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n;}
 function mailOwnerControls(){
  const ready=developmentAI&&mailOwnerReady&&!mailOwnerBusy;
  el('mailOwnerCustomer').disabled=!ready;
  el('mailCreateDraft').disabled=!ready||!el('mailOwnerCustomer').value||!mailGenerated;
  el('mailOwnerRefresh').disabled=!ready||!el('mailOwnerCustomer').value;
+ el('mailLobCheck').disabled=!ready||mailCheckBusy;
  el('phase1DraftGenerate').disabled=mailOwnerBusy;
  el('phase1DraftType').disabled=mailOwnerBusy;el('phase1DraftRecipient').disabled=mailOwnerBusy;
  for(const card of el('mailOwnerRows').querySelectorAll('article')){
@@ -3456,7 +3459,7 @@ function mailOwnerControls(){
  }
 }
 function resetMailings(){
- ++mailOwnerSeq;++mailCustomerSeq;mailOwnerReady=false;mailOwnerBusy=false;mailCustomerUser=null;mailGenerated=null;mailOwnerRowsData=[];
+ ++mailOwnerSeq;++mailCustomerSeq;mailOwnerReady=false;mailOwnerBusy=false;mailCustomerUser=null;mailGenerated=null;mailOwnerRowsData=[];++mailCheckSequence;mailCheckBusy=false;el('mailLobCheckStatus').textContent='Check the server connection without creating a letter.';
  const select=el('mailOwnerCustomer');select.replaceChildren(new Option('Choose a verified customer',''));
  el('mailOwnerRows').replaceChildren();el('mailCustomerRows').replaceChildren();el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';
  el('mailCustomerStatus').textContent='Not loaded.';el('mailCustomerRefresh').disabled=true;
@@ -3530,7 +3533,7 @@ function mailOwnerActive(seq,target){return seq===mailOwnerSeq&&mailOwnerReady&&
 async function lobPreviewRequest(action){
  const {data:{session},error}=await supabase.auth.getSession();
  if(error||!session?.access_token)throw Error('Sign in again to manage the sandbox queue.');
- const response=await fetch('/.netlify/functions/lob-mailing-preview',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:action.p_action==='lob_submit'?'submit':'sync',letterId:action.p_letter_id}),signal:AbortSignal.timeout(55000)});
+ const response=await fetch('/.netlify/functions/lob-mailing-preview',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:action.p_action==='lob_check'?'check':action.p_action==='lob_submit'?'submit':'sync',letterId:action.p_letter_id}),signal:AbortSignal.timeout(55000)});
  const body=await response.json().catch(()=>null);
  if(!response.ok||body?.mode!=='test')throw Error(typeof body?.error==='string'?body.error:'Lob test connection unavailable. Refresh the queue.');
  return typeof body.message==='string'?body.message:'Lob test update saved.';
@@ -3587,6 +3590,13 @@ async function refreshCustomerMailings(){
 }
 el('mailOwnerCustomer').addEventListener('change',()=>{el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];mailOwnerControls();if(el('mailOwnerCustomer').value)void updateMailQueue();else el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';});
 el('mailOwnerRefresh').addEventListener('click',()=>void updateMailQueue());
+el('mailLobCheck').addEventListener('click',async()=>{
+ if(!phase1IsVisible()||!mailOwnerReady||mailOwnerBusy||mailCheckBusy)return;
+ const seq=++mailCheckSequence;mailCheckBusy=true;mailOwnerControls();el('mailLobCheckStatus').textContent='Checking Lob sandbox and secure status storage…';
+ try{const message=await lobPreviewRequest({p_action:'lob_check'});if(seq===mailCheckSequence&&phase1IsVisible())el('mailLobCheckStatus').textContent=message;}
+ catch(e){if(seq===mailCheckSequence&&phase1IsVisible())el('mailLobCheckStatus').textContent=e?.message||'Unable to check the Lob test connection.';}
+ finally{if(seq===mailCheckSequence){mailCheckBusy=false;mailOwnerControls();}}
+});
 el('mailCreateDraft').addEventListener('click',()=>{const customer=el('mailOwnerCustomer').value;if(!customer||!mailGenerated)return;void updateMailQueue({p_action:'create',p_customer_id:customer,p_letter_type:mailGenerated.type,p_recipient:mailGenerated.recipient});});
 el('mailCustomerRefresh').addEventListener('click',()=>void refreshCustomerMailings());
 function autoCustomerMailRefresh(){if(!document.hidden&&developmentAI&&mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden')&&!document.querySelector('[data-section="mailing"]').classList.contains('hidden')&&!el('mailCustomerRefresh').disabled)void refreshCustomerMailings();}
