@@ -545,6 +545,32 @@ footer {
 .roadmap-owner-row td:nth-child(1){overflow-wrap:anywhere;max-width:280px}
 .roadmap-owner-row td small{display:block;color:var(--muted);margin-top:4px}
 @media(max-width:680px){.roadmap-phases{grid-template-columns:1fr}.roadmap-summary{gap:10px}.roadmap-day{text-align:left;width:100%}.roadmap-day strong{display:inline;margin-right:8px}.roadmap-day small{display:inline}.roadmap-owner-tools .field{width:100%}}
+
+/* Owner-only compliance readiness workspace */
+.compliance-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;background:#fff4d9;border:1px solid #efd499;border-radius:14px;margin:18px 0;color:#704d00}
+.compliance-banner strong{display:block;font-size:18px;margin-bottom:5px}
+.compliance-banner p{margin:0;line-height:1.55;color:#704d00}
+.compliance-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.compliance-metric{background:#f4f7fc;border:1px solid #dce6f2;border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:8px}
+.compliance-metric strong{font-size:24px;color:var(--navy)}
+.compliance-metric span{font-size:13px;line-height:1.35;color:var(--muted)}
+.compliance-task{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;padding:16px 0;border-bottom:1px solid #dbe6f2;align-items:start}
+.compliance-task h4{margin:0 0 7px;font-size:16px}
+.compliance-task p{margin:0 0 6px;font-size:14px;line-height:1.5}
+.compliance-task a{font-size:13px}
+.compliance-task-controls{display:grid;gap:8px}
+.compliance-task-controls select,.compliance-state select{width:100%;border:1px solid #cbd8e9;padding:9px;border-radius:8px;background:white;color:var(--navy);font-size:14px}
+.compliance-task-controls .button{font-size:13px;padding:9px 12px;white-space:normal}
+.compliance-subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.compliance-tool{padding:18px;border:1px solid #dbe6f2;background:#f8faff;border-radius:14px}
+.compliance-tool h4{margin:0 0 8px}
+.compliance-tool p{margin:8px 0;line-height:1.5}
+.compliance-check{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px;line-height:1.4}
+.compliance-check input{margin-top:3px;flex:none}
+.compliance-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-bottom:1px solid #dbe6f2;padding:11px 0;align-items:start}
+.compliance-history-row p{margin:4px 0;font-size:13px}
+@media(max-width:710px){.compliance-task,.compliance-subgrid{grid-template-columns:1fr}.compliance-task-controls{grid-template-columns:minmax(0,1fr) auto}.compliance-metrics{grid-template-columns:1fr 1fr}.compliance-metric:last-child{grid-column:1/-1}.compliance-history-row{grid-template-columns:1fr}.compliance-banner{padding:14px}}
+
 </style>
 </head>
 
@@ -1236,6 +1262,45 @@ footer {
 <div class="dashboard hidden" id="ownerView">
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
   <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
+
+  <section class="dashboard-panel hidden" id="ownerCompliance" aria-labelledby="complianceTitle">
+    <div class="support-heading"><div><h3 id="complianceTitle">Compliance Center</h3><p class="dash-small">Shared launch-readiness reviews for CreditPilot AI LLC.</p></div><button id="complianceRefresh" type="button" class="button outline" disabled>Refresh</button></div>
+    <div class="compliance-banner"><div><strong>Paid service launch locked</strong><p>Development only. No paid enrollment, live report retrieval, real disputes or physical mailing. Reviewing every item does not unlock these features or certify legal compliance.</p></div></div>
+    <div class="compliance-metrics">
+      <div class="compliance-metric"><strong id="compliancePending">—</strong><span>Not yet reviewed</span></div>
+      <div class="compliance-metric"><strong id="complianceProgress">—</strong><span>Review in progress</span></div>
+      <div class="compliance-metric"><strong id="complianceReviewed">—</strong><span>Owner-reviewed · not approved</span></div>
+    </div>
+    <p class="dash-small" id="complianceStatus" role="status" aria-live="polite">Waiting for owner verification.</p>
+    <h4>Launch-readiness checklist</h4>
+    <p class="dash-small">Track internal reviews only. Do not enter consumer information, bond account numbers, signatures, legal documents or other sensitive data here. Obtain qualified legal and security review before launch.</p>
+    <div id="complianceTasks"></div>
+    <div class="compliance-subgrid">
+      <div class="compliance-tool compliance-state">
+        <h4>State enrollment planning</h4>
+        <label class="dash-small" for="complianceState">Customer state (fictional scenario)</label>
+        <select id="complianceState" disabled><option value="NC">North Carolina</option></select>
+        <p id="complianceStateResult" role="status" class="dash-small">North Carolina · proposed first launch; legal review pending. No states are enabled.</p>
+        <p class="dash-small">All other locations remain blocked pending individual legal review. This is a planning tool, not a determination of a state's law.</p>
+        <a href="https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_66/Article_30.html" target="_blank" rel="noopener noreferrer">North Carolina Credit Repair Services Act ↗</a>
+      </div>
+      <div class="compliance-tool">
+        <h4>Service and billing gate · fictional exercise</h4>
+        <p class="dash-small">Test the proposed gate for an example case. Nothing is saved to a client file, and no action or payment is triggered.</p>
+        <div id="complianceScenario">
+          <label class="compliance-check"><input type="checkbox" disabled>Required disclosures and signed contract verified</label>
+          <label class="compliance-check"><input type="checkbox" disabled>Applicable cancellation period fully elapsed; no cancellation received</label>
+          <label class="compliance-check"><input type="checkbox" disabled>Specific consumer authorizations and applicable provider permissions verified</label>
+          <label class="compliance-check"><input type="checkbox" disabled>Jurisdiction and compliance review complete</label>
+          <label class="compliance-check"><input type="checkbox" disabled>Agreed services fully performed and billing eligibility verified under applicable rules</label>
+        </div>
+        <p class="dash-small" id="complianceScenarioResult" role="status">Service review pending · Billing locked.</p>
+      </div>
+    </div>
+    <h4>Review activity</h4>
+    <p class="dash-small">Latest 30 checklist changes, recorded by the database. Owners cannot edit or delete previous entries through the preview.</p>
+    <div id="complianceHistory"></div>
+  </section>
   <section class="dashboard-panel hidden" id="ownerOperations" aria-labelledby="ownerOpsTitle">
     <div class="support-heading"><div><h3 id="ownerOpsTitle">Owner Operations Dashboard</h3><p class="dash-small">Your shared work queue for the development preview. No live credit reports or bureau disputes.</p></div><button class="button outline" type="button" id="ownerOpsRefresh">Refresh</button></div>
     <div class="ops-grid">
@@ -1511,6 +1576,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+ resetCompliance();
  resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
@@ -1526,6 +1592,7 @@ function showView(id) {
 }
 
 function showHome() {
+ resetCompliance();
  resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
@@ -1618,7 +1685,7 @@ async function loadOwnerConsole() {
   initOwnerRoadmap(customers);
   initOwnerMailings(customers);
   initOwnerReportFiles(customers);
-  if(developmentAI)startOwnerOperations();
+  if(developmentAI){startOwnerOperations();startCompliance();}
   if(developmentAI)void loadDisputeTrackOwner();
   if(developmentAI)void loadIdiqEnrollmentOwner();
   void loadOwnerBetaFeedback();
@@ -3689,10 +3756,134 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 
+
+/* Compliance Center: internal review tracker, never a production authorization mechanism. */
+const complianceItems=Object.freeze([
+ {key:'bond',title:'North Carolina bond or trust account',detail:'Verify the required $10,000 protection, current status and required contract disclosure with counsel. No bond details are stored here.',source:'NC G.S. 66-222, 66-224',url:'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_66/Article_30.html'},
+ {key:'state_scope',title:'State-by-state enrollment eligibility',detail:'Document legal requirements and eligible jurisdictions before offering paid services. North Carolina is only the proposed first launch.',source:'NC G.S. 66-226',url:'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_66/Article_30.html'},
+ {key:'consumer_rights',title:'Separate consumer credit file rights disclosure',detail:'Review the exact statutory statement, pre-contract delivery and signed acknowledgment retention (two years).',source:'15 U.S.C. § 1679c',url:'https://uscode.house.gov/us/usc/t15/s1679c/'},
+ {key:'contract',title:'Paid-service agreements and electronic signatures',detail:'Review scope, payment terms, estimated timing, cancellation language, state-specific requirements, and delivery of copies. The four current documents remain preview drafts.',source:'15 U.S.C. §§ 1679d–1679e',url:'https://uscode.house.gov/us/usc/t15/chapter41-subchapterII-A.html'},
+ {key:'cancellation',title:'Cancellation window and service hold',detail:'Validate the three-business-day federal waiting period, applicable state rules, signed notice delivery, accurate deadlines and cancellation handling. Do not treat a calendar signup date as service authorization.',source:'15 U.S.C. §§ 1679d–1679e',url:'https://uscode.house.gov/us/usc/t15/chapter41-subchapterII-A.html'},
+ {key:'authorization',title:'Credit report access & consumer authority',detail:'Verify permissible purpose, specific written authorization, IdentityIQ production approval and consumer control of freeze and dispute requests.',source:'15 U.S.C. § 1681b',url:'https://uscode.house.gov/us/usc/t15/s1681b/'},
+ {key:'privacy_security',title:'Privacy, information security and incident response',detail:'Verify data minimization, retention, access controls, MFA, vendor safeguards, secure disposal and applicable breach-response duties.',source:'FTC Safeguards Rule guidance',url:'https://www.ftc.gov/business-guidance/resources/ftc-safeguards-rule-what-your-business-needs-know'},
+ {key:'dispute_quality',title:'Dispute and security-freeze review',detail:'Require consumer consent, support for factual claims and owner review. No routine challenges to accurate information or freezes used to hide accurate history.',source:'15 U.S.C. § 1679b',url:'https://uscode.house.gov/us/usc/t15/s1679b/'},
+ {key:'billing',title:'Billing controls and sales-channel review',detail:'Do not charge before agreed services are fully performed. Review telemarketing restrictions and the actual service and billing model with counsel.',source:'15 U.S.C. § 1679b; CFPB guidance',url:'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-credit-counseling-and-debt-settlement-debt-consolidation-or-credit-repair-en-1449/'},
+ {key:'vendor_review',title:'IdentityIQ, AI and mailing provider readiness',detail:'Verify production permissions, data handling, provider contracts, sandbox separation, customer authorization and approved mail procedures. Testing is not production approval.',source:'FTC data security guidance',url:'https://www.ftc.gov/business-guidance/resources/ftc-safeguards-rule-what-your-business-needs-know'},
+ {key:'marketing',title:'Marketing, referral and satisfaction policy',detail:'Review truthful service descriptions, affiliate compensation disclosure, optional monitoring and no guaranteed score or deletion outcomes.',source:'FTC Endorsement Guides',url:'https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking'},
+ {key:'legal_review',title:'Final independent legal and security review',detail:'Obtain qualified professional review of the actual business, contracts, safeguards and deployed system. An owner checklist cannot substitute for that review.',source:'Federal Credit Repair Organizations Act',url:'https://uscode.house.gov/us/usc/t15/chapter41-subchapterII-A.html'}
+]);
+const complianceLabels=Object.freeze({pending:'Not reviewed',in_progress:'In progress',reviewed:'Owner-reviewed (not approval)'});
+let complianceSeq=0,complianceBusy=false,complianceReady=false,complianceActor=null,complianceLatest=new Map();
+function complianceVisible(){return developmentAI&&!el('portal').classList.contains('hidden')&&!el('ownerView').classList.contains('hidden')&&!el('ownerCompliance').classList.contains('hidden');}
+function complianceNode(tag,text,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;return n;}
+function complianceInputs(){return Array.from(el('complianceScenario').querySelectorAll('input[type=checkbox]'));}
+function complianceScenarioReset(){for(const c of complianceInputs()){c.checked=false;c.disabled=!complianceReady||complianceBusy;}el('complianceState').value='NC';el('complianceState').disabled=!complianceReady||complianceBusy;renderComplianceScenario();}
+function renderComplianceScenario(){
+ const state=el('complianceState').value,checked=complianceInputs().map(c=>c.checked);
+ el('complianceStateResult').textContent=state==='NC'?'North Carolina · proposed first launch; legal review pending. No states are enabled.':'Selected location · blocked pending state-specific legal review.';
+ const services=state==='NC'&&checked.slice(0,4).every(Boolean)&&checked.length===5;
+ const billing=services&&checked[4];
+ el('complianceScenarioResult').textContent=!complianceReady?'Service review pending · Billing locked.':(services?'Example service prerequisites selected. ':'Example service prerequisites incomplete. ')+(billing?'Example billing prerequisite selected. ':'Example billing prerequisites incomplete. ')+'Actual services and billing remain locked.';
+}
+function resetCompliance(){
+ ++complianceSeq;complianceBusy=false;complianceReady=false;complianceActor=null;complianceLatest=new Map();
+ el('ownerCompliance').classList.add('hidden');el('complianceRefresh').disabled=true;
+ for(const id of ['compliancePending','complianceProgress','complianceReviewed'])el(id).textContent='—';
+ el('complianceTasks').replaceChildren();el('complianceHistory').replaceChildren();
+ el('complianceStatus').textContent='Waiting for owner verification.';complianceScenarioReset();
+}
+function complianceControls(){el('complianceRefresh').disabled=complianceBusy;el('complianceState').disabled=!complianceReady||complianceBusy;for(const c of complianceInputs())c.disabled=!complianceReady||complianceBusy;}
+function renderComplianceTasks(){
+ const container=el('complianceTasks');container.replaceChildren();
+ const counts={pending:0,in_progress:0,reviewed:0};
+ for(const item of complianceItems){
+  const previous=complianceLatest.get(item.key),current=previous?.review_status||'pending';counts[current]++;
+  const row=complianceNode('article',null,'compliance-task'),info=complianceNode('div',null),control=complianceNode('div',null,'compliance-task-controls');
+  const a=complianceNode('a',item.source+' ↗');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+  info.append(complianceNode('h4',item.title),complianceNode('p',item.detail,'dash-small'),a);
+  const id='compliance-task-'+item.key,label=complianceNode('label','Review status','dash-small');label.htmlFor=id;
+  const select=complianceNode('select',null);select.id=id;
+  for(const [value,title] of Object.entries(complianceLabels)){const option=complianceNode('option',title);option.value=value;select.append(option);}
+  select.value=current;select.disabled=!complianceReady||complianceBusy;
+  const save=complianceNode('button','Save review','button outline');save.type='button';save.disabled=true;
+  select.addEventListener('change',()=>{save.disabled=!complianceReady||complianceBusy||select.value===current;});
+  save.addEventListener('click',()=>void saveCompliance(item.key,select.value));
+  control.append(label,select,save);if(previous)control.append(complianceNode('p','Updated '+complianceDate(previous.created_at),'dash-small'));
+  row.append(info,control);container.append(row);
+ }
+ el('compliancePending').textContent=String(counts.pending);el('complianceProgress').textContent=String(counts.in_progress);el('complianceReviewed').textContent=String(counts.reviewed);complianceControls();
+}
+function complianceDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});}
+function validComplianceEvent(r){return r&&complianceItems.some(i=>i.key===r.task_key)&&Object.hasOwn(complianceLabels,r.review_status)&&typeof r.actor_id==='string'&&typeof r.created_at==='string';}
+function renderComplianceHistory(rows){
+ const list=el('complianceHistory');list.replaceChildren();
+ if(!rows.length)list.append(complianceNode('p','No checklist updates have been recorded.','dash-empty'));
+ for(const row of rows){
+  const item=complianceItems.find(i=>i.key===row.task_key),card=complianceNode('div',null,'compliance-history-row'),info=complianceNode('div',null);
+  info.append(complianceNode('strong',item.title),complianceNode('p',complianceLabels[row.review_status]+' · '+(row.actor_id===complianceActor?'You':'Authorized owner '+row.actor_id.slice(0,8)),'dash-small'));
+  card.append(info,complianceNode('p',complianceDate(row.created_at),'dash-small'));list.append(card);
+ }
+}
+async function complianceAuthorize(){
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user?.email_confirmed_at)throw Error('Not verified');
+ const [owner,ack]=await Promise.all([supabase.rpc('creditpilot_is_owner'),supabase.rpc('creditpilot_preview_onboarding_status')]);
+ if(owner.error||owner.data!==true||ack.error||!Array.isArray(ack.data)||!ack.data.some(a=>a.version==='dev-2026-12-19-v1'&&a.acknowledged_at))throw Error('Not eligible');
+ return user.id;
+}
+async function loadCompliance(message=''){
+ if(!complianceVisible()||!supabase)return;
+ const seq=++complianceSeq;
+ complianceBusy=true;complianceReady=false;complianceActor=null;complianceLatest=new Map();el('complianceTasks').replaceChildren();el('complianceHistory').replaceChildren();
+ for(const id of ['compliancePending','complianceProgress','complianceReviewed'])el(id).textContent='—';
+ complianceControls();el('complianceStatus').textContent='Checking owner access…';
+ try{
+  const actor=await complianceAuthorize();
+  if(seq!==complianceSeq||!complianceVisible())return;
+  const fields='task_key,review_status,actor_id,created_at';
+  const [latest,history]=await Promise.all([
+   supabase.from('creditpilot_compliance_preview_latest').select(fields),
+   supabase.from('creditpilot_compliance_preview_events').select(fields).order('id',{ascending:false}).limit(30)
+  ]);
+  if(seq!==complianceSeq||!complianceVisible())return;
+  if(latest.error||history.error||!Array.isArray(latest.data)||!Array.isArray(history.data)||!latest.data.every(validComplianceEvent)||!history.data.every(validComplianceEvent))throw Error('Invalid history');
+  complianceActor=actor;complianceLatest=new Map(latest.data.map(r=>[r.task_key,r]));complianceReady=true;complianceBusy=false;
+  renderComplianceTasks();renderComplianceHistory(history.data);el('complianceStatus').textContent=message||'Checklist loaded. Review status is shared with authorized owners.';
+ }catch{
+  if(seq!==complianceSeq||!complianceVisible())return;
+  complianceReady=false;complianceBusy=false;complianceActor=null;complianceLatest=new Map();el('complianceTasks').replaceChildren();el('complianceHistory').replaceChildren();
+  el('complianceStatus').textContent='Unable to load. Verify your owner access and current preview agreement, then refresh.';
+ }finally{if(seq===complianceSeq&&complianceVisible()){complianceBusy=false;complianceControls();renderComplianceScenario();}}
+}
+async function saveCompliance(key,status){
+ if(!complianceReady||complianceBusy||!complianceVisible()||!complianceItems.some(i=>i.key===key)||!Object.hasOwn(complianceLabels,status)||status===(complianceLatest.get(key)?.review_status||'pending'))return;
+ const seq=++complianceSeq;complianceBusy=true;renderComplianceTasks();el('complianceStatus').textContent='Saving review event…';
+ try{
+  const actor=await complianceAuthorize();
+  if(seq!==complianceSeq||!complianceVisible())return;
+  if(actor!==complianceActor){resetCompliance();return;}
+  const {error}=await supabase.from('creditpilot_compliance_preview_events').insert({task_key:key,review_status:status});
+  if(seq!==complianceSeq||!complianceVisible())return;
+  if(error)throw error;
+  await loadCompliance('Review saved. No service or payment permission changed.');
+ }catch{
+  if(seq===complianceSeq&&complianceVisible())await loadCompliance('Save could not be confirmed. Check the latest review before retrying.');
+ }finally{if(seq===complianceSeq&&complianceVisible()){complianceBusy=false;renderComplianceTasks();}}
+}
+function startCompliance(){
+ if(!developmentAI)return;
+ el('ownerCompliance').classList.remove('hidden');void loadCompliance();
+}
+const complianceStates='AL:Alabama,AK:Alaska,AZ:Arizona,AR:Arkansas,CA:California,CO:Colorado,CT:Connecticut,DE:Delaware,DC:District of Columbia,FL:Florida,GA:Georgia,HI:Hawaii,ID:Idaho,IL:Illinois,IN:Indiana,IA:Iowa,KS:Kansas,KY:Kentucky,LA:Louisiana,ME:Maine,MD:Maryland,MA:Massachusetts,MI:Michigan,MN:Minnesota,MS:Mississippi,MO:Missouri,MT:Montana,NE:Nebraska,NV:Nevada,NH:New Hampshire,NJ:New Jersey,NM:New Mexico,NY:New York,ND:North Dakota,OH:Ohio,OK:Oklahoma,OR:Oregon,PA:Pennsylvania,RI:Rhode Island,SC:South Carolina,SD:South Dakota,TN:Tennessee,TX:Texas,UT:Utah,VT:Vermont,VA:Virginia,WA:Washington,WV:West Virginia,WI:Wisconsin,WY:Wyoming,OTHER:Other location';
+for(const pair of complianceStates.split(',')){const [value,name]=pair.split(':');const option=complianceNode('option',name);option.value=value;el('complianceState').append(option);}
+el('complianceRefresh').addEventListener('click',()=>void loadCompliance());
+el('complianceState').addEventListener('change',renderComplianceScenario);
+for(const c of complianceInputs())c.addEventListener('change',renderComplianceScenario);
+
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
     if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
-      resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
+      resetCompliance();resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
     if (event === 'PASSWORD_RECOVERY') {
@@ -3700,6 +3891,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
+      resetCompliance();
       resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       ++ownerCheckSequence;
       el('ownerOpen').classList.add('hidden');
