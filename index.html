@@ -571,6 +571,21 @@ footer {
 .compliance-history-row p{margin:4px 0;font-size:13px}
 @media(max-width:710px){.compliance-task,.compliance-subgrid{grid-template-columns:1fr}.compliance-task-controls{grid-template-columns:minmax(0,1fr) auto}.compliance-metrics{grid-template-columns:1fr 1fr}.compliance-metric:last-child{grid-column:1/-1}.compliance-history-row{grid-template-columns:1fr}.compliance-banner{padding:14px}}
 
+.compliance-tsr{margin:24px 0;border-top:1px solid #dbe6f2;padding-top:21px}
+.compliance-tsr h4{margin:0 0 8px}
+.compliance-tsr p.dash-small{margin:8px 0 14px;line-height:1.5}
+.compliance-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.compliance-date-grid label,.compliance-lab-field,.contract-lab-date span{font-size:13px;font-weight:650;color:var(--navy);display:block}
+.compliance-date-grid input,.compliance-tsr select{display:block;padding:10px;border:1px solid #cbd8e9;border-radius:8px;background:#fff;color:var(--navy);font:inherit;font-size:14px;max-width:100%;width:100%;box-sizing:border-box;margin-top:6px;min-height:42px}
+.contract-lab-date{background:white;padding:10px 12px;border:1px solid #dbe6f2;border-radius:8px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.contract-lab-date strong{font-size:15px;color:var(--navy)}
+.contract-lab-date small{font-size:12px;color:var(--muted);line-height:1.4}
+.compliance-lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.compliance-lab-actions .button{white-space:normal;font-size:14px}
+.compliance-lab-result{padding:12px 14px;border:1px solid #dbe6f2;border-left:4px solid #d69a31;border-radius:8px;background:#fff9ec;color:#634600;font-size:14px;line-height:1.5}
+.compliance-lab-checks{padding-left:20px;font-size:14px;line-height:1.7;color:var(--navy)}
+@media(max-width:620px){.compliance-date-grid{grid-template-columns:1fr}.compliance-lab-actions .button{width:100%}}
+
 </style>
 </head>
 
@@ -949,6 +964,17 @@ footer {
       <div class="metric">Disputes submitted <strong>0</strong><small>Submission disabled</small></div>
       <div class="metric">Account status <strong class="metric-status">Verified</strong><small>Email-confirmed preview</small></div>
     </div>
+    <section class="dashboard-panel hidden" data-report-preview aria-labelledby="enrollmentPreviewTitle">
+      <div class="support-heading"><div><h3 id="enrollmentPreviewTitle">Service enrollment preview</h3><p class="dash-small">See the steps that would be required before beginning actual credit repair services.</p></div><span class="dash-pill">Development only</span></div>
+      <div class="roadmap-phases">
+        <article class="roadmap-phase"><h4>1. Review your rights</h4><p>Receive the separate statutory consumer credit file rights disclosure before signing. You can dispute inaccurate credit information directly for free.</p><a href="https://uscode.house.gov/us/usc/t15/s1679c/" target="_blank" rel="noopener noreferrer">Read the federal disclosure requirement ↗</a></article>
+        <article class="roadmap-phase"><h4>2. Review and sign the service agreement</h4><p>A future completed agreement will describe the services, timing, all costs, cancellation rights and applicable state disclosures. You will be able to retain copies of the signed documents.</p></article>
+        <article class="roadmap-phase"><h4>3. Cancellation period</h4><p>Actual credit repair services cannot begin until the applicable cancellation period has elapsed. You retain all statutory cancellation rights. No countdown is running on this preview account.</p></article>
+        <article class="roadmap-phase"><h4>4. Authorize report access</h4><p>Only after the necessary approvals will our team request specific permission to access reports and coordinate appropriate correspondence. You remain in control of your credit information.</p></article>
+      </div>
+      <p class="roadmap-note"><strong>Not an offer or service agreement.</strong> The current preview acknowledgements are not executed credit repair contracts, signatures, or consent to obtain credit reports. You cannot order paid services here. IdentityIQ remains optional. Do not enter sensitive information.</p>
+    </section>
+
     <section class="dashboard-panel hidden" id="creditRoadmap" aria-labelledby="creditRoadmapTitle">
       <div class="roadmap-summary">
         <div><div class="eyebrow">Your first 30 days</div><h3 id="creditRoadmapTitle">Your managed credit repair roadmap</h3><p id="roadmapCalendar" class="dash-small" role="status">Calculating your planning window…</p></div>
@@ -1297,6 +1323,60 @@ footer {
         <p class="dash-small" id="complianceScenarioResult" role="status">Service review pending · Billing locked.</p>
       </div>
     </div>
+    <section class="compliance-tsr" aria-labelledby="tsrTitle">
+      <div class="support-heading"><div><h4 id="tsrTitle">Telemarketing Sales Rule (TSR)</h4><p class="dash-small">Review actual sales activity, including referrals and incoming calls, before enabling any paid enrollment.</p></div><span class="dash-pill">Launch blocked</span></div>
+      <div id="complianceTsrTasks"></div>
+    </section>
+    <section class="compliance-tsr" aria-labelledby="contractLabTitle">
+      <h4 id="contractLabTitle">Contract &amp; cancellation test</h4>
+      <p class="dash-small">Walk through a fictional North Carolina enrollment for Jordan Example. This is not the actual legal disclosure, signed contract, notice of cancellation, or authority to access a consumer report.</p>
+      <div class="compliance-tool">
+        <div class="contract-lab-steps">
+          <label class="compliance-check"><input type="checkbox" id="contractLabRights" disabled>Sample standalone federal rights disclosure received before the contract</label>
+          <label class="compliance-check"><input type="checkbox" id="contractLabSigned" disabled>Simulate signing the sample agreement (January 4, 2027)</label>
+          <label class="compliance-check"><input type="checkbox" id="contractLabCopies" disabled>Sample signed contract, disclosure and two cancellation forms delivered</label>
+          <label class="compliance-check"><input type="checkbox" id="contractLabConsent" disabled>Sample specific report-access and service authorization recorded</label>
+        </div>
+        <div class="compliance-date-grid">
+          <label>Fictional review date <input id="contractLabAsOf" type="date" min="2027-01-04" max="2029-12-31" value="2027-01-04" disabled></label>
+          <div class="contract-lab-date"><span>Example cancellation deadline</span><strong>January 7, 2027 · midnight</strong><small>Earliest example service date: January 8</small></div>
+        </div>
+        <p class="dash-small">For this example only, January 5–7 are treated as business days. An attorney-approved jurisdiction and holiday calendar is required before using live dates. Customer signup alone never begins a real service period.</p>
+        <div class="compliance-lab-actions"><button type="button" class="button outline" id="contractLabCancel" disabled>Simulate cancellation</button><button type="button" class="button outline" id="contractLabReset" disabled>Reset example</button></div>
+        <p id="contractLabResult" class="compliance-lab-result" role="status" aria-live="polite">Complete the sample steps. Real service remains locked.</p>
+      </div>
+    </section>
+    <section class="compliance-tsr" aria-labelledby="tsrLabTitle">
+      <h4 id="tsrLabTitle">TSR timing &amp; evidence test</h4>
+      <p class="dash-small">Use invented dates only. The example is not attached to a customer, does not classify actual sales, and cannot request or collect payment.</p>
+      <div class="compliance-tool">
+        <label class="compliance-lab-field" for="tsrLabChannel">Example sales channel</label>
+        <select id="tsrLabChannel" disabled>
+          <option value="unknown">Unknown, mixed or unverified channel</option>
+          <option value="web">Self-service website (no sales calls)</option>
+          <option value="outbound">Outbound sales call</option>
+          <option value="inbound">Incoming call responding to an advertisement</option>
+          <option value="referral">Referral or third-party sales calls</option>
+          <option value="support">Support only; no sales solicitation verified</option>
+        </select>
+        <div id="tsrLabChannelResult" class="compliance-lab-result" role="status"></div>
+        <div class="compliance-date-grid">
+          <label>Promised service period ends<input type="date" id="tsrLabEnd" value="2027-02-05" disabled></label>
+          <label>Promised result achieved<input type="date" id="tsrLabAchieved" value="2027-02-05" disabled></label>
+          <label>Consumer report issued<input type="date" id="tsrLabIssued" value="2027-08-05" disabled></label>
+          <label>Report delivered to consumer<input type="date" id="tsrLabDelivered" value="2027-08-06" disabled></label>
+          <label>Fictional billing review date<input type="date" id="tsrLabAsOf" value="2027-08-06" disabled></label>
+          <div class="contract-lab-date"><span>Example six-month boundary</span><strong id="tsrLabBoundary">—</strong><small id="tsrLabEarliest">The report must be issued after the boundary.</small></div>
+        </div>
+        <label class="compliance-check"><input type="checkbox" id="tsrLabEvidence" disabled>Example report from a consumer reporting agency actually demonstrates the claimed result and was delivered</label>
+        <label class="compliance-check"><input type="checkbox" id="tsrLabPerformance" disabled>Example promised services were fully performed; other applicable requirements still need review</label>
+        <div class="compliance-lab-actions"><button type="button" class="button outline" id="tsrLabBoundaryExample" disabled>Load boundary example</button><button type="button" class="button outline" id="tsrLabAfterExample" disabled>Load later report example</button></div>
+        <ul id="tsrLabChecks" class="compliance-lab-checks"></ul>
+        <p class="compliance-lab-result" id="tsrLabResult" role="status" aria-live="polite">Actual invoicing and payment remain locked.</p>
+        <p class="dash-small">Illustration uses calendar-month arithmetic and date-only, conservative comparisons; end-of-month interpretation and actual evidence require legal review. A website or support-only selection is not a legal exemption. <a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310/section-310.4" target="_blank" rel="noopener noreferrer">16 CFR 310.4(a)(2)</a> · <a href="https://www.ftc.gov/business-guidance/resources/complying-telemarketing-sales-rule" target="_blank" rel="noopener noreferrer">FTC TSR guidance</a></p>
+      </div>
+    </section>
+
     <h4>Review activity</h4>
     <p class="dash-small">Latest 30 checklist changes, recorded by the database. Owners cannot edit or delete previous entries through the preview.</p>
     <div id="complianceHistory"></div>
@@ -3770,7 +3850,13 @@ const complianceItems=Object.freeze([
  {key:'billing',title:'Billing controls and sales-channel review',detail:'Do not charge before agreed services are fully performed. Review telemarketing restrictions and the actual service and billing model with counsel.',source:'15 U.S.C. § 1679b; CFPB guidance',url:'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-credit-counseling-and-debt-settlement-debt-consolidation-or-credit-repair-en-1449/'},
  {key:'vendor_review',title:'IdentityIQ, AI and mailing provider readiness',detail:'Verify production permissions, data handling, provider contracts, sandbox separation, customer authorization and approved mail procedures. Testing is not production approval.',source:'FTC data security guidance',url:'https://www.ftc.gov/business-guidance/resources/ftc-safeguards-rule-what-your-business-needs-know'},
  {key:'marketing',title:'Marketing, referral and satisfaction policy',detail:'Review truthful service descriptions, affiliate compensation disclosure, optional monitoring and no guaranteed score or deletion outcomes.',source:'FTC Endorsement Guides',url:'https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking'},
- {key:'legal_review',title:'Final independent legal and security review',detail:'Obtain qualified professional review of the actual business, contracts, safeguards and deployed system. An owner checklist cannot substitute for that review.',source:'Federal Credit Repair Organizations Act',url:'https://uscode.house.gov/us/usc/t15/chapter41-subchapterII-A.html'}
+ {key:'legal_review',title:'Final independent legal and security review',detail:'Obtain qualified professional review of the actual business, contracts, safeguards and deployed system. An owner checklist cannot substitute for that review.',source:'Federal Credit Repair Organizations Act',url:'https://uscode.house.gov/us/usc/t15/chapter41-subchapterII-A.html'},
+ {key:'tsr_channels',title:'Sales channel classification',detail:'Review direct web sales, incoming and outgoing calls, affiliate sales and any telephone campaign with counsel. A website alone does not establish an exemption. Keep unreviewed channels blocked.',source:'16 CFR Part 310',url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310'},
+ {key:'tsr_calls',title:'Call consent, Do Not Call and opt-out procedures',detail:'Where applicable, verify call permissions, federal and state do-not-call rules, suppression lists, calling restrictions and opt-out procedures. Pause telephone sales until approved.',source:'16 CFR § 310.4',url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310/section-310.4'},
+ {key:'tsr_disclosures',title:'Sales disclosures and truthful representations',detail:'Review required material disclosures, costs, payment and refund terms, cancellation rights, approved scripts and claims. No guaranteed score increases or removal of accurate information.',source:'16 CFR § 310.3',url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310/section-310.3'},
+ {key:'tsr_recordkeeping',title:'Telemarketing recordkeeping plan',detail:'Review applicable five-year recordkeeping requirements, roles, evidence and retention schedules. Do not store actual call records in this preview.',source:'16 CFR § 310.5',url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310/section-310.5'},
+ {key:'tsr_billing',title:'Credit repair payment timing and evidence',detail:'For TSR-covered credit repair, verify the entire promised service period has expired and a consumer report showing promised results was issued more than six months after achievement and provided to the customer. Review complete performance and all other rules before any payment request.',source:'16 CFR § 310.4(a)(2)',url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310/section-310.4'},
+ {key:'tsr_referrals',title:'Affiliate and third-party sales oversight',detail:'Verify actual promotional, referral and sales practices, compensation disclosures, vendor responsibilities and appropriate oversight. No third party may be used to bypass applicable restrictions.',source:'16 CFR §§ 310.3–310.4',url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310'}
 ]);
 const complianceLabels=Object.freeze({pending:'Not reviewed',in_progress:'In progress',reviewed:'Owner-reviewed (not approval)'});
 let complianceSeq=0,complianceBusy=false,complianceReady=false,complianceActor=null,complianceLatest=new Map();
@@ -3789,12 +3875,12 @@ function resetCompliance(){
  ++complianceSeq;complianceBusy=false;complianceReady=false;complianceActor=null;complianceLatest=new Map();
  el('ownerCompliance').classList.add('hidden');el('complianceRefresh').disabled=true;
  for(const id of ['compliancePending','complianceProgress','complianceReviewed'])el(id).textContent='—';
- el('complianceTasks').replaceChildren();el('complianceHistory').replaceChildren();
- el('complianceStatus').textContent='Waiting for owner verification.';complianceScenarioReset();
+ el('complianceTasks').replaceChildren();el('complianceTsrTasks').replaceChildren();el('complianceHistory').replaceChildren();
+ el('complianceStatus').textContent='Waiting for owner verification.';complianceScenarioReset();resetComplianceLabs();
 }
-function complianceControls(){el('complianceRefresh').disabled=complianceBusy;el('complianceState').disabled=!complianceReady||complianceBusy;for(const c of complianceInputs())c.disabled=!complianceReady||complianceBusy;}
+function complianceControls(){el('complianceRefresh').disabled=complianceBusy;el('complianceState').disabled=!complianceReady||complianceBusy;for(const c of complianceInputs())c.disabled=!complianceReady||complianceBusy;renderComplianceLabs();}
 function renderComplianceTasks(){
- const container=el('complianceTasks');container.replaceChildren();
+ const container=el('complianceTasks'),tsrContainer=el('complianceTsrTasks');container.replaceChildren();tsrContainer.replaceChildren();
  const counts={pending:0,in_progress:0,reviewed:0};
  for(const item of complianceItems){
   const previous=complianceLatest.get(item.key),current=previous?.review_status||'pending';counts[current]++;
@@ -3809,7 +3895,7 @@ function renderComplianceTasks(){
   select.addEventListener('change',()=>{save.disabled=!complianceReady||complianceBusy||select.value===current;});
   save.addEventListener('click',()=>void saveCompliance(item.key,select.value));
   control.append(label,select,save);if(previous)control.append(complianceNode('p','Updated '+complianceDate(previous.created_at),'dash-small'));
-  row.append(info,control);container.append(row);
+  row.append(info,control);(item.key.startsWith('tsr_')?tsrContainer:container).append(row);
  }
  el('compliancePending').textContent=String(counts.pending);el('complianceProgress').textContent=String(counts.in_progress);el('complianceReviewed').textContent=String(counts.reviewed);complianceControls();
 }
@@ -3834,7 +3920,7 @@ async function complianceAuthorize(){
 async function loadCompliance(message=''){
  if(!complianceVisible()||!supabase)return;
  const seq=++complianceSeq;
- complianceBusy=true;complianceReady=false;complianceActor=null;complianceLatest=new Map();el('complianceTasks').replaceChildren();el('complianceHistory').replaceChildren();
+ complianceBusy=true;complianceReady=false;complianceActor=null;complianceLatest=new Map();el('complianceTasks').replaceChildren();el('complianceTsrTasks').replaceChildren();el('complianceHistory').replaceChildren();
  for(const id of ['compliancePending','complianceProgress','complianceReviewed'])el(id).textContent='—';
  complianceControls();el('complianceStatus').textContent='Checking owner access…';
  try{
@@ -3851,7 +3937,7 @@ async function loadCompliance(message=''){
   renderComplianceTasks();renderComplianceHistory(history.data);el('complianceStatus').textContent=message||'Checklist loaded. Review status is shared with authorized owners.';
  }catch{
   if(seq!==complianceSeq||!complianceVisible())return;
-  complianceReady=false;complianceBusy=false;complianceActor=null;complianceLatest=new Map();el('complianceTasks').replaceChildren();el('complianceHistory').replaceChildren();
+  complianceReady=false;complianceBusy=false;complianceActor=null;complianceLatest=new Map();el('complianceTasks').replaceChildren();el('complianceTsrTasks').replaceChildren();el('complianceHistory').replaceChildren();
   el('complianceStatus').textContent='Unable to load. Verify your owner access and current preview agreement, then refresh.';
  }finally{if(seq===complianceSeq&&complianceVisible()){complianceBusy=false;complianceControls();renderComplianceScenario();}}
 }
@@ -3879,6 +3965,108 @@ for(const pair of complianceStates.split(',')){const [value,name]=pair.split(':'
 el('complianceRefresh').addEventListener('click',()=>void loadCompliance());
 el('complianceState').addEventListener('change',renderComplianceScenario);
 for(const c of complianceInputs())c.addEventListener('change',renderComplianceScenario);
+
+/* Fictional training only: do not use these dates or selections as live authorizations. */
+const contractLabIds=['contractLabRights','contractLabSigned','contractLabCopies','contractLabConsent'];
+const tsrLabDateIds=['tsrLabEnd','tsrLabAchieved','tsrLabIssued','tsrLabDelivered','tsrLabAsOf'];
+const tsrLabIds=['tsrLabChannel',...tsrLabDateIds,'tsrLabEvidence','tsrLabPerformance','tsrLabBoundaryExample','tsrLabAfterExample'];
+let contractLabCancelled=false;
+function labEnabled(){return complianceVisible()&&complianceReady&&!complianceBusy;}
+function labISO(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const year=Number(value.slice(0,4));
+ if(year<2020||year>2100)return null;
+ const date=new Date(value+'T00:00:00Z');
+ return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value?value:null;
+}
+function labAddMonths(value,months){
+ const iso=labISO(value);
+ if(!iso||!Number.isInteger(months)||months<0||months>12)return null;
+ const d=new Date(iso+'T00:00:00Z'),year=d.getUTCFullYear(),month=d.getUTCMonth()+months,day=d.getUTCDate();
+ const last=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ const target=new Date(Date.UTC(year,month,Math.min(day,last)));
+ return target.toISOString().slice(0,10);
+}
+function labNextDay(value){
+ const iso=labISO(value);if(!iso)return null;
+ const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);
+}
+function contractLabCheck({rights,signed,copies,consent,cancelled,asOf}){
+ const date=labISO(asOf),validDate=!!date&&date>='2027-01-04'&&date<='2029-12-31';
+ return {validDate,prerequisites:!!(rights&&signed&&copies&&consent),elapsed:validDate&&date>='2027-01-08',cancelled:!!cancelled,exampleReady:!!(rights&&signed&&copies&&consent&&!cancelled&&validDate&&date>='2027-01-08'),livePermitted:false};
+}
+function contractLabReset(){
+ contractLabCancelled=false;
+ for(const id of contractLabIds)el(id).checked=false;
+ el('contractLabAsOf').value='2027-01-04';renderContractLab();
+}
+function renderContractLab(){
+ const enabled=labEnabled();let prior=true;
+ for(const id of contractLabIds){
+  const c=el(id);if(!prior)c.checked=false;c.disabled=!enabled||contractLabCancelled||!prior;prior=prior&&c.checked;
+ }
+ el('contractLabAsOf').disabled=!enabled;el('contractLabCancel').disabled=!enabled||contractLabCancelled||!el('contractLabSigned').checked;
+ el('contractLabReset').disabled=!enabled;
+ const [rights,signed,copies,consent]=contractLabIds.map(id=>el(id).checked);
+ const result=contractLabCheck({rights,signed,copies,consent,cancelled:contractLabCancelled,asOf:el('contractLabAsOf').value});
+ let message;
+ if(!enabled)message='Complete the sample steps once owner review is available.';
+ else if(result.cancelled)message='Sample cancellation recorded. This example cannot proceed. Reset to start another test.';
+ else if(!result.validDate)message='Select a valid fictional review date on or after January 4, 2027.';
+ else if(!result.prerequisites)message='Sample disclosure, signing, copies and authorization steps must all be completed.';
+ else if(!result.elapsed)message='Sample cancellation period is still open. No service may begin in this example.';
+ else message='Sample enrollment prerequisites and the assumed waiting period are satisfied. Jurisdiction, documents, identity and authorization still require real review.';
+ el('contractLabResult').textContent=message+' Real service remains locked.';
+}
+function tsrLabEvaluate({channel,end,achieved,issued,delivered,asOf,evidence,performance}){
+ const dates=[end,achieved,issued,delivered,asOf].map(labISO);
+ const [e,a,i,d,r]=dates;
+ const boundary=a?labAddMonths(a,6):null;
+ const completeDates=dates.every(Boolean);
+ const validSequence=!!(completeDates&&a<=i&&i<=d&&d<=r);
+ const serviceExpired=!!(e&&r&&r>e);
+ const strictAfter=!!(boundary&&i&&i>boundary);
+ const covered=['outbound','inbound','referral'].includes(channel);
+ const channelReview=!covered;
+ const candidate=!!(covered&&completeDates&&validSequence&&serviceExpired&&strictAfter&&evidence&&performance);
+ return {completeDates,validSequence,serviceExpired,strictAfter,boundary,firstLaterDay:boundary?labNextDay(boundary):null,covered,channelReview,evidence:!!evidence,performance:!!performance,candidate,livePermitted:false};
+}
+function tsrLabPreset(later){
+ const sample=['2027-02-05','2027-02-05',later?'2027-08-06':'2027-08-05','2027-08-06','2027-08-07'];
+ for(let n=0;n<tsrLabDateIds.length;n++)el(tsrLabDateIds[n]).value=sample[n];
+ el('tsrLabChannel').value='inbound';el('tsrLabEvidence').checked=true;el('tsrLabPerformance').checked=true;
+ renderTsrLab();
+}
+function resetTsrLab(){
+ const original=['2027-02-05','2027-02-05','2027-08-05','2027-08-06','2027-08-06'];
+ for(let n=0;n<tsrLabDateIds.length;n++)el(tsrLabDateIds[n]).value=original[n];
+ el('tsrLabChannel').value='unknown';el('tsrLabEvidence').checked=false;el('tsrLabPerformance').checked=false;
+ renderTsrLab();
+}
+function renderTsrLab(){
+ const enabled=labEnabled();
+ for(const id of tsrLabIds)el(id).disabled=!enabled;
+ const channel=el('tsrLabChannel').value;
+ const [end,achieved,issued,delivered,asOf]=tsrLabDateIds.map(id=>el(id).value);
+ const r=tsrLabEvaluate({channel,end,achieved,issued,delivered,asOf,evidence:el('tsrLabEvidence').checked,performance:el('tsrLabPerformance').checked});
+ el('tsrLabChannelResult').textContent=r.covered?'Potential TSR-covered sales activity. Apply the stricter payment test; legal review still required.':channel==='web'||channel==='support'?'No automatic exemption. Verify the actual sales and referral activity with counsel before classifying this channel.':'Unverified sales activity. Hold billing and obtain a channel review.';
+ el('tsrLabBoundary').textContent=r.boundary||'—';
+ el('tsrLabEarliest').textContent=r.firstLaterDay?'First date after example boundary: '+r.firstLaterDay+'.':'The report must be issued after the boundary.';
+ const checks=el('tsrLabChecks');checks.replaceChildren();
+ for(const [ok,text] of [[r.completeDates,'All fictional dates are valid'],[r.validSequence,'Results, report issuance, delivery and review are in chronological order'],[r.serviceExpired,'Promised service period expired before review'],[r.strictAfter,'Report was issued strictly more than six calendar months after the result'],[r.evidence,'Example results shown in the report and report delivered'],[r.performance,'Example agreed services fully completed']]){
+  checks.append(complianceNode('li',(ok?'Met · ':'Not met · ')+text));
+ }
+ const detail=!enabled?'Owner review is unavailable.':r.channelReview?'Sales-channel classification remains unresolved. No exemption has been established.':r.candidate?'The fictional TSR timing and evidence conditions are demonstrated. This is not approval to charge.':'The fictional TSR timing or evidence conditions are not satisfied.';
+ el('tsrLabResult').textContent=detail+' Actual invoicing and payment remain locked.';
+}
+function resetComplianceLabs(){contractLabReset();resetTsrLab();}
+function renderComplianceLabs(){renderContractLab();renderTsrLab();}
+for(const id of [...contractLabIds,'contractLabAsOf'])el(id).addEventListener('change',renderContractLab);
+el('contractLabCancel').addEventListener('click',()=>{if(labEnabled()&&el('contractLabSigned').checked){ contractLabCancelled=true;renderContractLab();}});
+el('contractLabReset').addEventListener('click',()=>{if(labEnabled())contractLabReset();});
+for(const id of ['tsrLabChannel',...tsrLabDateIds,'tsrLabEvidence','tsrLabPerformance'])el(id).addEventListener('change',renderTsrLab);
+el('tsrLabBoundaryExample').addEventListener('click',()=>{if(labEnabled())tsrLabPreset(false);});
+el('tsrLabAfterExample').addEventListener('click',()=>{if(labEnabled())tsrLabPreset(true);});
 
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
