@@ -586,6 +586,15 @@ footer {
 .compliance-lab-checks{padding-left:20px;font-size:14px;line-height:1.7;color:var(--navy)}
 @media(max-width:620px){.compliance-date-grid{grid-template-columns:1fr}.compliance-lab-actions .button{width:100%}}
 
+.contract-demo-warning{background:#fff7e5;border:1px solid #ead69c;color:#725309;padding:14px 16px;border-radius:10px;margin:14px 0}
+.contract-demo-status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #dbe5f2}.contract-demo-status strong{display:block;font-size:20px}
+.contract-demo-steps{list-style:none;margin:18px 0;padding:0;display:grid;gap:8px}.contract-demo-steps li{display:flex;align-items:flex-start;gap:10px;font-size:14px;padding:10px 12px;background:#f4f8fc;border:1px solid #dce6f1;border-radius:9px}.contract-demo-steps li strong{display:block;line-height:1.4}.contract-demo-dot{flex:0 0 25px;height:25px;display:grid;place-items:center;border-radius:50%;border:1px solid #c3d3e8;background:white;font-weight:700;color:#42658d}.contract-demo-steps li.is-done .contract-demo-dot{background:#e1f5e9;border-color:#a5d5b5;color:#17663b}.contract-demo-steps li.is-next{border-color:#84b4f7;background:#edf5ff}
+.contract-demo-current{padding:16px;border:1px solid #dbe5f2;border-radius:12px;background:white}.contract-demo-current h4{margin-top:0}.contract-demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.contract-demo-copy{border-top:1px solid #dbe5f2;margin-top:16px;padding-top:14px}.contract-demo-copy summary,.contract-demo-current summary{cursor:pointer;font-weight:700;color:#164e91}
+.contract-demo-packet{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:14px/1.55 system-ui,sans-serif;max-height:380px;overflow:auto;background:#f5f8fc;border:1px solid #d9e3ee;padding:14px;border-radius:9px}
+.contract-demo-history{padding-left:23px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:520px){.contract-demo-status{align-items:start;flex-direction:column}.contract-demo-actions .button{width:100%}}
+
 </style>
 </head>
 
@@ -973,6 +982,7 @@ footer {
         <article class="roadmap-phase"><h4>4. Authorize report access</h4><p>Only after the necessary approvals will our team request specific permission to access reports and coordinate appropriate correspondence. You remain in control of your credit information.</p></article>
       </div>
       <p class="roadmap-note"><strong>Not an offer or service agreement.</strong> The current preview acknowledgements are not executed credit repair contracts, signatures, or consent to obtain credit reports. You cannot order paid services here. IdentityIQ remains optional. Do not enter sensitive information.</p>
+      <button type="button" class="button outline hidden" data-report-preview data-go="documents">Try the saved enrollment walkthrough</button>
     </section>
 
     <section class="dashboard-panel hidden" id="creditRoadmap" aria-labelledby="creditRoadmapTitle">
@@ -1150,6 +1160,26 @@ footer {
 </div>
   </div>
   <div class="dash-panel hidden" data-section="documents">
+    <section class="dashboard-panel hidden" data-report-preview id="contractDemoPanel" aria-labelledby="contractDemoTitle">
+      <div class="support-heading"><div><h3 id="contractDemoTitle">Service enrollment walkthrough</h3><p class="dash-small">Practice the future enrollment process. Your progress is saved to this verified preview account.</p></div><button id="contractDemoRefresh" class="button outline" type="button" disabled>Refresh</button></div>
+      <div class="contract-demo-warning"><strong>Fictional only — no contract or consent.</strong> The example uses Jordan Example and fixed dates, not your signature, actual information or a live deadline. No new payment, credit report access or paid service is enabled.</div>
+      <div class="contract-demo-status"><div><span class="dash-small">Example status</span><strong id="contractDemoState">Not loaded</strong></div><span class="dash-pill">Actual services locked</span></div>
+      <ol class="contract-demo-steps" id="contractDemoSteps"></ol>
+      <div id="contractDemoCurrent" class="contract-demo-current hidden">
+        <h4 id="contractDemoStepTitle"></h4><p id="contractDemoStepBody"></p>
+        <a id="contractDemoRightsLink" class="hidden" href="https://uscode.house.gov/us/usc/t15/s1679c/" target="_blank" rel="noopener noreferrer">Read the official consumer rights disclosure ↗</a>
+        <details id="contractDemoTerms" class="hidden"><summary>Read fictional agreement and example cancellation copies</summary><pre class="contract-demo-packet" id="contractDemoTermsText"></pre></details>
+        <div class="contract-demo-actions"><button class="button" type="button" id="contractDemoNext" disabled>Start fictional walkthrough</button><button class="button outline hidden" type="button" id="contractDemoCancel" disabled>Cancel this example</button></div>
+      </div>
+      <p id="contractDemoNotice" class="dash-small" role="status" aria-live="polite">Sign in to load the walkthrough.</p>
+      <section id="contractDemoPacket" class="contract-demo-copy hidden" aria-labelledby="contractDemoPacketTitle">
+        <h4 id="contractDemoPacketTitle">Your fictional document packet</h4><p>Available after the simulated signature. It is a sample receipt packet, not completed statutory documents or legal proof. Save a copy for review.</p>
+        <label for="contractDemoPacketRun">Example packet</label> <select id="contractDemoPacketRun" disabled></select><details id="contractDemoPacketDetails"><summary>View full fictional packet</summary><pre class="contract-demo-packet" id="contractDemoPacketText"></pre></details>
+        <button type="button" id="contractDemoDownload" class="button outline" disabled>Save sample packet (.txt)</button>
+      </section>
+      <details class="contract-demo-copy" id="contractDemoHistoryDetails"><summary>Preview activity record</summary><p class="dash-small">These server timestamps show actions in the simulation, not dates on an actual contract.</p><ol id="contractDemoHistory" class="contract-demo-history"></ol></details>
+    </section>
+
     <div class="dashboard-panel">
       <span class="dash-pill">Fictional demo — Uploads disabled</span>
       <h3>Document Center</h3>
@@ -1288,6 +1318,13 @@ footer {
 <div class="dashboard hidden" id="ownerView">
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
   <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
+
+  <section class="dashboard-panel hidden" data-report-preview id="contractDemoOwner" aria-labelledby="contractDemoOwnerTitle">
+    <div class="support-heading"><div><h3 id="contractDemoOwnerTitle">Enrollment walkthrough records</h3><p class="dash-small">Read-only audit history for fictional customer enrollment. No owner approval controls or actual service eligibility are present.</p></div><button type="button" class="button outline" id="contractDemoOwnerRefresh" disabled>Refresh</button></div>
+    <p class="roadmap-note"><strong>Development only.</strong> Signature, cancellation, copy and authorization actions are fictional. Never treat them as permission to retrieve reports, perform services or bill.</p>
+    <p id="contractDemoOwnerStatus" class="dash-small" role="status">Not loaded.</p>
+    <div id="contractDemoOwnerList" class="ops-queue"></div>
+  </section>
 
   <section class="dashboard-panel hidden" id="ownerCompliance" aria-labelledby="complianceTitle">
     <div class="support-heading"><div><h3 id="complianceTitle">Compliance Center</h3><p class="dash-small">Shared launch-readiness reviews for CreditPilot AI LLC.</p></div><button id="complianceRefresh" type="button" class="button outline" disabled>Refresh</button></div>
@@ -1765,7 +1802,7 @@ async function loadOwnerConsole() {
   initOwnerRoadmap(customers);
   initOwnerMailings(customers);
   initOwnerReportFiles(customers);
-  if(developmentAI){startOwnerOperations();startCompliance();}
+  if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
   if(developmentAI)void loadDisputeTrackOwner();
   if(developmentAI)void loadIdiqEnrollmentOwner();
   void loadOwnerBetaFeedback();
@@ -2426,6 +2463,8 @@ function activateDashboardPanel(name) {
   if(developmentAI&&name==='notifications')void loadPreviewNotifications();
   if(developmentAI&&name==='overview')void loadIdiqEnrollmentCustomer(false);
   else resetIdiqEnrollmentCustomer();
+  if(developmentAI&&name==='documents')void contractDemoLoadCustomer();
+  else contractDemoResetCustomer();
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -3872,6 +3911,7 @@ function renderComplianceScenario(){
  el('complianceScenarioResult').textContent=!complianceReady?'Service review pending · Billing locked.':(services?'Example service prerequisites selected. ':'Example service prerequisites incomplete. ')+(billing?'Example billing prerequisite selected. ':'Example billing prerequisites incomplete. ')+'Actual services and billing remain locked.';
 }
 function resetCompliance(){
+ contractDemoReset();
  ++complianceSeq;complianceBusy=false;complianceReady=false;complianceActor=null;complianceLatest=new Map();
  el('ownerCompliance').classList.add('hidden');el('complianceRefresh').disabled=true;
  for(const id of ['compliancePending','complianceProgress','complianceReviewed'])el(id).textContent='—';
@@ -4067,6 +4107,171 @@ el('contractLabReset').addEventListener('click',()=>{if(labEnabled())contractLab
 for(const id of ['tsrLabChannel',...tsrLabDateIds,'tsrLabEvidence','tsrLabPerformance'])el(id).addEventListener('change',renderTsrLab);
 el('tsrLabBoundaryExample').addEventListener('click',()=>{if(labEnabled())tsrLabPreset(false);});
 el('tsrLabAfterExample').addEventListener('click',()=>{if(labEnabled())tsrLabPreset(true);});
+
+/* Fictional, persistent enrollment walkthrough — not a contract, e-signature or report authorization. */
+const contractDemoVersion='contract-demo-2026-12-28-v1';
+const contractDemoSequence=['started','rights_reviewed','terms_reviewed','simulated_signature','copies_reviewed','simulated_authorization','window_elapsed'];
+const contractDemoLabels=Object.freeze({started:'Example started',rights_reviewed:'Rights example reviewed',terms_reviewed:'Agreement example reviewed',simulated_signature:'Fictional signature simulated',copies_reviewed:'Sample copies reviewed',simulated_authorization:'Fictional authorization simulated',window_elapsed:'Post-waiting-period example tested',cancelled:'Example cancelled'});
+const contractDemoSteps=Object.freeze([
+ ['rights_reviewed','Review consumer rights','Review the official federal consumer rights information before continuing. This is an educational exercise, not delivery of the required standalone signed disclosure.','Record sample rights review'],
+ ['terms_reviewed','Review example service terms','Open the sample agreement and the two illustrative cancellation copies. They contain invented terms and are not complete legal notices.','Record sample terms review'],
+ ['simulated_signature','Simulate signature','No real signature or personal details are collected. The sample packet becomes available immediately when the fictional signature event is saved.','Simulate signature — non-binding'],
+ ['copies_reviewed','Review document copies','Open and review the fictional document packet below. The packet contains example terms, a rights review record, two example cancellation copies, and an event receipt. No legal delivery is claimed.','Record sample copies review'],
+ ['simulated_authorization','Simulate report authorization','Practice a separate authorization step. No report access, upload, provider connection, power of attorney, freeze or dispute permission is granted.','Simulate authorization — non-binding'],
+ ['window_elapsed','Test the waiting period','Sample execution date: January 4, 2027. For this illustration only, January 5–7 are assumed business days; January 8 is after the sample waiting period. This is not an actual deadline, calendar or service-start instruction.','Test after sample waiting period — Jan 8']
+]);
+const contractDemoTermsText=[
+ 'CREDITPILOT AI LLC — FICTIONAL DOCUMENT PACKET',
+ 'Version: '+contractDemoVersion,
+ 'TRAINING SAMPLE. NOT A SERVICE OFFER, CONTRACT, SIGNATURE, DISCLOSURE OR CONSENT.',
+ '',
+ '1. EXAMPLE RIGHTS INFORMATION',
+ 'A consumer can question inaccurate credit information without paying a credit repair company. Accurate, current and verifiable information must not be challenged merely to remove it. The required separate statutory disclosure must be delivered in an approved live workflow.',
+ 'Official rights text: https://uscode.house.gov/us/usc/t15/s1679c/',
+ '',
+ '2. EXAMPLE SERVICE TERMS',
+ 'Fictional participant: Jordan Example. Fictional jurisdiction: North Carolina. Simulated execution date: January 4, 2027.',
+ 'Example scope: review fictional report information for potential inaccuracies, prepare fact-specific sample correction requests, and show simulated correspondence progress. No actual services, guaranteed results or report retrieval. Example amount due: $0. No purchase or obligation. Real pricing, timing, business address, agent, bond information, state eligibility and statutory language require independent approval.',
+ 'No actual service starts on any date in this document. For the fixed sample only, the cancellation period is assumed to end January 7, 2027 at midnight Eastern time.',
+ '',
+ '3. ILLUSTRATIVE CANCELLATION COPY 1 OF 2',
+ 'Training exercise only. Jordan Example may choose Cancel this example in the portal before completing the exercise; no real agreement exists and no fee is due. Example date: January 7, 2027. No real cancellation is submitted. Seller address, required legal wording and signature fields are intentionally absent.',
+ '',
+ '4. ILLUSTRATIVE CANCELLATION COPY 2 OF 2',
+ 'Training exercise only. Jordan Example may choose Cancel this example in the portal before completing the exercise; no real agreement exists and no fee is due. Example date: January 7, 2027. No real cancellation is submitted. Seller address, required legal wording and signature fields are intentionally absent.',
+ '',
+ 'Official federal cancellation reference: https://uscode.house.gov/us/usc/t15/s1679e/',
+ 'Official NC contract reference: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_66/GS_66-224.html',
+ '',
+ '5. FICTIONAL AUTHORIZATION',
+ 'A future service would require separate specific written authorization, approved purpose, scope, duration and withdrawal procedure. This example grants no rights to obtain a report, use a membership, send correspondence or charge a fee.'
+].join('\n');
+let contractDemoCustomerSeq=0,contractDemoOwnerSeq=0,contractDemoBusy=false,contractDemoReady=false,contractDemoActor=null,contractDemoRows=[],contractDemoOwnerCustomers=new Map();
+function contractDemoNode(tag,text,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;return n;}
+function contractDemoDate(value){const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleString('en-US',{timeZone:'America/New_York',year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'Unavailable';}
+function contractDemoCustomerVisible(){return developmentAI&&!el('portal').classList.contains('hidden')&&!el('dashboardView').classList.contains('hidden')&&!document.querySelector('[data-section="documents"]').classList.contains('hidden');}
+function contractDemoOwnerVisible(){return developmentAI&&!el('portal').classList.contains('hidden')&&!el('ownerView').classList.contains('hidden');}
+function contractDemoValid(row){
+ return row&&Number.isSafeInteger(row.id)&&row.id>0&&Number.isInteger(row.run_no)&&row.run_no>=1&&row.run_no<=10&&typeof row.user_id==='string'&&Object.hasOwn(contractDemoLabels,row.event_code)&&row.packet_version===contractDemoVersion&&typeof row.created_at==='string'&&Number.isFinite(new Date(row.created_at).getTime());
+}
+function contractDemoLatest(rows){return rows.length?rows[rows.length-1]:null;}
+function contractDemoNextCode(rows){
+ const last=contractDemoLatest(rows);
+ if(!last)return 'started';
+ if(['cancelled','window_elapsed'].includes(last.event_code))return last.run_no<10?'started':null;
+ return contractDemoSequence[contractDemoSequence.indexOf(last.event_code)+1]||null;
+}
+function contractDemoCanCancel(rows){const last=contractDemoLatest(rows);return !!last&&!['cancelled','window_elapsed'].includes(last.event_code);}
+function contractDemoPacketFor(rows,run){
+ const events=rows.filter(r=>r.run_no===run);
+ if(!events.some(r=>r.event_code==='simulated_signature'))return null;
+ return contractDemoTermsText+'\n\n6. FICTIONAL ACTIVITY RECEIPT\nRun '+run+'\n'+events.map(r=>contractDemoLabels[r.event_code]+' — server event '+contractDemoDate(r.created_at)).join('\n')+'\n\nThis is not proof of actual signature, disclosure, authorization, service or cancellation. Actual services and billing remain locked.\n';
+}
+function contractDemoResetCustomer(){
+ ++contractDemoCustomerSeq;contractDemoRows=[];contractDemoReady=false;contractDemoBusy=false;contractDemoActor=null;
+ for(const id of ['contractDemoRefresh','contractDemoNext','contractDemoCancel','contractDemoDownload','contractDemoPacketRun'])el(id).disabled=true;
+ for(const id of ['contractDemoCurrent','contractDemoPacket','contractDemoCancel','contractDemoRightsLink','contractDemoTerms'])el(id).classList.add('hidden');
+ for(const id of ['contractDemoSteps','contractDemoHistory','contractDemoPacketRun'])el(id).replaceChildren();
+ el('contractDemoTerms').open=false;el('contractDemoPacketDetails').open=false;el('contractDemoHistoryDetails').open=false;
+ for(const id of ['contractDemoPacketText','contractDemoTermsText','contractDemoStepTitle','contractDemoStepBody'])el(id).textContent='';
+ el('contractDemoState').textContent='Not loaded';el('contractDemoNotice').textContent='Sign in to load the walkthrough.';
+}
+function contractDemoResetOwner(){++contractDemoOwnerSeq;contractDemoOwnerCustomers=new Map();el('contractDemoOwnerRefresh').disabled=true;el('contractDemoOwnerList').replaceChildren();el('contractDemoOwnerStatus').textContent='Not loaded.';}
+function contractDemoReset(){contractDemoResetCustomer();contractDemoResetOwner();}
+async function contractDemoAuthorize(owner=false){
+ const {data:{user},error}=await supabase.auth.getUser();if(error||!user?.email_confirmed_at)throw Error('Verified login required');
+ const [ack,role]=await Promise.all([supabase.rpc('creditpilot_preview_onboarding_status'),owner?supabase.rpc('creditpilot_is_owner'):Promise.resolve(null)]);
+ if(ack.error||!Array.isArray(ack.data)||!ack.data.some(a=>a.version===onboardingVersion&&a.acknowledged_at)||(owner&&(role?.error||role?.data!==true)))throw Error('Access not available');
+ return user.id;
+}
+function contractDemoRenderPacket(){
+ const select=el('contractDemoPacketRun'),run=Number(select.value),packet=contractDemoPacketFor(contractDemoRows,run);
+ el('contractDemoPacketText').textContent=packet||'';el('contractDemoDownload').disabled=!contractDemoReady||contractDemoBusy||!packet;
+}
+function contractDemoRender(){
+ const last=contractDemoLatest(contractDemoRows),next=contractDemoNextCode(contractDemoRows),current=last?contractDemoRows.filter(r=>r.run_no===last.run_no):[],done=new Set(current.map(r=>r.event_code));
+ const active=contractDemoReady&&!contractDemoBusy;
+ el('contractDemoState').textContent=last?'Example '+last.run_no+' · '+contractDemoLabels[last.event_code]:'Not started';
+ const list=el('contractDemoSteps');list.replaceChildren();
+ for(const [index,[code,title]] of contractDemoSteps.entries()){
+  const li=contractDemoNode('li',null,done.has(code)?'is-done':next===code?'is-next':'');
+  li.append(contractDemoNode('span',done.has(code)?'✓':String(index+1),'contract-demo-dot'),contractDemoNode('strong',title+(done.has(code)?' — recorded':'')));list.append(li);
+ }
+ el('contractDemoRefresh').disabled=contractDemoBusy;
+ el('contractDemoCurrent').classList.toggle('hidden',!contractDemoReady);
+ el('contractDemoCancel').classList.toggle('hidden',!contractDemoCanCancel(contractDemoRows));el('contractDemoCancel').disabled=!active;
+ el('contractDemoRightsLink').classList.toggle('hidden',next!=='rights_reviewed');
+ el('contractDemoTerms').classList.toggle('hidden',next!=='terms_reviewed');
+ el('contractDemoTermsText').textContent=next==='terms_reviewed'?contractDemoTermsText:'';
+ const step=contractDemoSteps.find(x=>x[0]===next),button=el('contractDemoNext');
+ el('contractDemoStepTitle').textContent=step?step[1]:next==='started'?'Start a fictional enrollment':last?.event_code==='cancelled'?'Example cancelled':'Example complete';
+ el('contractDemoStepBody').textContent=step?step[2]:next==='started'?'Use a new fictional example. Older sample packets and activity remain available. No customer information or real signature is requested.':'Maximum of 10 examples reached. Review your saved records. Actual service and billing remain locked.';
+ button.textContent=step?step[3]:next==='started'?'Start new fictional walkthrough':'No further action';button.disabled=!active||!next;button.classList.toggle('hidden',!next);
+ const history=el('contractDemoHistory');history.replaceChildren();
+ for(const row of [...contractDemoRows].reverse())history.append(contractDemoNode('li','Run '+row.run_no+' · '+contractDemoLabels[row.event_code]+' · '+contractDemoDate(row.created_at)));
+ if(!contractDemoRows.length)history.append(contractDemoNode('li','No fictional activity yet.'));
+ const runs=[...new Set(contractDemoRows.filter(r=>r.event_code==='simulated_signature').map(r=>r.run_no))].reverse(),select=el('contractDemoPacketRun'),previous=Number(select.value);select.replaceChildren();
+ for(const n of runs){const opt=contractDemoNode('option','Run '+n);opt.value=String(n);select.append(opt);}
+ if(runs.length)select.value=String(runs.includes(previous)?previous:runs[0]);
+ el('contractDemoPacket').classList.toggle('hidden',!runs.length);select.disabled=!active;contractDemoRenderPacket();
+}
+async function contractDemoLoadCustomer(action=null){
+ if(!supabase||!contractDemoCustomerVisible()||contractDemoBusy)return;
+ if(action&&(!contractDemoReady||(action!=='cancelled'&&action!==contractDemoNextCode(contractDemoRows))||(action==='cancelled'&&!contractDemoCanCancel(contractDemoRows))))return;
+ const seq=++contractDemoCustomerSeq,prior=contractDemoLatest(contractDemoRows)?.id||0,actorBefore=contractDemoActor,active=()=>seq===contractDemoCustomerSeq&&contractDemoCustomerVisible();
+ contractDemoBusy=true;
+ for(const id of ['contractDemoRefresh','contractDemoNext','contractDemoCancel','contractDemoDownload','contractDemoPacketRun'])el(id).disabled=true;
+ el('contractDemoNotice').textContent=action?'Saving fictional step…':'Loading saved fictional records…';
+ try{
+  const actor=await contractDemoAuthorize();if(!active())return;
+  if(action&&actor!==actorBefore)throw Error('Session changed');
+  if(action){
+   const {error}=await supabase.from('creditpilot_contract_demo_events').insert({event_code:action,prior_event_id:prior});if(!active())return;if(error)throw error;
+  }
+  const {data,error}=await supabase.from('creditpilot_contract_demo_events').select('id,user_id,run_no,event_code,packet_version,created_at').eq('user_id',actor).order('id',{ascending:true}).limit(80);
+  if(!active())return;
+  if(error||!Array.isArray(data)||!data.every(r=>contractDemoValid(r)&&r.user_id===actor))throw Error('Invalid records');
+  contractDemoActor=actor;contractDemoRows=data;contractDemoReady=true;contractDemoBusy=false;
+  contractDemoRender();if(action==='simulated_signature'){el('contractDemoPacketRun').value=String(contractDemoLatest(contractDemoRows).run_no);contractDemoRenderPacket();}el('contractDemoNotice').textContent=action==='cancelled'?'Example cancelled. No actual contract or service was cancelled.':action==='window_elapsed'?'Example complete. Actual services and billing remain locked.':action?'Fictional step recorded. Actual services remain locked.':'Saved example records loaded.';
+ }catch{
+  if(active()){
+   contractDemoReady=false;contractDemoBusy=false;contractDemoActor=null;contractDemoRows=[];
+   contractDemoRender();el('contractDemoState').textContent='Unavailable';el('contractDemoNotice').textContent='Unable to confirm the record. Refresh before retrying. Verified account and current preview acknowledgements are required.';
+  }
+ }finally{if(active()){contractDemoBusy=false;el('contractDemoRefresh').disabled=false;}}
+}
+async function contractDemoLoadOwner(customers=null){
+ if(!supabase||!contractDemoOwnerVisible())return;
+ if(Array.isArray(customers))contractDemoOwnerCustomers=new Map(customers.map(c=>[c.user_id,c.email]));
+ const seq=++contractDemoOwnerSeq,active=()=>seq===contractDemoOwnerSeq&&contractDemoOwnerVisible(),list=el('contractDemoOwnerList');
+ list.replaceChildren();el('contractDemoOwnerRefresh').disabled=true;el('contractDemoOwnerStatus').textContent='Checking owner permissions…';
+ try{
+  await contractDemoAuthorize(true);if(!active())return;
+  const {data,error}=await supabase.from('creditpilot_contract_demo_events').select('id,user_id,run_no,event_code,packet_version,created_at').order('id',{ascending:false}).limit(100);
+  if(!active())return;if(error||!Array.isArray(data)||!data.every(contractDemoValid))throw Error('Records unavailable');
+  el('contractDemoOwnerStatus').textContent=data.length?'Showing '+data.length+' most recent fictional events (up to 100).':'No fictional walkthrough activity yet.';
+  const groups=new Map();
+  for(const r of data){const key=r.user_id+':'+r.run_no;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+  for(const events of groups.values()){
+   const last=events[0],card=contractDemoNode('div',null,'dashboard-panel'),name=contractDemoOwnerCustomers.get(last.user_id)||('Account '+last.user_id.slice(0,8));
+   card.append(contractDemoNode('h4',name+' · Example '+last.run_no),contractDemoNode('p',contractDemoLabels[last.event_code]+' · '+contractDemoDate(last.created_at),'dash-small'));
+   const details=contractDemoNode('details',null),summary=contractDemoNode('summary','Recent recorded events'),hist=contractDemoNode('ol',null,'contract-demo-history');
+   for(const r of events)hist.append(contractDemoNode('li',contractDemoLabels[r.event_code]+' · '+contractDemoDate(r.created_at)));
+   details.append(summary,hist);card.append(details);list.append(card);
+  }
+ }catch{if(active()){list.replaceChildren();el('contractDemoOwnerStatus').textContent='Unable to load records. Verified owner access and current preview acknowledgements are required.';}}
+ finally{if(active())el('contractDemoOwnerRefresh').disabled=false;}
+}
+el('contractDemoNext').addEventListener('click',()=>{const next=contractDemoNextCode(contractDemoRows);if(next)void contractDemoLoadCustomer(next);});
+el('contractDemoCancel').addEventListener('click',()=>void contractDemoLoadCustomer('cancelled'));
+el('contractDemoRefresh').addEventListener('click',()=>void contractDemoLoadCustomer());
+el('contractDemoOwnerRefresh').addEventListener('click',()=>void contractDemoLoadOwner());
+el('contractDemoPacketRun').addEventListener('change',contractDemoRenderPacket);
+el('contractDemoDownload').addEventListener('click',()=>{
+ if(!contractDemoReady||contractDemoBusy||!contractDemoCustomerVisible())return;
+ const run=Number(el('contractDemoPacketRun').value),packet=contractDemoPacketFor(contractDemoRows,run);if(!packet)return;
+ const url=URL.createObjectURL(new Blob([packet],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='CreditPilotAI-fictional-enrollment-run-'+run+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
