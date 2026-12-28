@@ -595,6 +595,21 @@ footer {
 .contract-demo-history{padding-left:23px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:520px){.contract-demo-status{align-items:start;flex-direction:column}.contract-demo-actions .button{width:100%}}
 
+.journey-notice{border:1px solid #d9e4f4;border-left:4px solid #6085bd;background:#f5f8fd;border-radius:10px;padding:13px 15px;color:#304664;line-height:1.55;margin:12px 0}
+.journey-content{display:grid;gap:12px;margin:14px 0}
+.journey-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.journey-metric{border:1px solid #dbe5f3;border-radius:10px;padding:12px;background:#fff;min-width:0}
+.journey-metric small{display:block;color:#566c86;font-size:12px;margin-bottom:6px}
+.journey-metric strong{display:block;color:#132e58;font-size:16px;line-height:1.35}
+.journey-group{border:1px solid #dbe5f3;border-radius:10px;padding:14px;background:#fff}
+.journey-group h4{margin:0 0 6px}.journey-group p{margin:4px 0 12px}
+.journey-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #e7edf6}
+.journey-row:first-of-type{margin-top:8px}.journey-row strong{font-size:14px}.journey-row .button{font-size:13px;padding:7px 10px}
+.journey-row-status{font-size:13px;color:#536982;line-height:1.4;text-align:right}
+.journey-row-status.recorded{color:#24624b;font-weight:600}.journey-row-status.attention{color:#825d20;font-weight:600}
+.journey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:520px){.journey-row-status{text-align:left}.journey-row{align-items:flex-start}.journey-actions .button{flex:1 1 100%}}
+
 </style>
 </head>
 
@@ -983,6 +998,14 @@ footer {
       </div>
       <p class="roadmap-note"><strong>Not an offer or service agreement.</strong> The current preview acknowledgements are not executed credit repair contracts, signatures, or consent to obtain credit reports. You cannot order paid services here. IdentityIQ remains optional. Do not enter sensitive information.</p>
       <button type="button" class="button outline hidden" data-report-preview data-go="documents">Try the saved enrollment walkthrough</button>
+    </section>
+
+    <section class="dashboard-panel hidden" data-report-preview id="journeyCustomer" aria-labelledby="journeyCustomerTitle">
+      <div class="support-heading"><div><h3 id="journeyCustomerTitle">Your service journey</h3><p class="dash-small">See saved fictional activity from enrollment, report review and correspondence in one place.</p></div><button type="button" id="journeyCustomerRefresh" class="button outline">Refresh progress</button></div>
+      <div class="journey-notice"><strong>Development only.</strong> These are recorded simulations, not completed services. A sample letter, sandbox event or closed example does not mean a freeze, dispute, correction or physical mailing occurred.</div>
+      <p id="journeyCustomerStatus" class="dash-small" role="status">Not loaded.</p>
+      <div id="journeyCustomerContent" class="journey-content"></div>
+      <div class="journey-actions"><button type="button" class="button outline" data-go="documents">Enrollment documents</button><button type="button" class="button outline" data-go="report-files">Report &amp; case records</button><button type="button" class="button outline" data-go="mailing">Correspondence history</button></div>
     </section>
 
     <section class="dashboard-panel hidden" id="creditRoadmap" aria-labelledby="creditRoadmapTitle">
@@ -1432,6 +1455,15 @@ footer {
     <div id="opsQueue" class="ops-queue"></div>
     <p class="dash-small" id="opsUpdated"></p>
   </section>
+  <section class="dashboard-panel hidden" data-report-preview id="journeyOwner" aria-labelledby="journeyOwnerTitle">
+    <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow the saved fictional records for one verified account and open review cases directly when findings are released.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
+    <div class="journey-notice"><strong>Fictional records only.</strong> This console does not authorize services, report access, real freezes, disputes, or mailing. No completion is inferred from calendar days. Correspondence templates are not linked to specific findings.</div>
+    <div class="field"><label for="journeyOwnerCustomer">Verified preview account</label><select id="journeyOwnerCustomer" disabled><option value="">Select an account</option></select><small>Account must have current preview acknowledgements. Your own account can be used to test report and case workflow; the mailing queue requires a non-owner preview account.</small></div>
+    <p id="journeyOwnerStatus" class="dash-small" role="status">Select an account.</p>
+    <div id="journeyOwnerContent" class="journey-content"></div>
+    <div class="journey-actions"><button type="button" id="journeyOpenReport" class="button outline" disabled>Manage selected report</button><button type="button" id="journeyOpenCases" class="button outline" disabled>View case review queue</button><button type="button" id="journeyOpenMail" class="button outline" disabled>Manage selected correspondence</button></div>
+  </section>
+
   <section class="dashboard-panel hidden" id="ownerRoadmap" aria-labelledby="ownerRoadmapTitle">
     <div class="support-heading"><div><div class="eyebrow">Customer planning</div><h3 id="ownerRoadmapTitle">First 30 days · client roadmap</h3><p class="dash-small">Calendar windows for verified non-owner preview accounts, based on registration date in Eastern time. These are not completed work, dispute deadlines, or authorization to perform a service.</p></div></div>
     <div class="dashboard-grid">
@@ -1554,7 +1586,7 @@ footer {
 
   <section class="dashboard-panel hidden" data-report-preview id="disputeTrackOwner" aria-labelledby="disputeTrackOwnerTitle">
     <div class="support-heading"><div><div class="eyebrow">Fictional dispute workflow</div><h3 id="disputeTrackOwnerTitle">Customer dispute preview cases</h3></div><button class="button outline" type="button" id="disputeTrackOwnerRefresh" disabled>Refresh cases</button></div>
-    <p>Review sample findings requested by customers and record an invented follow-up scenario. This never sends letters, initiates disputes or retrieves reports from a bureau.</p>
+    <p>Review sample findings opened by the team or requested by customers and record an invented follow-up scenario. This never sends letters, initiates disputes or retrieves reports from a bureau.</p>
     <p id="disputeTrackOwnerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
     <div id="disputeTrackOwnerList" class="report-preview-list"></div>
     <p class="dash-small">Showing up to 250 cases, with open cases first. Outcomes are educational simulations only.</p>
@@ -1802,6 +1834,7 @@ async function loadOwnerConsole() {
   initOwnerRoadmap(customers);
   initOwnerMailings(customers);
   initOwnerReportFiles(customers);
+  initJourneyOwner(customers);
   if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
   if(developmentAI)void loadDisputeTrackOwner();
   if(developmentAI)void loadIdiqEnrollmentOwner();
@@ -2465,6 +2498,8 @@ function activateDashboardPanel(name) {
   else resetIdiqEnrollmentCustomer();
   if(developmentAI&&name==='documents')void contractDemoLoadCustomer();
   else contractDemoResetCustomer();
+  if(developmentAI&&name==='overview')void journeyLoad(false);
+  else journeyResetSide(false);
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -3002,7 +3037,7 @@ async function reportOwnerAction(action,row=null){
   }else return;
   if(!reportOwnerActive(seq,target))return;
   const rows=await reportRpc({p_action:'owner_list',p_customer_id:target});if(!reportOwnerActive(seq,target))return;if(!Array.isArray(rows))throw Error();
-  renderOwnerReportRows(rows);status.textContent=success;el('reportOwnerFile').value='';void loadOwnerOperations(true);
+  renderOwnerReportRows(rows);status.textContent=success;el('reportOwnerFile').value='';void loadOwnerOperations(true);if(el('journeyOwnerCustomer').value===target)void journeyLoad(true);
  }catch(e){if(reportOwnerActive(seq,target))status.textContent=e?.code==='42501'?'Access denied. Verify owner access and the selected customer’s email and onboarding.':'Unable to complete the action. Refresh report history before retrying.';}
  finally{if(reportOwnerActive(seq,target)){reportOwnerBusy=false;reportOwnerControls();}}
 }
@@ -3029,6 +3064,7 @@ const disputeTrackFindings=Object.freeze({
  'DEMO-4055':{name:'Example Finance',issue:'Account status difference',original:'Experian open; Equifax and TransUnion closed',matched:'All three bureaus closed'}
 });
 const disputeTrackStates={requested:'Review requested',reviewed:'Owner reviewed',closed:'Simulation complete'};
+function disputeTrackCaseLabel(c){return c.status==='requested'&&c.initiator==='owner'?'Team opened review':disputeTrackStates[c.status];}
 const disputeTrackOutcomes={sample_matches:'Sample records match',sample_unchanged:'Sample difference remains',sample_unavailable:'Follow-up unavailable'};
 let disputeTrackCustomerSeq=0,disputeTrackOwnerSeq=0,disputeTrackCustomerRows=[];
 function resetDisputeTrackCustomer(){
@@ -3048,7 +3084,7 @@ function renderDisputeTrackRequests(rows,busy=false){
   container.replaceChildren(reportNode('h4','Request owner review of a fictional finding'));
   for(const [id,info] of Object.entries(disputeTrackFindings)){
    const existing=rows.find(c=>c.report_id===container.dataset.disputeReport&&c.finding_id===id);
-   const btn=reportNode('button',existing?info.name+' — '+disputeTrackStates[existing.status]:'Request review: '+info.name,'button outline');
+   const btn=reportNode('button',existing?info.name+' — '+disputeTrackCaseLabel(existing):'Request review: '+info.name,'button outline');
    btn.type='button';btn.style.margin='4px 6px 4px 0';btn.disabled=busy||!!existing;
    if(!existing)btn.addEventListener('click',()=>void loadDisputeTrackCustomer({p_action:'request',p_report_id:container.dataset.disputeReport,p_finding_id:id}));
    container.append(btn);
@@ -3059,11 +3095,11 @@ function disputeTrackCaseCard(c,owner){
  const info=disputeTrackFindings[c.finding_id];if(!info||!Object.hasOwn(disputeTrackStates,c.status))return null;
  const card=reportNode('article',null,'report-preview-card');
  if(owner)card.dataset.opsRecord=c.id;
- card.append(reportNode('span',disputeTrackStates[c.status],'report-preview-state '+(c.status==='closed'?'published':c.status==='reviewed'?'analyzed':'imported')),reportNode('h4',info.name+' · '+info.issue));
+ card.append(reportNode('span',disputeTrackCaseLabel(c),'report-preview-state '+(c.status==='closed'?'published':c.status==='reviewed'?'analyzed':'imported')),reportNode('h4',info.name+' · '+info.issue));
  if(owner)card.append(reportNode('p',c.customer_email||'Preview account','dash-small'));
  card.append(reportNode('p',info.original,'dash-small'));
  const timeline=reportNode('ol');timeline.style.cssText='line-height:1.65;padding-left:24px;margin:12px 0';
- timeline.append(reportNode('li','Requested: '+reportDate(c.requested_at)),reportNode('li',c.reviewed_at?'Owner reviewed: '+reportDate(c.reviewed_at):'Awaiting owner review'),reportNode('li',c.closed_at?'Simulated follow-up: '+reportDate(c.closed_at):'Follow-up not simulated yet'));
+ timeline.append(reportNode('li',(c.initiator==='owner'?'Team opened review: ':'Account requested review: ')+reportDate(c.requested_at)),reportNode('li',c.reviewed_at?'Owner reviewed: '+reportDate(c.reviewed_at):'Awaiting owner review'),reportNode('li',c.closed_at?'Simulated follow-up: '+reportDate(c.closed_at):'Follow-up not simulated yet'));
  card.append(timeline);
  if(c.status==='closed'){
   const comparison=reportNode('div',null,'report-preview-alert');
@@ -3106,7 +3142,7 @@ async function loadDisputeTrackOwner(args={p_action:'owner_list'}){
  try{
   const rows=await disputeTrackRpc(args);if(!active())return;renderDisputeTrackList(list,rows,true);
   status.textContent=(args.p_action==='owner_list'?'':'Preview update saved. ')+rows.length+' preview case(s).';
-  if(args.p_action!=='owner_list')void loadOwnerOperations(true);
+  if(args.p_action!=='owner_list'){void loadOwnerOperations(true);void journeyLoad(true);}
  }catch{if(active())status.textContent='Unable to load or update cases. Verify owner access, then refresh before retrying.';}
  finally{if(active())refresh.disabled=false;}
 }
@@ -3749,6 +3785,7 @@ async function updateMailQueue(action,quiet=false){
   if(!quiet||changed||actionFailed)renderMailCards(rows,true);
   if(!quiet||actionFailed)el('mailOwnerStatus').textContent=(actionMessage?actionMessage+' ':'')+rows.length+' sample letter(s) shown (up to 100).';
   if(changed&&action?.p_action==='create')clearPhase1Draft();
+  if(changed&&el('journeyOwnerCustomer').value===target)void journeyLoad(true);
  }catch{
   if(!mailOwnerActive(seq,target))return;
   el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];
@@ -3912,6 +3949,7 @@ function renderComplianceScenario(){
 }
 function resetCompliance(){
  contractDemoReset();
+ journeyReset();
  ++complianceSeq;complianceBusy=false;complianceReady=false;complianceActor=null;complianceLatest=new Map();
  el('ownerCompliance').classList.add('hidden');el('complianceRefresh').disabled=true;
  for(const id of ['compliancePending','complianceProgress','complianceReviewed'])el(id).textContent='—';
@@ -4271,6 +4309,126 @@ el('contractDemoDownload').addEventListener('click',()=>{
  if(!contractDemoReady||contractDemoBusy||!contractDemoCustomerVisible())return;
  const run=Number(el('contractDemoPacketRun').value),packet=contractDemoPacketFor(contractDemoRows,run);if(!packet)return;
  const url=URL.createObjectURL(new Blob([packet],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='CreditPilotAI-fictional-enrollment-run-'+run+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+/* Account-scoped overview of saved fictional activity. No live permissions or external requests. */
+const journeyVersion='journey-preview-v1';
+const journeyEnrollmentLabels=Object.freeze({not_started:'Not started',started:'Example started',rights_reviewed:'Rights example reviewed',terms_reviewed:'Terms example reviewed',simulated_signature:'Fictional signature',copies_reviewed:'Sample copies reviewed',simulated_authorization:'Example authorization recorded',window_elapsed:'Walkthrough complete',cancelled:'Example cancelled'});
+const journeyReportLabels=Object.freeze({not_attached:'No sample attached',imported:'Sample attached',analyzed:'Awaiting owner review',published:'Sample findings released'});
+const journeyCaseLabels=Object.freeze({unavailable:'Awaiting released findings',not_opened:'Not opened',requested:'Awaiting owner review',reviewed:'Owner reviewed',closed:'Simulated follow-up recorded'});
+const journeyMailLabels=Object.freeze({not_recorded:'No reviewed sample',draft:'Draft — awaiting owner review',approved:'Sample approved — not submitted',queued:'Simulated mailing queued',in_transit:'Simulated in transit',delivered:'Simulated delivery recorded',cancelled:'Sample cancelled',test_created:'Lob test record created',test_failed:'Lob test record failed',test_deleted:'Lob test record deleted',test_pending:'Lob test attempt unconfirmed'});
+const journeyTargets=Object.freeze([['freeze','innovis'],['freeze','lexis'],['freeze','sage'],['freeze','chex'],['freeze','nctue'],['freeze','factor'],['freeze','clarity'],['correction','equifax'],['correction','experian'],['correction','transunion'],['dispute','equifax'],['dispute','experian'],['dispute','transunion']]);
+const journeyFindingIds=Object.freeze(['DEMO-1042','DEMO-2077','DEMO-4055']);
+let journeySeq={customer:0,owner:0},journeyRecords={customer:null,owner:null},journeyBusy={customer:false,owner:false},journeyAccounts=new Map();
+function journeyVisible(owner){
+ return developmentAI&&!el('portal').classList.contains('hidden')&&!el(owner?'ownerView':'dashboardView').classList.contains('hidden')&&(owner||!document.querySelector('[data-section="overview"]').classList.contains('hidden'));
+}
+const journeySide=owner=>owner?'owner':'customer';
+const journeyPrefix=owner=>owner?'journeyOwner':'journeyCustomer';
+const journeyNode=(tag,value,cls)=>{const n=document.createElement(tag);if(value!==null)n.textContent=value;if(cls)n.className=cls;return n;};
+function journeyValid(data,owner){
+ if(!data||data.version!==journeyVersion||!Object.hasOwn(journeyEnrollmentLabels,data.enrollment)||!Object.hasOwn(journeyReportLabels,data.report_status))return false;
+ if(owner?(data.report_status==='not_attached'?data.report_id!==null:typeof data.report_id!=='string'||!/^[0-9a-f-]{36}$/i.test(data.report_id)):data.report_id!==null)return false;
+ if(!Array.isArray(data.cases)||data.cases.length!==3||!journeyFindingIds.every(f=>data.cases.filter(c=>c?.finding===f).length===1)||!data.cases.every(c=>Object.hasOwn(journeyCaseLabels,c.status)&&(['unavailable','not_opened'].includes(c.status)?c.initiator===null:['owner','customer'].includes(c.initiator))))return false;
+ if(!Array.isArray(data.correspondence)||data.correspondence.length!==13||!journeyTargets.every(([t,r])=>data.correspondence.filter(m=>m?.type===t&&m?.recipient===r).length===1)||!data.correspondence.every(m=>Object.hasOwn(journeyMailLabels,m.status)&&(owner||m.status!=='draft')))return false;
+ return true;
+}
+function journeyResetSide(owner){
+ const key=journeySide(owner),prefix=journeyPrefix(owner);journeySeq[key]++;journeyRecords[key]=null;journeyBusy[key]=false;
+ el(prefix+'Content').replaceChildren();el(prefix+'Status').textContent=owner?'Select an account.':'Not loaded.';
+ el(prefix+'Refresh').disabled=owner;
+ if(owner){
+  journeyAccounts=new Map();
+  el('journeyOwnerCustomer').replaceChildren(new Option('Select an account',''));el('journeyOwnerCustomer').disabled=true;
+  for(const id of ['journeyOpenReport','journeyOpenCases','journeyOpenMail'])el(id).disabled=true;
+ }
+}
+function journeyReset(){journeyResetSide(false);journeyResetSide(true);}
+function journeyMetric(title,value){const node=journeyNode('div',null,'journey-metric');node.append(journeyNode('small',title),journeyNode('strong',value));return node;}
+function journeyGroup(title,detail){const g=journeyNode('section',null,'journey-group');g.append(journeyNode('h4',title),journeyNode('p',detail,'dash-small'));return g;}
+function journeyRow(label,status,kind=''){const row=journeyNode('div',null,'journey-row');row.append(journeyNode('strong',label),journeyNode('span',status,'journey-row-status '+kind));return row;}
+function journeyControls(owner){
+ const key=journeySide(owner),prefix=journeyPrefix(owner),busy=journeyBusy[key],r=journeyRecords[key],target=owner?el('journeyOwnerCustomer').value:null;
+ el(prefix+'Refresh').disabled=busy||(owner&&!target);
+ if(owner){
+  el('journeyOwnerCustomer').disabled=busy||!journeyAccounts.size;
+  for(const id of ['journeyOpenReport','journeyOpenCases'])el(id).disabled=busy||!r||!target;
+  el('journeyOpenMail').disabled=busy||!r||!target||journeyAccounts.get(target)?.is_owner!==false;
+  for(const b of el(prefix+'Content').querySelectorAll('button'))b.disabled=busy||!r;
+ }
+}
+function journeyRender(owner){
+ const key=journeySide(owner),prefix=journeyPrefix(owner),d=journeyRecords[key],root=el(prefix+'Content');root.replaceChildren();if(!d){journeyControls(owner);return;}
+ const reviewed=d.cases.filter(c=>['reviewed','closed'].includes(c.status)).length;
+ const reviewedMail=d.correspondence.filter(m=>['approved','queued','in_transit','delivered','test_created'].includes(m.status));
+ const freezeCount=reviewedMail.filter(m=>m.type==='freeze').length;
+ const metric=journeyNode('div',null,'journey-metrics');
+ metric.append(journeyMetric('Enrollment simulation',journeyEnrollmentLabels[d.enrollment]),journeyMetric('Fictional report',journeyReportLabels[d.report_status]),journeyMetric('Sample findings reviewed',reviewed+' of 3'),journeyMetric('Freeze samples in reviewed/test states',freezeCount+' of 7'));
+ root.append(metric);
+ const findingGroup=journeyGroup('Report findings & first-round review','These are possible sample discrepancies, not proof of inaccurate credit information. Review evidence before any actual dispute. No real case or letter is created here.');
+ for(const id of journeyFindingIds){
+  const c=d.cases.find(x=>x.finding===id),info=disputeTrackFindings[id];
+  const label=info.name+' · '+info.issue,status=journeyCaseLabels[c.status]+(c.initiator==='owner'?' · team opened':c.initiator==='customer'?' · account requested':'');
+  const row=journeyRow(label,status,['reviewed','closed'].includes(c.status)?'recorded':'');
+  if(owner&&c.status==='not_opened'&&d.report_status==='published'){
+    const btn=journeyNode('button','Open review case','button outline');btn.type='button';btn.addEventListener('click',()=>void journeyLoad(true,id));row.append(btn);
+  }
+  findingGroup.append(row);
+ }
+ root.append(findingGroup);
+ const mailGroups=[['correction','Days 1–15 · Personal information correspondence','Sample correspondence by reporting company. Accurate personal information must not be challenged.'],['freeze','Days 1–15 · Security-freeze preparation','Seven configured specialty-reporting destinations. Sample activity is not a confirmed freeze, and provider-specific requirements and exceptions still apply.'],['dispute','Days 16–30 · First-round letter preparation','Generic sample correspondence tracked independently of the finding reviews. No real delivery or bureau investigation is implied.']];
+ for(const [type,title,detail] of mailGroups){
+  const g=journeyGroup(title,detail);
+  for(const [t,r] of journeyTargets.filter(x=>x[0]===type)){
+   const m=d.correspondence.find(x=>x.type===t&&x.recipient===r);
+   const status=m.status==='not_recorded'&&owner?'No sample recorded':journeyMailLabels[m.status];
+   const kind=['test_failed','test_deleted','test_pending','cancelled'].includes(m.status)?'attention':reviewedMail.includes(m)?'recorded':'';
+   g.append(journeyRow(phase1Targets[t][r],status,kind));
+  }
+  root.append(g);
+ }
+ journeyControls(owner);
+}
+function initJourneyOwner(customers){
+ if(!developmentAI||!Array.isArray(customers))return;const select=el('journeyOwnerCustomer');
+ journeyAccounts=new Map();select.replaceChildren(new Option('Select an account',''));
+ for(const c of customers.filter(c=>c?.email_verified===true&&typeof c.user_id==='string')){
+  journeyAccounts.set(c.user_id,{is_owner:c.is_owner});select.append(new Option((c.email||'Verified account')+(c.is_owner?' (owner/test)':''),c.user_id));
+ }
+ el('journeyOwnerStatus').textContent=journeyAccounts.size?'Select a verified preview account.':'No verified accounts available.';journeyControls(true);
+}
+async function journeyLoad(owner,finding=null){
+ if(!supabase||!journeyVisible(owner))return;const key=journeySide(owner),prefix=journeyPrefix(owner),target=owner?el('journeyOwnerCustomer').value:null;
+ if(journeyBusy[key]||(owner&&(!target||!journeyAccounts.has(target))))return;
+ const prior=journeyRecords[key];
+ if(finding&&(!owner||!prior||prior.report_status!=='published'||!prior.cases.some(c=>c.finding===finding&&c.status==='not_opened')))return;
+ const seq=++journeySeq[key],active=()=>journeyVisible(owner)&&journeySeq[key]===seq&&(!owner||el('journeyOwnerCustomer').value===target);
+ journeyBusy[key]=true;journeyControls(owner);el(prefix+'Status').textContent=finding?'Opening fictional review case…':'Loading saved fictional progress…';
+ try{
+  if(finding){await disputeTrackRpc({p_action:'owner_prepare',p_report_id:prior.report_id,p_finding_id:finding});if(!active())return;void loadDisputeTrackOwner();void loadOwnerOperations(true);}
+  const args=owner?{p_customer_id:target}:{};
+  const {data,error}=await supabase.rpc('creditpilot_preview_journey',args);if(!active())return;
+  if(error||!journeyValid(data,owner))throw Error('Progress unavailable');
+  journeyRecords[key]=data;journeyBusy[key]=false;journeyRender(owner);
+  el(prefix+'Status').textContent=finding?'Fictional review case opened. No dispute has been submitted.':'Saved fictional progress loaded.';
+ }catch{
+  if(active()){journeyRecords[key]=null;journeyBusy[key]=false;journeyRender(owner);el(prefix+'Status').textContent='Could not confirm progress. Verify account access and current preview acknowledgements, then refresh before retrying.';}
+ }finally{if(active()){journeyBusy[key]=false;journeyControls(owner);}}
+}
+el('journeyOwnerCustomer').addEventListener('change',()=>{
+ journeySeq.owner++;journeyRecords.owner=null;journeyBusy.owner=false;journeyRender(true);
+ if(el('journeyOwnerCustomer').value)void journeyLoad(true);else el('journeyOwnerStatus').textContent='Select an account.';
+});
+el('journeyOwnerRefresh').addEventListener('click',()=>void journeyLoad(true));
+el('journeyCustomerRefresh').addEventListener('click',()=>void journeyLoad(false));
+el('journeyOpenReport').addEventListener('click',()=>{
+ const target=el('journeyOwnerCustomer').value;if(!journeyRecords.owner||!journeyVisible(true)||reportOwnerBusy||!Array.from(el('reportOwnerCustomer').options).some(o=>o.value===target))return;
+ el('reportOwnerCustomer').value=target;void refreshOwnerReportFiles();el('ownerReportFiles').scrollIntoView({block:'start',behavior:'smooth'});
+});
+el('journeyOpenCases').addEventListener('click',()=>{if(!journeyRecords.owner||!journeyVisible(true))return;el('disputeTrackOwner').scrollIntoView({block:'start',behavior:'smooth'});});
+el('journeyOpenMail').addEventListener('click',()=>{
+ const target=el('journeyOwnerCustomer').value;if(!journeyRecords.owner||!journeyVisible(true)||mailOwnerBusy||!Array.from(el('mailOwnerCustomer').options).some(o=>o.value===target))return;
+ el('mailOwnerCustomer').value=target;el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];clearPhase1Draft();void updateMailQueue();el('ownerRoadmap').scrollIntoView({block:'start',behavior:'smooth'});
 });
 
 if (supabase) {
