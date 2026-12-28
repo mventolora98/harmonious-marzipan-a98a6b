@@ -3154,7 +3154,11 @@ const previewNotificationTypes=Object.freeze({
  report_released:{title:'Your fictional report is ready',body:'The team released reviewed sample findings for you to explore.',panel:'report-files',action:'View report'},
  enrollment_reviewed:{title:'Enrollment preview reviewed',body:'An owner reviewed your imaginary enrollment completion. No live IdentityIQ connection was made.',panel:'overview',action:'View enrollment progress'},
  case_reviewed:{title:'Fictional finding reviewed',body:'An owner reviewed your sample finding. Nothing was submitted to a credit bureau.',panel:'report-files',action:'View case progress'},
- case_followup:{title:'Simulated follow-up ready',body:'A hypothetical outcome was recorded. Compare it with the original fictional report.',panel:'report-files',action:'View comparison'}
+ case_followup:{title:'Simulated follow-up ready',body:'A hypothetical outcome was recorded. Compare it with the original fictional report.',panel:'report-files',action:'View comparison'},
+ mail_approved:{title:'Sample letter approved',body:'Your team reviewed a fictional template. No actual request or letter was sent.',panel:'mailing',action:'View correspondence'},
+ mail_simulated_delivered:{title:'Simulated delivery recorded',body:'An example delivery milestone was recorded. No physical letter was mailed.',panel:'mailing',action:'View correspondence'},
+ mail_sandbox_recorded:{title:'Mailing sandbox record available',body:'A test-mode response was recorded. Check the correspondence status; it is not actual postal tracking or delivery.',panel:'mailing',action:'View correspondence'},
+ mail_cancelled:{title:'Sample letter cancelled',body:'An approved fictional template was cancelled. No actual request was withdrawn.',panel:'mailing',action:'View correspondence'}
 });
 let previewNotificationSeq=0,previewNotificationBusy=false,previewNotificationTimer=null,previewNotificationData=null;
 function previewNotificationActive(){
@@ -3192,7 +3196,7 @@ async function openPreviewNotification(item,type){
 function renderPreviewNotifications(data){
  previewNotificationBadge(data.unread_count);
  const list=el('previewNotificationsList');list.replaceChildren();
- if(!data.notifications.length){list.append(reportNode('p','No preview updates yet. New milestones will appear here when an owner releases a report or updates a fictional case.','dash-empty'));return;}
+ if(!data.notifications.length){list.append(reportNode('p','No preview updates yet. New milestones appear here when your team reviews sample reports, cases or correspondence.','dash-empty'));return;}
  for(const item of data.notifications){
   if(!Object.hasOwn(previewNotificationTypes,item.event_kind))continue;
   const type=previewNotificationTypes[item.event_kind],unread=!item.read_at;
@@ -3200,7 +3204,9 @@ function renderPreviewNotifications(data){
   const head=reportNode('div',null,'notify-row-head');
   head.append(reportNode('span',unread?'Unread':'Read','dash-pill'),reportNode('span',reportDate(item.occurred_at),'dash-small'));card.append(head);
   const finding=Object.hasOwn(disputeTrackFindings,item.finding_id)?disputeTrackFindings[item.finding_id]:null;
-  card.append(reportNode('h4',type.title+(finding?' · '+finding.name:'')),reportNode('p',type.body));
+  const mail=type.panel==='mailing'&&Object.hasOwn(phase1Targets,item.letter_type)&&Object.hasOwn(phase1Targets[item.letter_type],item.recipient)?phase1Targets[item.letter_type][item.recipient]:null;
+  const mailKind=mail?({freeze:'Freeze sample',correction:'Personal information sample',dispute:'First-round sample'})[item.letter_type]:null;
+  card.append(reportNode('h4',type.title+(finding?' · '+finding.name:mail?' · '+mail:'')),reportNode('p',(mailKind?mailKind+' — ':'')+type.body));
   const actions=reportNode('div',null,'notify-actions'),open=reportNode('button',type.action,'button outline');open.type='button';
   open.addEventListener('click',()=>void openPreviewNotification(item,type));actions.append(open);
   if(unread){
