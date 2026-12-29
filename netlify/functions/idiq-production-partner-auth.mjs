@@ -26,7 +26,7 @@ function page(publicKey){
  <div class="note">Sign in with your existing verified CreditPilot AI owner account. Never enter your IdentityIQ credentials here.</div>
  <form id="login"><label for="email">Owner email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" id="signIn">Sign in</button></form>
  <div id="tools" hidden><p>Verified owner session. Credentials are stored on the server only.</p><div class="actions"><button id="check" class="secondary" type="button">Check configuration</button><button id="run" type="button" disabled>Test production authentication</button><button id="signOut" class="secondary" type="button">Sign out</button></div></div>
- <p id="result" class="result" role="status" aria-live="polite">Sign in to begin.</p><p class="small">Production customer services remain disabled until separately approved and verified.</p></div><footer>CreditPilot AI LLC · Restricted integration diagnostic · Revision 3</footer></main>
+ <p id="result" class="result" role="status" aria-live="polite">Sign in to begin.</p><p class="small">Production customer services remain disabled until separately approved and verified.</p></div><footer>CreditPilot AI LLC · Restricted integration diagnostic · Revision 4</footer></main>
  <script nonce="${nonce}">
  const BASE=${JSON.stringify(BASE)}, KEY=${JSON.stringify(publicKey)};
  const el=id=>document.getElementById(id);let token=null, ready=false, busy=false;
@@ -40,7 +40,9 @@ function page(publicKey){
  function render(data){
   const messages={ready:'Production credentials are configured. Ready for authentication testing.',partner_authenticated:'IdentityIQ production partner authentication succeeded. No customer information was accessed.',configuration_unavailable:'Production function configuration could not be read. Check the Netlify Functions environment.',not_configured:'Production partner credentials are missing from the Functions environment. Verify the two production variables in Netlify.',stage_credentials_detected:'The production variables match the staging credentials. Check your Production context.',partner_rejected:'IdentityIQ rejected production authentication. Verify the production credentials or ask IdentityIQ support.',provider_rate_limited:'IdentityIQ rate limited the connection. Wait before retrying.',provider_unavailable:'IdentityIQ production authentication did not finish successfully. No customer data was requested.',unexpected_response:'IdentityIQ returned an unexpected authentication response. No customer data was requested.',authorization_unavailable:'Owner authorization could not be verified.',owner_required:'This verified account is not authorized for the owner diagnostic.',login_required:'Sign in again.',not_available:'The diagnostic is not available in this environment.'};
   ready=['ready','partner_authenticated','partner_rejected','provider_rate_limited','provider_unavailable','unexpected_response'].includes(data.code);
-  result(messages[data.code]||'Unable to complete the diagnostic.',data.code==='partner_authenticated'||data.code==='ready'?'success':'warning');
+  const missing=Array.isArray(data.missing)?data.missing.filter(k=>['IDIQ_PROD_PARTNER_ID','IDIQ_PROD_PARTNER_SECRET'].includes(k)):[];
+  const message=data.code==='not_configured'&&missing.length?'Missing from the production Functions environment: '+missing.join(', ')+'. Check these Netlify variables and redeploy.':messages[data.code];
+  result(message||'Unable to complete the diagnostic.',data.code==='partner_authenticated'||data.code==='ready'?'success':'warning');
   if(['owner_required','login_required'].includes(data.code))clearSession();else if(!['authorization_unavailable','not_available'].includes(data.code)){el('login').hidden=true;el('tools').hidden=false;}
  }
  el('login').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;controls();result('Verifying owner account…');try{
@@ -80,7 +82,8 @@ export function createHandler({env,request=fetch,publicKey=ANON}){
   catch {return reply(200,'configuration_unavailable');}
   // Application-level outcomes use 200 only after verified owner authorization,
   // so a platform error page cannot obscure the redacted diagnostic result.
-  if(!id?.trim()||!secret?.trim())return reply(200,'not_configured');
+  const missing=[];if(!id?.trim())missing.push('IDIQ_PROD_PARTNER_ID');if(!secret?.trim())missing.push('IDIQ_PROD_PARTNER_SECRET');
+  if(missing.length)return reply(200,'not_configured',{missing});
   if(id===stageId&&secret===stageSecret)return reply(200,'stage_credentials_detected');
   if(action==='status')return reply(200,'ready');
   // The sole possible provider request: no membership token, member number, credit data or enrollment.
