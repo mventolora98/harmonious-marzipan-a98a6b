@@ -317,6 +317,10 @@ footer {
   line-height:1.5;
   margin:14px 0;
 }
+#verificationView .verification-next {background:#eaf2ff;border:1px solid #cbdffb;border-radius:12px;padding:16px;text-align:left;margin:18px 0;}
+#verificationView .verification-next p {text-align:left;margin:8px 0 0;}
+#verificationHeading:focus {outline:none;}
+#verificationStatus:empty,#registrationStatus:empty {display:none;}
 .status-message.error {
   background:#fff0ef;
   color:#8a211b;
@@ -867,6 +871,9 @@ footer {
     <button type="button" id="forgotLink">
       Forgot Password?
     </button>
+    <button type="button" id="verifyLink">
+      Resend verification email
+    </button>
   </div>
 </div>
 
@@ -896,6 +903,7 @@ footer {
       <p class="dash-small">Before creating an account, review how the preview handles your email and login: <a href="preview-agreements-2026-12-19.html#terms" target="_blank" rel="noopener noreferrer">Preview Terms of Use</a> and <a href="preview-agreements-2026-12-19.html#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. After email verification, you will review and acknowledge all four documents before entering the dashboard.</p>
       <label style="display:flex;gap:9px;align-items:flex-start"><input id="registerAgreement" type="checkbox" required style="width:auto;margin-top:3px"><span>I have reviewed the account registration terms and privacy information.</span></label>
     </div>
+    <p id="registrationStatus" class="status-message" role="status" aria-live="polite"></p>
     <button class="button full" type="submit" id="registerSubmit" disabled>
       Create Account
     </button>
@@ -905,6 +913,27 @@ footer {
     <button type="button" id="backToLogin">
       Already have an account? Sign In
     </button>
+  </div>
+</div>
+
+<div class="portal-box hidden" id="verificationView">
+  <h2 id="verificationHeading" tabindex="-1">Check your email</h2>
+  <div class="verification-next">
+    <strong>Verify your email address to continue.</strong>
+    <p>Look for a confirmation email from CreditPilot AI and open the verification link. If your account needs verification, a confirmation email will be sent. Then return here to sign in.</p>
+    <p>Not seeing it? Check your spam or junk folder, confirm the email address below, or request another link.</p>
+  </div>
+  <form id="verificationForm">
+    <div class="field">
+      <label for="verificationEmail">Email address</label>
+      <input id="verificationEmail" type="email" autocomplete="email" required>
+    </div>
+    <button class="button full outline" type="submit" id="resendVerification">Resend verification email</button>
+    <p id="verificationStatus" class="status-message" role="status" aria-live="polite"></p>
+  </form>
+  <div class="switch">
+    <button type="button" id="verificationBack">Back to Sign In</button>
+    <button type="button" id="verificationRegister">Use a different email</button>
   </div>
 </div>
 
@@ -1732,7 +1761,7 @@ import { createClient } from
 const recoveryHash=new URLSearchParams(location.hash.slice(1));
 const recoveryQuery=new URLSearchParams(location.search);
 const recoveryRequested=recoveryQuery.get('recovery')==='1'||recoveryHash.get('type')==='recovery';
-const recoveryError=recoveryHash.has('error')||recoveryQuery.has('error');
+const authLinkError=recoveryHash.has('error')||recoveryQuery.has('error');
 let recoveryVerified=false;
 let recoveryPending=recoveryRequested;
 const config = window.CREDITPILOT_CONFIG;
@@ -1746,6 +1775,7 @@ const supabase = configured
 const views = [
   'loginView',
   'registerView',
+  'verificationView',
   'resetView',
   'updatePasswordView',
   'onboardingView',
@@ -1767,7 +1797,8 @@ const clearMsg = () => {
 };
 
 function showView(id) {
- resetCompliance();
+  if(id!=='verificationView')leaveVerification();
+  resetCompliance();
  resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
@@ -1783,7 +1814,8 @@ function showView(id) {
 }
 
 function showHome() {
- resetCompliance();
+  leaveVerification();
+  resetCompliance();
  resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
  resetSupport();
  resetServiceGate();
@@ -1818,7 +1850,7 @@ async function showPortal() {
   } else {
     showLogin();
     if (data?.user && !data.user.email_confirmed_at) {
-      msg('Please verify your email before accessing the dashboard.', true);
+      showVerification(data.user.email||'','Please verify your email before accessing the dashboard.');
     }
   }
 }
@@ -2761,6 +2793,14 @@ el('registerLink').addEventListener('click',() =>
   showView('registerView')
 );
 el('backToLogin').addEventListener('click',showLogin);
+el('verifyLink').addEventListener('click',()=>showVerification(el('loginEmail').value.trim()));
+el('verificationBack').addEventListener('click',()=>{
+  const email=el('verificationEmail').value.trim();showLogin();el('loginEmail').value=email;
+});
+el('verificationRegister').addEventListener('click',()=>{
+  el('registerForm').reset();el('registrationStatus').textContent='';refreshAgreement();showView('registerView');
+  el('registerEmail').focus();
+});
 el('forgotLink').addEventListener('click',() =>
   showView('resetView')
 );
@@ -2772,15 +2812,23 @@ el('loginForm').addEventListener('submit',e => {
     if (!supabase) {
       throw Error('Supabase is not configured.');
     }
+    const email=el('loginEmail').value.trim();
     const {data,error} =
       await supabase.auth.signInWithPassword({
-        email:el('loginEmail').value.trim(),
+        email,
         password:el('loginPassword').value
       });
-    if (error) throw error;
-    if (!data.user?.email_confirmed_at) {
-      await supabase.auth.signOut();
-      throw Error('Please verify your email using the confirmation link before signing in.');
+    if(error?.code==='email_not_confirmed'||/^email not confirmed$/i.test(error?.message||'')){
+      el('loginPassword').value='';
+      showVerification(email,'Please verify your email before signing in.');
+      return;
+    }
+    if(error)throw error;
+    if(!data.user?.email_confirmed_at){
+      el('loginPassword').value='';
+      await supabase.auth.signOut({scope:'local'});
+      showVerification(email,'Please verify your email before signing in.');
+      return;
     }
     el('loginForm').reset();
     await openVerifiedPortal(data.user);
@@ -2871,33 +2919,108 @@ async function loadOwnerAgreements(){
 }
 el('ownerAgreementRefresh').addEventListener('click',()=>void loadOwnerAgreements());
 
-function refreshAgreement(){el('registerSubmit').disabled=!el('registerAgreement').checked;}
-el('registerAgreement').addEventListener('change',refreshAgreement);refreshAgreement();
-el('registerForm').addEventListener('submit',e => {
+// Signup confirmation UI: keep the existing redirect and verified-account gate.
+const verificationDelay=60000;
+let verificationCooldownUntil=0,verificationTimer=null,verificationBusy=false,verificationGeneration=0;
+let registrationBusy=false;
+const verificationVisible=()=>!el('portal').classList.contains('hidden')&&!el('verificationView').classList.contains('hidden');
+function leaveVerification(){
+  verificationGeneration++;
+  if(verificationTimer!==null){clearInterval(verificationTimer);verificationTimer=null;}
+  el('verificationEmail').value='';
+  el('verificationStatus').textContent='';
+}
+function updateVerificationButton(){
+  const button=el('resendVerification');
+  const seconds=Math.max(0,Math.ceil((verificationCooldownUntil-Date.now())/1000));
+  button.disabled=!configured||verificationBusy||seconds>0;
+  button.textContent=verificationBusy?'Requesting email…':seconds>0?'Resend available in '+seconds+'s':'Resend verification email';
+  if(seconds===0&&verificationTimer!==null){clearInterval(verificationTimer);verificationTimer=null;}
+}
+function startVerificationCooldown(){
+  verificationCooldownUntil=Date.now()+verificationDelay;
+  if(verificationVisible())trackVerificationCooldown();
+}
+function trackVerificationCooldown(){
+  if(verificationTimer!==null)clearInterval(verificationTimer);
+  verificationTimer=null;updateVerificationButton();
+  if(verificationCooldownUntil>Date.now())verificationTimer=setInterval(updateVerificationButton,1000);
+}
+function showVerification(email='',notice=''){
+  verificationGeneration++;
+  showView('verificationView');
+  el('verificationEmail').value=email;
+  el('verificationStatus').className='status-message';
+  el('verificationStatus').textContent=notice;
+  trackVerificationCooldown();
+  el('verificationHeading').focus({preventScroll:true});
+}
+function confirmationRedirect(){return location.origin+location.pathname+'#portal';}
+el('verificationForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  void handle('registerForm',async() => {
-    if (!supabase) {
-      throw Error('Supabase is not configured.');
+  if(!configured||!supabase||verificationBusy||Date.now()<verificationCooldownUntil||!verificationVisible())return;
+  const email=el('verificationEmail').value.trim(),generation=verificationGeneration;
+  if(!email||!el('verificationEmail').checkValidity())return;
+  verificationBusy=true;startVerificationCooldown();updateVerificationButton();
+  const current=()=>generation===verificationGeneration&&verificationVisible();
+  const status=el('verificationStatus');
+  status.className='status-message';status.textContent='Requesting a new verification email…';
+  try{
+    const {error}=await supabase.auth.resend({type:'signup',email,options:{emailRedirectTo:confirmationRedirect()}});
+    if(!current())return;
+    if(error?.status===429||['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code)){
+      status.textContent='Please wait before requesting another email.';
+    }else if(error&&(!error.status||error.status>=500)){
+      status.textContent='Unable to confirm the request right now. Please wait and try again.';
+    }else{
+      // Do not disclose whether an email is registered or claim that delivery succeeded.
+      status.textContent='If your account still needs verification, a new confirmation email will be sent. Check your inbox and spam folder.';
     }
-    if (!el('registerAgreement').checked) throw Error('Review the account registration terms and privacy information first.');
-    const {error} = await supabase.auth.signUp({
-      email:el('registerEmail').value.trim(),
-      password:el('registerPassword').value,
-      options:{
-        data:{registration_notice_version:onboardingVersion},
-        emailRedirectTo:
-          location.origin + location.pathname + '#portal'
-      }
+  }catch{
+    if(current())status.textContent='Unable to confirm the request right now. Please wait and try again.';
+  }finally{
+    verificationBusy=false;
+    if(verificationVisible())trackVerificationCooldown();
+  }
+});
+function refreshAgreement(){el('registerSubmit').disabled=registrationBusy||!el('registerAgreement').checked;}
+el('registerAgreement').addEventListener('change',refreshAgreement);refreshAgreement();
+el('registerForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(registrationBusy)return;
+  const status=el('registrationStatus');
+  const active=()=>!el('portal').classList.contains('hidden')&&!el('registerView').classList.contains('hidden');
+  status.className='status-message';
+  if(!supabase){status.textContent='Account registration is unavailable. Please try again later.';return;}
+  if(!el('registerAgreement').checked){status.textContent='Review the account registration terms and privacy information first.';return;}
+  const email=el('registerEmail').value.trim();
+  registrationBusy=true;refreshAgreement();status.textContent='Creating your account…';
+  try{
+    const {data,error}=await supabase.auth.signUp({
+      email,password:el('registerPassword').value,
+      options:{data:{registration_notice_version:onboardingVersion},emailRedirectTo:confirmationRedirect()}
     });
-    if (error) throw error;
+    if(error&&!['user_already_exists','email_exists'].includes(error.code))throw error;
     el('registerForm').reset();
-    refreshAgreement();
-    showView('loginView');
-    msg(
-      'If registration was accepted, check your email ' +
-      'for a verification link. Then return here to sign in.'
-    );
-  });
+    status.textContent='';
+    if(data?.session){
+      // If the server created a session immediately, do not claim an email was sent.
+      await supabase.auth.signOut({scope:'local'});
+      if(active()||(!el('portal').classList.contains('hidden')&&!el('loginView').classList.contains('hidden'))){
+        showLogin();el('loginEmail').value=email;msg('Registration processed. Sign in to continue if your email is already verified.');
+      }
+      return;
+    }
+    startVerificationCooldown();
+    if(active())showVerification(email);
+  }catch(error){
+    if(active()){
+      status.className='status-message error';
+      status.textContent=error?.status===429?'Please wait before trying again.':friendlyError(error);
+    }
+  }finally{
+    registrationBusy=false;refreshAgreement();
+  }
 });
 
 el('resetForm').addEventListener('submit',e => {
@@ -4631,11 +4754,14 @@ if (supabase) {
   });
 }
 
-if(recoveryRequested||recoveryError){
+if(recoveryRequested){
   showView('resetView');
   msg('Verifying your password reset link…');
   if(supabase){void supabase.auth.getSession().then(()=>{if(recoveryVerified){showView('updatePasswordView');return;}recoveryPending=false;history.replaceState(null,'',location.pathname);showView('resetView');msg('This reset link could not be verified. Request a new password reset email.',true);}).catch(()=>{recoveryPending=false;showView('resetView');msg('Unable to verify reset link. Request a new email.',true);});}
   else{recoveryPending=false;msg('Password recovery is unavailable.',true);}
+} else if(authLinkError){
+  history.replaceState(null,'',location.pathname+'#portal');
+  showVerification('','This confirmation link could not be verified or has expired. Request a new verification email below.');
 } else if (
   location.hash === '#portal' ||
   (location.hash === '#support'&&developmentAI) ||
