@@ -38,7 +38,7 @@ function page(publicKey){
   return {status:r.status,...await r.json()};
  }
  function render(data){
-  const messages={ready:'Production credentials are configured. Ready for authentication testing.',partner_authenticated:'IdentityIQ production partner authentication succeeded. No customer information was accessed.',not_configured:'Production partner credentials are missing from the Functions environment. Verify the two production variables in Netlify.',stage_credentials_detected:'The production variables match the staging credentials. Check your Production context.',partner_rejected:'IdentityIQ rejected production authentication. Verify the production credentials or ask IdentityIQ support.',provider_rate_limited:'IdentityIQ rate limited the connection. Wait before retrying.',provider_unavailable:'IdentityIQ production authentication did not finish successfully. No customer data was requested.',unexpected_response:'IdentityIQ returned an unexpected authentication response. No customer data was requested.',authorization_unavailable:'Owner authorization could not be verified.',owner_required:'This verified account is not authorized for the owner diagnostic.',login_required:'Sign in again.',not_available:'The diagnostic is not available in this environment.'};
+  const messages={ready:'Production credentials are configured. Ready for authentication testing.',partner_authenticated:'IdentityIQ production partner authentication succeeded. No customer information was accessed.',configuration_unavailable:'Production function configuration could not be read. Check the Netlify Functions environment.',not_configured:'Production partner credentials are missing from the Functions environment. Verify the two production variables in Netlify.',stage_credentials_detected:'The production variables match the staging credentials. Check your Production context.',partner_rejected:'IdentityIQ rejected production authentication. Verify the production credentials or ask IdentityIQ support.',provider_rate_limited:'IdentityIQ rate limited the connection. Wait before retrying.',provider_unavailable:'IdentityIQ production authentication did not finish successfully. No customer data was requested.',unexpected_response:'IdentityIQ returned an unexpected authentication response. No customer data was requested.',authorization_unavailable:'Owner authorization could not be verified.',owner_required:'This verified account is not authorized for the owner diagnostic.',login_required:'Sign in again.',not_available:'The diagnostic is not available in this environment.'};
   ready=['ready','partner_authenticated','partner_rejected','provider_rate_limited','provider_unavailable','unexpected_response'].includes(data.code);
   result(messages[data.code]||'Unable to complete the diagnostic.',data.code==='partner_authenticated'||data.code==='ready'?'success':'warning');
   if(['owner_required','login_required'].includes(data.code))clearSession();else if(!['authorization_unavailable','not_available'].includes(data.code)){el('login').hidden=true;el('tools').hidden=false;}
@@ -75,20 +75,24 @@ export function createHandler({env,request=fetch,publicKey=ANON}){
    if(!role.ok)return reply(503,'authorization_unavailable');
    if(await json(role)!==true)return reply(403,'owner_required');
   }catch{return reply(503,'authorization_unavailable');}
-  const id=env('IDIQ_PROD_PARTNER_ID'),secret=env('IDIQ_PROD_PARTNER_SECRET');
-  if(!id?.trim()||!secret?.trim())return reply(503,'not_configured');
-  if(id===env('IDIQ_STAGE_PARTNER_ID')&&secret===env('IDIQ_STAGE_PARTNER_SECRET'))return reply(503,'stage_credentials_detected');
+  let id,secret,stageId,stageSecret;
+  try {id=env('IDIQ_PROD_PARTNER_ID');secret=env('IDIQ_PROD_PARTNER_SECRET');stageId=env('IDIQ_STAGE_PARTNER_ID');stageSecret=env('IDIQ_STAGE_PARTNER_SECRET');}
+  catch {return reply(200,'configuration_unavailable');}
+  // Application-level outcomes use 200 only after verified owner authorization,
+  // so a platform error page cannot obscure the redacted diagnostic result.
+  if(!id?.trim()||!secret?.trim())return reply(200,'not_configured');
+  if(id===stageId&&secret===stageSecret)return reply(200,'stage_credentials_detected');
   if(action==='status')return reply(200,'ready');
   // The sole possible provider request: no membership token, member number, credit data or enrollment.
   try{
    const r=await call(PROVIDER,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({PartnerId:id,PartnerSecret:secret})});
-   if([400,401,403].includes(r.status))return reply(502,'partner_rejected',{providerStatus:r.status});
-   if(r.status===429)return reply(502,'provider_rate_limited',{providerStatus:r.status});
-   if(r.status!==200)return reply(502,'provider_unavailable',{providerStatus:r.status});
-   const d=await json(r);if(!validToken(d))return reply(502,'unexpected_response');
+   if([400,401,403].includes(r.status))return reply(200,'partner_rejected',{providerStatus:r.status});
+   if(r.status===429)return reply(200,'provider_rate_limited',{providerStatus:r.status});
+   if(r.status!==200)return reply(200,'provider_unavailable',{providerStatus:r.status});
+   const d=await json(r);if(!validToken(d))return reply(200,'unexpected_response');
    // Discard the token: it is never returned, stored or used to access any member data.
    return reply(200,'partner_authenticated');
-  }catch{return reply(502,'provider_unavailable');}
+  }catch{return reply(200,'provider_unavailable');}
  };
 }
 export default createHandler({env:k=>Netlify.env.get(k)});
