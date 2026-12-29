@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';
+import {createHandler} from '../netlify/functions/idiq-production-partner-auth.mjs';
+const base='https://mycreditpilotai.com/owner-identityiq-test';const env={IDIQ_PROD_PARTNER_ID:'mock-prod-id',IDIQ_PROD_PARTNER_SECRET:'mock-prod-secret'};
+const res=(data,status=200)=>new Response(JSON.stringify(data),{status});
+const ctx={deploy:{context:'production'}};
+function harness({owner=true,verified=true,creds=env,provider={AccessToken:'secret-token',ExpiresIn:3600},providerStatus=200}={}){
+ const calls=[]; const h=createHandler({env:k=>creds[k],publicKey:'mock-public-anon',request:async(url,options)=>{
+  calls.push({url,options});const p=new URL(url).pathname;
+  if(p==='/auth/v1/user')return res({id:'owner-id',email_confirmed_at:verified?'yes':null});
+  if(p==='/rest/v1/rpc/creditpilot_is_owner')return res(owner);
+  assert.equal(url,'https://api.identityiq.com/pif-service/v1/partner-token');
+  assert.deepEqual(JSON.parse(options.body),{PartnerId:creds.IDIQ_PROD_PARTNER_ID,PartnerSecret:creds.IDIQ_PROD_PARTNER_SECRET});return res(provider,providerStatus);
+ }});
+ return {calls,request:(action='test',url=base,context=ctx,authorization='Bearer mock-session',origin='https://mycreditpilotai.com')=>h(new Request(url,{method:'POST',headers:{authorization,origin,'Content-Type':'application/json'},body:JSON.stringify({action})}),context),get:(url=base,context=ctx)=>h(new Request(url),context)};
+}
+test('production page is no-store, noindex, CSP protected; inline script parses and no secrets embedded',async()=>{const a=harness();const r=await a.get();assert.equal(r.status,200);const text=await r.text();assert(text.includes('Test production authentication'));assert(!text.includes(env.IDIQ_PROD_PARTNER_SECRET));assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.match(r.headers.get('cache-control'),/no-store/);new vm.Script(text.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);assert.equal(a.calls.length,0);});
+test('no branch deploy, other host, cross origin, or unauthenticated calls',async()=>{const a=harness();assert.equal((await a.request('test',base,{deploy:{context:'branch-deploy'}})).status,404);assert.equal((await a.request('test','https://development--harmonious-marzipan-a98a6b.netlify.app/owner-identityiq-test')).status,404);assert.equal((await a.request('test',base,ctx,'Bearer mock-session','https://unrelated.example')).status,403);assert.equal((await a.request('test',base,ctx,'')).status,401);assert.equal(a.calls.length,0);});
+test('role / verified email required, cannot call membership or report actions',async()=>{for(const a of [harness({owner:false}),harness({verified:false})]){const r=await a.request();assert([401,403].includes(r.status));assert.equal(a.calls.some(c=>c.url.includes('api.identityiq.com')),false);}const a=harness();assert.equal((await a.request('report')).status,400);assert.equal(a.calls.length,0);});
+test('configuration checks do not call provider; missing or duplicated stage credentials block',async()=>{const a=harness();assert.deepEqual(await (await a.request('status')).json(),{code:'ready'});assert.equal(a.calls.length,2);const missing=harness({creds:{}});assert.deepEqual(await (await missing.request()).json(),{code:'not_configured'});const same=harness({creds:{...env,IDIQ_STAGE_PARTNER_ID:env.IDIQ_PROD_PARTNER_ID,IDIQ_STAGE_PARTNER_SECRET:env.IDIQ_PROD_PARTNER_SECRET}});assert.equal((await (await same.request()).json()).code,'stage_credentials_detected');});
+test('partner auth success discards token, exactly one provider call, no member access',async()=>{const a=harness();const r=await a.request();assert.equal(r.status,200);assert.deepEqual(await r.json(),{code:'partner_authenticated'});assert.equal(a.calls.filter(c=>c.url.includes('api.identityiq.com')).length,1);});
+test('provider errors redact all bodies and reject unexpected token response',async()=>{const a=harness({providerStatus:401,provider:{message:'private error'}});assert.deepEqual(await (await a.request()).json(),{code:'partner_rejected',providerStatus:401});const b=harness({provider:{AccessToken:'invalid-expiry',ExpiresIn:0}});assert.deepEqual(await (await b.request()).json(),{code:'unexpected_response'});});
