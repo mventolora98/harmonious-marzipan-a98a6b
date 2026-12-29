@@ -26,7 +26,7 @@ function page(publicKey){
  <div class="note">Sign in with your existing verified CreditPilot AI owner account. Never enter your IdentityIQ credentials here.</div>
  <form id="login"><label for="email">Owner email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" id="signIn">Sign in</button></form>
  <div id="tools" hidden><p>Verified owner session. Credentials are stored on the server only.</p><div class="actions"><button id="check" class="secondary" type="button">Check configuration</button><button id="run" type="button" disabled>Test production authentication</button><button id="signOut" class="secondary" type="button">Sign out</button></div></div>
- <p id="result" class="result" role="status" aria-live="polite">Sign in to begin.</p><p class="small">Production customer services remain disabled until separately approved and verified.</p></div><footer>CreditPilot AI LLC · Restricted integration diagnostic · Revision 4</footer></main>
+ <p id="result" class="result" role="status" aria-live="polite">Sign in to begin.</p><p class="small">Production customer services remain disabled until separately approved and verified.</p></div><footer>CreditPilot AI LLC · Restricted integration diagnostic · Revision 5</footer></main>
  <script nonce="${nonce}">
  const BASE=${JSON.stringify(BASE)}, KEY=${JSON.stringify(publicKey)};
  const el=id=>document.getElementById(id);let token=null, ready=false, busy=false;
