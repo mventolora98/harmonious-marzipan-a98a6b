@@ -1553,6 +1553,21 @@ footer {
     <p id="idiqStageStatus" role="status" aria-live="polite">Not tested</p>
     <p class="dash-small">Requires verified owner access and current preview agreement acknowledgement. Live report retrieval is not enabled.</p>
   </section>
+  <section class="dashboard-panel hidden" data-idiq-preview id="idiqStageRunPanel" aria-labelledby="idiqStageRunTitle">
+    <div class="demo-tag">IDENTITYIQ · PROVIDER STAGING</div>
+    <h3 id="idiqStageRunTitle">Staging enrollment test</h3>
+    <p>Use the encrypted IdentityIQ-supplied test case to create one fictional membership in the staging environment and automatically secure the returned membership number. This is separate from customer enrollments.</p>
+    <div class="dash-notice"><strong>Owner only.</strong> This is a one-time staging enrollment request. The test inbox may receive an IdentityIQ message. No live account, report order, refresh, or payment is requested.</div>
+    <div class="onboard-links" style="margin-top:16px">
+      <button class="button outline" type="button" id="idiqRunStatus">Check test setup</button>
+      <button class="button" type="button" id="idiqRunEnroll" disabled>Enroll staging test case</button>
+      <button class="button outline" type="button" id="idiqRunMember" disabled>Check test member</button>
+      <button class="button outline" type="button" id="idiqRunReport" disabled>Retrieve existing test report</button>
+    </div>
+    <p id="idiqRunResult" role="status" aria-live="polite">Check the test setup to begin.</p>
+    <p class="dash-small">An uncertain response blocks repeat enrollment until reconciled. Report retrieval requires completed bureau verification and active ShareView consent; results are never stored, displayed or sent to AI here.</p>
+  </section>
+
   <section class="dashboard-panel hidden" id="idiqStageReportPanel" data-idiq-preview aria-labelledby="idiqStageReportTitle">
     <div class="demo-tag">IDENTITYIQ — STAGING ONLY · NO REPORT ORDERS</div>
     <h3 id="idiqStageReportTitle">Retrieve test credit report</h3>
@@ -3521,8 +3536,48 @@ el('opsSupportOpen').addEventListener('click',()=>{if(opsActive())el('ownerSuppo
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&opsActive()&&!opsBusy)void loadOwnerOperations(true);});
 
 // IdentityIQ stage authentication diagnostic: never accept or display credentials.
+// Provider staging fixture: no membership numbers or enrollment fields accepted by the browser.
+let idiqRunSeq=0,idiqRunControl=null,idiqRunState='unknown';
+function idiqRunOpen(){return developmentAI&&!el('ownerView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');}
+function idiqRunButtons(busy=false){
+ el('idiqRunStatus').disabled=busy;
+ el('idiqRunEnroll').disabled=busy||idiqRunState!=='ready';
+ el('idiqRunMember').disabled=busy||idiqRunState!=='enrolled';
+ el('idiqRunReport').disabled=busy||idiqRunState!=='enrolled';
+}
+function resetIdiqRun(){
+ ++idiqRunSeq;idiqRunControl?.abort();idiqRunControl=null;idiqRunState='unknown';
+ idiqRunButtons();el('idiqRunResult').textContent='Check the test setup to begin.';
+}
+async function runIdiqStageFixture(action){
+ if(!idiqRunOpen()||idiqRunControl||!supabase)return;
+ if(action==='enroll'&&idiqRunState!=='ready'||['check','report'].includes(action)&&idiqRunState!=='enrolled')return;
+ const seq=++idiqRunSeq,controller=new AbortController();idiqRunControl=controller;idiqRunButtons(true);
+ const status=el('idiqRunResult');status.textContent=action==='enroll'?'Creating the staging membership. Please wait; do not retry.':'Checking the staging integration…';
+ const timer=setTimeout(()=>controller.abort(),48000);
+ try{
+  const {data}=await supabase.auth.getSession();
+  if(seq!==idiqRunSeq||!idiqRunOpen()||controller.signal.aborted)return;
+  if(!data?.session?.access_token)throw Error();
+  const r=await fetch('/api/idiq-stage-enrollment-run',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action}),signal:controller.signal,cache:'no-store'});
+  const x=await r.json();
+  if(seq!==idiqRunSeq||!idiqRunOpen())return;
+  const messages={ready:'Staging fixture is configured and ready. No enrollment has been sent.',enrolled:'Staging enrollment succeeded; the membership number was encrypted and saved automatically.',member_verified:'Staging member token and membership status verified.',report_json_received:'Existing staging report JSON received. No report content was returned to the browser or stored.',no_report_on_file:'The test membership has no existing report available. Do not order or refresh a report.',claimed:'Enrollment is reserved. Check with the provider before any further enrollment.',reconciliation_required:'The staging enrollment outcome needs reconciliation. Repeat enrollment is blocked.',reserved_other:'The test fixture is reserved by another verified owner.',fixture_decryption_failed:'The configured staging secret does not match the encrypted fixture. Check the staging configuration.',receipt_decryption_failed:'The saved receipt cannot be decrypted with the current staging secret.',storage_not_configured:'Server-only Supabase storage credentials are not configured.',storage_unavailable:'Secure staging storage is unavailable.',partner_not_configured:'Stage partner credentials are not configured.',partner_rejected:'IdentityIQ did not accept stage partner authentication.',provider_access_denied:'Provider denied access. Verify bureau authentication and ShareView consent for the test membership.',member_status_unverified:'A member token was received, but the membership status could not be verified.',not_configured:'Provider test fixture is not configured.',owner_required:'Verified owner access is required.',agreement_required:'Current preview acknowledgement is required.',login_required:'Sign in again.',provider_unavailable:'IdentityIQ staging returned an unexpected response.',stage_unavailable:'The staging request could not finish.'};
+  status.textContent=messages[x.code]||'Unexpected staging response. Check test setup before continuing.';
+  if(x.code==='ready'&&r.ok)idiqRunState='ready';
+  else if(x.code==='enrolled'&&r.ok||['member_verified','report_json_received','no_report_on_file'].includes(x.code)&&r.ok)idiqRunState='enrolled';
+  else if(action==='enroll'||action==='status')idiqRunState='unknown';
+ }catch{if(seq===idiqRunSeq&&idiqRunOpen()){if(action==='enroll')idiqRunState='unknown';status.textContent='Request did not finish. Check test setup; do not repeat an uncertain enrollment.';}}
+ finally{clearTimeout(timer);if(seq===idiqRunSeq){idiqRunControl=null;idiqRunButtons();}}
+}
+el('idiqRunStatus').addEventListener('click',()=>void runIdiqStageFixture('status'));
+el('idiqRunEnroll').addEventListener('click',()=>void runIdiqStageFixture('enroll'));
+el('idiqRunMember').addEventListener('click',()=>void runIdiqStageFixture('check'));
+el('idiqRunReport').addEventListener('click',()=>void runIdiqStageFixture('report'));
+
 let idiqStageSeq=0, idiqStageController=null;
 function resetIdiqStage(){
+ resetIdiqRun();
  resetOwnerOperations();
  resetPreviewNotifications();
  resetIdiqEnrollmentCustomer();resetIdiqEnrollmentOwner();
