@@ -320,6 +320,10 @@ footer {
 #verificationView .verification-next {background:#eaf2ff;border:1px solid #cbdffb;border-radius:12px;padding:16px;text-align:left;margin:18px 0;}
 #verificationView .verification-next p {text-align:left;margin:8px 0 0;}
 #verificationHeading:focus {outline:none;}
+#passwordResetSuccess {background:#edf9f0;border:1px solid #b9dfc5;color:#185c32;text-align:left;padding:14px 16px;margin:18px 0;border-radius:10px;}
+#passwordResetSuccess strong {display:block;font-size:1rem;}
+#passwordResetSuccess p {color:inherit;text-align:left;margin:5px 0 0;line-height:1.5;}
+#passwordResetSuccess:focus-visible {outline:2px solid #268049;outline-offset:3px;}
 #verificationStatus:empty,#registrationStatus:empty {display:none;}
 .status-message.error {
   background:#fff0ef;
@@ -847,6 +851,10 @@ footer {
   </div>
   <h2>Welcome Back</h2>
   <p>Sign in to your CreditPilot AI account.</p>
+  <div id="passwordResetSuccess" class="hidden" role="status" aria-live="polite" tabindex="-1">
+    <strong>Password successfully changed!</strong>
+    <p>You can now sign in with your new password.</p>
+  </div>
 
   <form id="loginForm">
     <div class="field">
@@ -1797,6 +1805,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+  if(id!=='loginView')el('passwordResetSuccess').classList.add('hidden');
   if(id!=='verificationView')leaveVerification();
   resetCompliance();
  resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
@@ -1814,6 +1823,7 @@ function showView(id) {
 }
 
 function showHome() {
+  el('passwordResetSuccess').classList.add('hidden');
   leaveVerification();
   resetCompliance();
  resetRoadmap();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();
@@ -2808,6 +2818,7 @@ el('resetBack').addEventListener('click',showLogin);
 
 el('loginForm').addEventListener('submit',e => {
   e.preventDefault();
+  el('passwordResetSuccess').classList.add('hidden');
   void handle('loginForm',async() => {
     if (!supabase) {
       throw Error('Supabase is not configured.');
@@ -3062,7 +3073,9 @@ el('updatePasswordForm').addEventListener('submit',e => {
     const {error:logoutError}=await supabase.auth.signOut();
     if(logoutError){showLogin();throw Error('Password updated, but sign-out failed. Close this browser and sign out before continuing.');}
     showLogin();
-    msg('Password updated. Please sign in with your new password.');
+    const success=el('passwordResetSuccess');
+    success.classList.remove('hidden');
+    success.focus({preventScroll:true});
   });
 });
 
