@@ -1,0 +1,1 @@
+{"name":"creditpilot-idiq-ledger-db-tests","private":true,"type":"module","scripts":{"test":"node --test ledger.test.mjs"},"dependencies":{"@electric-sql/pglite":"0.6.4"}}
