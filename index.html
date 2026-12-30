@@ -618,6 +618,13 @@ footer {
 .journey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:520px){.journey-row-status{text-align:left}.journey-row{align-items:flex-start}.journey-actions .button{flex:1 1 100%}}
 
+/* Owner shortcuts are navigation only; no service actions or permissions are added. */
+.owner-shortcuts{margin:0 0 24px;padding:20px;border:1px solid #d7e4f3;border-radius:14px;background:#fff}
+.owner-shortcuts h3{margin:0 0 12px;font-size:18px}
+.owner-shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
+.owner-shortcut-grid .button{text-align:left;white-space:normal;min-height:46px}
+#ownerView [data-owner-destination]{scroll-margin-top:115px}
+#ownerView [data-owner-destination]:focus{outline:2px solid #2479f2;outline-offset:4px}
 </style>
 </head>
 
@@ -1394,6 +1401,27 @@ footer {
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
   <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
 
+  <nav id="ownerShortcuts" class="owner-shortcuts hidden" aria-labelledby="ownerShortcutsTitle">
+    <h3 id="ownerShortcutsTitle">Quick access</h3>
+    <div class="owner-shortcut-grid">
+      <button type="button" class="button outline hidden" data-owner-jump="ownerOperations">Work queue</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerDirectoryPanel">Customer directory</button>
+      <button type="button" class="button outline hidden" data-owner-jump="journeyOwner">Client progress</button>
+      <button type="button" class="button outline hidden" data-owner-jump="contractDemoOwner">Enrollment records</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerRoadmap">First 30 days</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerReportFiles">Report files</button>
+      <button type="button" class="button outline hidden" data-owner-jump="disputeTrackOwner">Dispute cases</button>
+      <button type="button" class="button outline hidden" data-owner-jump="mailOwnerPanel">Mailing queue</button>
+      <button type="button" class="button outline hidden" data-owner-jump="idiqStagePanel">IdentityIQ staging</button>
+      <button type="button" class="button outline hidden" data-owner-jump="idiqStageRunPanel">Staging enrollment test</button>
+      <button type="button" class="button outline hidden" data-owner-jump="idiqStageMfePanel">Staging report viewer</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerSupportPanel">Support requests</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerCompliance">Launch compliance</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerAccessPanel">Service access</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerSecurityPanel">Security diagnostics</button>
+    </div>
+  </nav>
+
   <section class="dashboard-panel hidden" data-report-preview id="contractDemoOwner" aria-labelledby="contractDemoOwnerTitle">
     <div class="support-heading"><div><h3 id="contractDemoOwnerTitle">Enrollment walkthrough records</h3><p class="dash-small">Read-only audit history for fictional customer enrollment. No owner approval controls or actual service eligibility are present.</p></div><button type="button" class="button outline" id="contractDemoOwnerRefresh" disabled>Refresh</button></div>
     <p class="roadmap-note"><strong>Development only.</strong> Signature, cancellation, copy and authorization actions are fictional. Never treat them as permission to retrieve reports, perform services or bill.</p>
@@ -1576,7 +1604,7 @@ footer {
     </div>
   </section>
   <div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
-  <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
+  <div class="dashboard-panel" id="ownerSecurityPanel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
 <div class="dashboard-grid">
     <div class="metric">Registered accounts<strong id="ownerTotal">—</strong><small>Verified owner query</small></div>
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
@@ -1688,7 +1716,7 @@ footer {
       </form>
     </section>
   </section>
-  <div class="dashboard-panel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
+  <div class="dashboard-panel" id="ownerAccessPanel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
   <div class="dashboard-panel"><h3>Realtor Referral Inquiries</h3><p>Voluntary information requests only. No referral fees or credit reports.</p><div class="dashboard-grid" style="margin:18px 0">
 <div class="metric">Total inquiries<strong id="refTotal">—</strong><small>Latest 250 inquiries</small></div>
 <div class="metric">New leads<strong id="refNew">—</strong><small>Awaiting contact</small></div>
@@ -1702,7 +1730,7 @@ footer {
 <div id="refPartnerBreakdown" class="dash-small"></div>
 <p id="ownerReferralStatus" role="status"></p><div id="ownerReferralItems"></div></div>
   <div class="dashboard-panel"><h3>Marketing &amp; Leads</h3><p>Credit Flight Plan signups · Development preview · Latest 500 records. No emails or texts are sent.</p><div class="dashboard-grid" style="margin:18px 0"><div class="metric">Total loaded<strong id="leadTotal">—</strong></div><div class="metric">New today<strong id="leadToday">—</strong></div><div class="metric">Email opt-ins<strong id="leadOptIn">—</strong></div><div class="metric">Not opted in<strong id="leadNoOpt">—</strong></div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="button outline" id="leadRefresh" type="button">Refresh leads</button><label>Search <input id="leadSearch" type="search" placeholder="Name or email"></label><label>Consent <select id="leadFilter"><option value="all">All leads</option><option value="yes">Opted in</option><option value="no">Not opted in</option></select></label></div><label>Lead status <select id="crmFilter"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="closed">Closed</option></select></label> <button class="button outline" id="crmExport" type="button">Export opted-in leads CSV</button><p class="dash-small">Export includes contact details of matching email opt-ins only. Phone numbers and internal notes are excluded. No SMS consent is collected.</p><p id="leadStatus" role="status"></p><div id="crmEditor"></div><div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email consent</th><th>Joined</th><th>Status</th><th>Follow-up</th><th>Manage</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
-<div class="dashboard-panel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
+<div class="dashboard-panel" id="ownerDirectoryPanel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
   <button class="button outline" id="ownerRefresh" type="button">Refresh customers</button>
   <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Account</th><th>Joined</th><th>Email status</th><th>Role</th></tr></thead><tbody id="ownerCustomers"><tr><td colspan="4">Loading authorized customer records…</td></tr></tbody></table></div>
   <p class="dash-small">Directory is limited to the 250 most recently registered accounts. Administrative actions and audit logs are not yet enabled.</p></div>
@@ -1793,6 +1821,64 @@ const views = [
 
 const el = id => document.getElementById(id);
 
+// Owner console lifetime: invalidate outstanding directory reads on every view or account change.
+let ownerConsoleGeneration=0;
+let ownerCheckSequence=0,ownerBetaReadSequence=0,ownerReferralReadSequence=0;
+let referralRows=[];
+function clearOwnerDirectory(){
+ ++ownerConsoleGeneration;
+ ++ownerCheckSequence;
+ el('ownerOpen').classList.add('hidden');
+ el('ownerOpen').disabled=false;
+ el('ownerRefresh').disabled=false;
+ el('ownerRoadmapRefresh').disabled=false;
+ el('ownerCustomers').replaceChildren();
+ for(const key of ['ownerTotal','ownerVerified','ownerCount'])el(key).textContent='—';
+ el('ownerShortcuts').classList.add('hidden');
+ ++ownerBetaReadSequence;++ownerReferralReadSequence;
+ referralRows=[];
+ for(const key of ['ownerBetaItems','ownerReferralItems','refPartnerBreakdown'])el(key).replaceChildren();
+ for(const key of ['ownerBetaStatus','ownerReferralStatus'])el(key).textContent='';
+ for(const key of ['refTotal','refNew','refContacted','refClosed'])el(key).textContent='—';
+ const filter=el('refPartnerFilter'),option=document.createElement('option');
+ option.value='all';option.textContent='All partners';filter.replaceChildren(option);filter.value='all';
+}
+function ownerWorkspaceVisible(){
+ return !el('portal').classList.contains('hidden')&&!el('ownerView').classList.contains('hidden');
+}
+function ownerEntryVisible(){
+ return !el('portal').classList.contains('hidden')&&
+ (!el('dashboardView').classList.contains('hidden')||ownerWorkspaceVisible());
+}
+function ownerDirectoryMessage(message){
+ const tr=document.createElement('tr'),td=document.createElement('td');
+ td.colSpan=4;td.textContent=message;tr.append(td);el('ownerCustomers').replaceChildren(tr);
+}
+function ownerShortcutTarget(button){
+ const target=el(button.dataset.ownerJump);
+ return ownerWorkspaceVisible()&&target&&el('ownerView').contains(target)&&!target.closest('.hidden')?target:null;
+}
+function refreshOwnerShortcuts(){
+ let any=false;
+ for(const button of el('ownerShortcuts').querySelectorAll('[data-owner-jump]')){
+  const available=!!ownerShortcutTarget(button);
+  button.classList.toggle('hidden',!available);any=any||available;
+ }
+ el('ownerShortcuts').classList.toggle('hidden',!any);
+}
+function jumpToOwnerShortcut(button){
+ if(el('ownerShortcuts').classList.contains('hidden')||button.classList.contains('hidden'))return;
+ const target=ownerShortcutTarget(button);if(!target)return;
+ if(target.id!=='idiqStageMfePanel'&&(idiqMfeFrame||idiqMfeController))resetIdiqMfe('Viewer closed when you navigated to another work area.');
+ target.setAttribute('data-owner-destination','');
+ target.setAttribute('tabindex','-1');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+el('ownerShortcuts').querySelectorAll('[data-owner-jump]').forEach(button=>{
+ button.addEventListener('click',()=>jumpToOwnerShortcut(button));
+});
+
 const msg = (text, error=false) => {
   el('message').textContent = text;
   el('message').className =
@@ -1805,6 +1891,7 @@ const clearMsg = () => {
 };
 
 function showView(id) {
+  clearOwnerDirectory();
   if(id!=='loginView')el('passwordResetSuccess').classList.add('hidden');
   if(id!=='verificationView')leaveVerification();
   resetCompliance();
@@ -1823,6 +1910,7 @@ function showView(id) {
 }
 
 function showHome() {
+  clearOwnerDirectory();
   el('passwordResetSuccess').classList.add('hidden');
   leaveVerification();
   resetCompliance();
@@ -1847,6 +1935,7 @@ function showLogin() {
 }
 
 async function showPortal() {
+  if(ownerWorkspaceVisible())showView('loginView');else clearOwnerDirectory();
   if(recoveryPending){if(recoveryVerified)showView('updatePasswordView');return;}
   if (!supabase) {
     showLogin();
@@ -1876,7 +1965,6 @@ if(location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app'){
  output.textContent=results.join(' | ');
  }catch(e){output.textContent=e.message||'Test unavailable';}finally{button.disabled=false;}};
 }
-let ownerCheckSequence=0;
 async function checkOwnerAccess() {
   const seq=++ownerCheckSequence;
   el('ownerOpen').classList.add('hidden');
@@ -1885,64 +1973,74 @@ async function checkOwnerAccess() {
     const {data:{user},error:authError}=await supabase.auth.getUser();
     if (authError || !user?.email_confirmed_at) return;
     const {data,error}=await supabase.rpc('creditpilot_is_owner');
-    if (seq===ownerCheckSequence && !error && data===true){
+    if (seq===ownerCheckSequence && !error && data===true && ownerEntryVisible() && !ownerWorkspaceVisible() && supportSessionUser===user.id){
       el('ownerOpen').classList.remove('hidden');
       if(developmentAI&&!el('dashboardView').classList.contains('hidden'))el('legacyMailDemo').classList.remove('hidden');
     }
   } catch (_) { /* Fail closed when owner setup is absent. */ }
 }
 async function loadOwnerConsole() {
-  if (!supabase) return;
-  el('ownerCustomers').replaceChildren();
-  const loading=document.createElement('tr');
-  const cell=document.createElement('td');
-  cell.colSpan=4;cell.textContent='Checking permissions…';
-  loading.append(cell);el('ownerCustomers').append(loading);
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if (authError || !user?.email_confirmed_at) { showLogin();return; }
-  const {data:allowed,error:permissionError}=await supabase.rpc('creditpilot_is_owner');
-  if (permissionError || allowed!==true) {
-    await openVerifiedPortal(user);
-    if(!el('dashboardView').classList.contains('hidden'))msg('Owner access is not enabled for this account.',true);
-    return;
+  if(!supabase||!ownerEntryVisible()||recoveryPending||!supportSessionUser)return;
+  let generation=++ownerConsoleGeneration;const actor=supportSessionUser;
+  const current=()=>generation===ownerConsoleGeneration&&ownerEntryVisible()&&supportSessionUser===actor&&!recoveryPending;
+  const fromOwner=ownerWorkspaceVisible();
+  el('ownerOpen').disabled=true;
+  el('ownerRefresh').disabled=true;
+  el('ownerRoadmapRefresh').disabled=true;
+  ownerDirectoryMessage('Checking permissions…');
+  for(const key of ['ownerTotal','ownerVerified','ownerCount'])el(key).textContent='—';
+  const fail=(message,leave=false)=>{
+   if(!current())return;
+   clearOwnerDirectory();
+   if(fromOwner||leave||ownerWorkspaceVisible())showLogin();
+   else void checkOwnerAccess();
+   msg(message,true);
+  };
+  try{
+   const {data:{user},error:authError}=await supabase.auth.getUser();
+   if(!current())return;
+   if(authError||!user?.email_confirmed_at||user.id!==actor){fail('Please sign in again to verify your account.',true);return;}
+   const {data:allowed,error:permissionError}=await supabase.rpc('creditpilot_is_owner');
+   if(!current())return;
+   if(permissionError||allowed!==true){fail('Owner access could not be verified.',fromOwner);return;}
+   const {data:customers,error}=await supabase.rpc('creditpilot_owner_customers');
+   if(!current())return;
+   if(error||!Array.isArray(customers)||!customers.every(c=>c&&typeof c==='object'&&!Array.isArray(c))){fail('Unable to load owner records. Please verify access and try again.');return;}
+   showView('ownerView');generation=ownerConsoleGeneration;
+   initOwnerRoadmap(customers);
+   initOwnerMailings(customers);
+   initOwnerReportFiles(customers);
+   initJourneyOwner(customers);
+   if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
+   if(developmentAI)void loadDisputeTrackOwner();
+   if(developmentAI){void loadIdiqEnrollmentOwner();void loadIdiqAutoOwner();}
+   void loadOwnerBetaFeedback();
+   if(developmentAI)void loadOwnerAgreements();
+   if(developmentAI)void loadSupport(ownerSupport);
+   void loadOwnerReferrals();
+   void loadMarketing();
+   void loadServiceAccess();
+   el('ownerTotal').textContent=String(customers.length);
+   el('ownerVerified').textContent=String(customers.filter(c=>c.email_verified).length);
+   el('ownerCount').textContent=String(customers.filter(c=>c.is_owner).length);
+   el('ownerCustomers').replaceChildren();
+   if (!customers.length) {
+     const tr=document.createElement('tr'),td=document.createElement('td');
+     td.colSpan=4;td.textContent='No customer accounts found.';
+     tr.append(td);el('ownerCustomers').append(tr);
+   }
+   customers.forEach(customer=>{
+     const tr=document.createElement('tr');
+     const values=[customer.email||'No email',customer.created_at?new Date(customer.created_at).toLocaleDateString():'—',customer.email_verified?'Verified':'Unverified',customer.is_owner?'Owner':'Customer'];
+     values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
+     el('ownerCustomers').append(tr);
+   });
+   refreshOwnerShortcuts();
+  }catch{
+   if(current())fail('Unable to verify or load the owner console. Please try again.');
+  }finally{
+   if(current()){el('ownerOpen').disabled=false;el('ownerRefresh').disabled=false;el('ownerRoadmapRefresh').disabled=false;}
   }
-  const {data:customers,error}=await supabase.rpc('creditpilot_owner_customers');
-  if (error || !Array.isArray(customers)) {
-    el('ownerCustomers').replaceChildren();
-    const tr=document.createElement('tr'),td=document.createElement('td');
-    td.colSpan=4;td.textContent='Unable to load owner records. Check Supabase setup and permissions.';
-    tr.append(td);el('ownerCustomers').append(tr);
-    return;
-  }
-  showView('ownerView');
-  initOwnerRoadmap(customers);
-  initOwnerMailings(customers);
-  initOwnerReportFiles(customers);
-  initJourneyOwner(customers);
-  if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
-  if(developmentAI)void loadDisputeTrackOwner();
-  if(developmentAI){void loadIdiqEnrollmentOwner();void loadIdiqAutoOwner();}
-  void loadOwnerBetaFeedback();
-  if(developmentAI)void loadOwnerAgreements();
-  if(developmentAI)void loadSupport(ownerSupport);
-  void loadOwnerReferrals();
-  void loadMarketing();
-  void loadServiceAccess();
-  el('ownerTotal').textContent=String(customers.length);
-  el('ownerVerified').textContent=String(customers.filter(c=>c.email_verified).length);
-  el('ownerCount').textContent=String(customers.filter(c=>c.is_owner).length);
-  el('ownerCustomers').replaceChildren();
-  if (!customers.length) {
-    const tr=document.createElement('tr'),td=document.createElement('td');
-    td.colSpan=4;td.textContent='No customer accounts found.';
-    tr.append(td);el('ownerCustomers').append(tr);
-  }
-  customers.forEach(customer=>{
-    const tr=document.createElement('tr');
-    const values=[customer.email||'No email',customer.created_at?new Date(customer.created_at).toLocaleDateString():'—',customer.email_verified?'Verified':'Unverified',customer.is_owner?'Owner':'Customer'];
-    values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
-    el('ownerCustomers').append(tr);
-  });
 }
 // Lob sandbox test is restricted to verified owners; server rechecks authorization.
 async function refreshLobTestAccess() {
@@ -2604,15 +2702,21 @@ el('betaFeedbackForm').addEventListener('submit',async e=>{
  finally{button.disabled=false;}
 });
 async function loadOwnerBetaFeedback(){
+ if(!supabase||!ownerWorkspaceVisible()||!supportSessionUser)return;
+ const gen=ownerConsoleGeneration,seq=++ownerBetaReadSequence,actor=supportSessionUser;
+ const current=()=>gen===ownerConsoleGeneration&&seq===ownerBetaReadSequence&&ownerWorkspaceVisible()&&supportSessionUser===actor;
  const status=el('ownerBetaStatus'),items=el('ownerBetaItems');
  status.textContent='Loading feedback…';items.replaceChildren();
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError||!user?.email_confirmed_at)throw Error('Verified login required.');
+  if(!current())return;
+  if(authError||!user?.email_confirmed_at||user.id!==actor)throw Error('Verified login required.');
   const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');
+  if(!current())return;
   if(ownerError||allowed!==true)throw Error('Owner access required.');
   const {data,error}=await supabase.rpc('creditpilot_owner_beta_feedback');
-  if(error)throw error;
+  if(!current())return;
+  if(error||!Array.isArray(data))throw Error('Feedback unavailable.');
   status.textContent=(data||[]).length+' recent feedback report(s).';
   for(const report of data||[]){
    const card=document.createElement('div');
@@ -2625,11 +2729,13 @@ async function loadOwnerBetaFeedback(){
    detail.textContent=report.description;
    card.append(head,info,detail);items.append(card);
   }
- }catch(err){status.textContent='Unable to load feedback: '+(err.message||'Unknown error');}
+ }catch{if(current())status.textContent='Unable to load feedback. Please verify access and try again.';}
 }
 el('ownerBetaRefresh').addEventListener('click',()=>void loadOwnerBetaFeedback());
-let referralRows=[];
 function renderOwnerReferrals(){
+ if(!ownerWorkspaceVisible()||!supportSessionUser)return;
+ const gen=ownerConsoleGeneration,seq=ownerReferralReadSequence,actor=supportSessionUser;
+ const current=()=>gen===ownerConsoleGeneration&&seq===ownerReferralReadSequence&&ownerWorkspaceVisible()&&supportSessionUser===actor;
  const rows=referralRows,items=el('ownerReferralItems'),filter=el('refPartnerFilter');
  el('refTotal').textContent=rows.length;
  for(const [id,state] of [['refNew','new'],['refContacted','contacted'],['refClosed','closed']])
@@ -2654,31 +2760,42 @@ function renderOwnerReferrals(){
  select.value=lead.status;label.append(select);card.append(label);
  const feedback=document.createElement('span');feedback.setAttribute('role','status');card.append(feedback);
  select.addEventListener('change',async()=>{
- const old=lead.status;select.disabled=true;feedback.textContent=' Saving…';
+ if(!current()||!referralRows.includes(lead))return;
+ const old=lead.status,next=select.value;if(!['new','contacted','closed'].includes(next))return;select.disabled=true;feedback.textContent=' Saving…';
  try{
  const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user?.email_confirmed_at)throw Error('Verified owner login required');
+ if(!current())return;
+ if(authError||!user?.email_confirmed_at||user.id!==actor)throw Error('Verified owner login required');
  const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');
+ if(!current())return;
  if(ownerError||allowed!==true)throw Error('Owner access required');
- const {data,error}=await supabase.rpc('creditpilot_owner_update_referral_status',{p_id:lead.id,p_status:select.value});
+ const {data,error}=await supabase.rpc('creditpilot_owner_update_referral_status',{p_id:lead.id,p_status:next});
+ if(!current())return;
  if(error)throw error;if(data!==true)throw Error('Inquiry not found');
- lead.status=select.value;renderOwnerReferrals();
- }catch(err){select.value=old;feedback.textContent=' Could not save: '+(err.message||'Try again')}
- finally{select.disabled=false}
+ lead.status=next;renderOwnerReferrals();
+ }catch{if(current()){select.value=old;feedback.textContent=' Could not save. Refresh to confirm the outcome.';}}
+ finally{if(current())select.disabled=false}
  });items.append(card)
  }
 }
 async function loadOwnerReferrals(){
+ if(!supabase||!ownerWorkspaceVisible()||!supportSessionUser)return;
+ const gen=ownerConsoleGeneration,seq=++ownerReferralReadSequence,actor=supportSessionUser;
+ const current=()=>gen===ownerConsoleGeneration&&seq===ownerReferralReadSequence&&ownerWorkspaceVisible()&&supportSessionUser===actor;
  const status=el('ownerReferralStatus');status.textContent='Loading referrals…';
+ referralRows=[];el('ownerReferralItems').replaceChildren();el('refPartnerBreakdown').replaceChildren();
+ for(const key of ['refTotal','refNew','refContacted','refClosed'])el(key).textContent='—';
  try{
- if(!supabase)throw Error('Supabase unavailable');
  const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user?.email_confirmed_at)throw Error('Verified login required');
+ if(!current())return;
+ if(authError||!user?.email_confirmed_at||user.id!==actor)throw Error('Verified login required');
  const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');
+ if(!current())return;
  if(ownerError||allowed!==true)throw Error('Owner access required');
- const {data,error}=await supabase.rpc('creditpilot_owner_referrals');if(error)throw error;
- referralRows=data||[];renderOwnerReferrals();
- }catch(err){status.textContent='Unable to load referrals: '+(err.message||'Unknown error')}
+ const {data,error}=await supabase.rpc('creditpilot_owner_referrals');if(!current())return;
+ if(error||!Array.isArray(data))throw Error('Referrals unavailable.');
+ referralRows=data;renderOwnerReferrals();
+ }catch{if(current())status.textContent='Unable to load referrals. Please verify access and try again.';}
 }
 el('refPartnerFilter').addEventListener('change',renderOwnerReferrals);
 el('ownerReferralRefresh').addEventListener('click',()=>void loadOwnerReferrals());
@@ -3080,7 +3197,7 @@ el('updatePasswordForm').addEventListener('submit',e => {
 });
 
 el('signOutButton').addEventListener('click',async() => {
-  ++ownerCheckSequence;
+  clearOwnerDirectory();
   el('ownerOpen').classList.add('hidden');
   if (!supabase) return;
   const {error} = await supabase.auth.signOut();
@@ -4745,6 +4862,7 @@ el('journeyOpenMail').addEventListener('click',()=>{
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
     if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
+      clearOwnerDirectory();
       resetCompliance();resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
@@ -4753,6 +4871,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
+      clearOwnerDirectory();
       resetCompliance();
       resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       ++ownerCheckSequence;
