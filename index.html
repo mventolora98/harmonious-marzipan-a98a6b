@@ -1718,6 +1718,12 @@ footer {
   <section class="dashboard-panel hidden" data-report-preview id="disputeTrackOwner" aria-labelledby="disputeTrackOwnerTitle">
     <div class="support-heading"><div><div class="eyebrow">Fictional dispute workflow</div><h3 id="disputeTrackOwnerTitle">Customer dispute preview cases</h3></div><button class="button outline" type="button" id="disputeTrackOwnerRefresh" disabled>Refresh cases</button></div>
     <p>Review sample findings opened by the team or requested by customers and record an invented follow-up scenario. This never sends letters, initiates disputes or retrieves reports from a bureau.</p>
+    <details class="report-preview-card">
+      <summary>Dispute results engine — test scenarios</summary>
+      <p class="dash-small">Run six fixed fictional report comparisons, including explicit removal and an unconfirmed missing entry. No customer record is changed. The existing saved outcome format does not support recording deletions yet.</p>
+      <button type="button" class="button outline" id="resultsTestRun">Run fictional comparisons</button>
+      <div id="resultsTestOutput" class="journey-content" aria-live="polite"></div>
+    </details>
     <p id="disputeTrackOwnerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
     <div id="disputeTrackOwnerList" class="report-preview-list"></div>
     <p class="dash-small">Showing up to 250 cases, with open cases first. Outcomes are educational simulations only.</p>
@@ -3364,6 +3370,7 @@ function resetDisputeTrackCustomer(){
  ++disputeTrackCustomerSeq;disputeTrackCustomerRows=[];el('disputeTrackCustomerList').replaceChildren();el('disputeTrackCustomerStatus').textContent='Loading fictional cases…';el('disputeTrackCustomerRefresh').disabled=true;
 }
 function resetDisputeTrackOwner(){
+ el('resultsTestOutput').replaceChildren();
  ++disputeTrackOwnerSeq;el('disputeTrackOwnerList').replaceChildren();el('disputeTrackOwnerStatus').textContent='Not loaded.';el('disputeTrackOwnerRefresh').disabled=true;
 }
 function disputeTrackVisible(owner){
@@ -3396,7 +3403,9 @@ function disputeTrackCaseCard(c,owner){
  card.append(timeline);
  if(c.status==='closed'){
   const comparison=reportNode('div',null,'report-preview-alert');
-  comparison.append(reportNode('strong',disputeTrackOutcomes[c.outcome]||'Simulated follow-up'),reportNode('p','Original sample: '+info.original),reportNode('p','Hypothetical follow-up: '+(c.outcome==='sample_matches'?info.matched:c.outcome==='sample_unchanged'?info.original:'No new fictional record available to compare.')),reportNode('small','Illustration only — not an actual bureau response or verified correction.'));
+  const result=journeyStoredResult(c.finding_id,c.status,c.outcome);
+  comparison.append(reportNode('strong',result?.label||'Result not verified'),reportNode('p','Original sample: '+info.original),reportNode('p','Comparable result: '+(result?.followup??'No verified comparable sample available')),reportNode('p',result?.action||'Review the saved outcome before taking further action.'),reportNode('small','Illustration only — not an actual bureau response or verified correction. No follow-up dispute has been sent.'));
+
   card.append(comparison);
  }else if(owner&&c.status==='requested'){
   const btn=reportNode('button','Mark sample finding reviewed','button');btn.type='button';btn.addEventListener('click',()=>void loadDisputeTrackOwner({p_action:'owner_review',p_case_id:c.id}));card.append(btn);
@@ -3412,6 +3421,13 @@ function disputeTrackCaseCard(c,owner){
 }
 function renderDisputeTrackList(list,rows,owner){
  list.replaceChildren();
+ if(!owner&&rows.length){
+  const counts=journeyResultSummary(rows),summary=reportNode('section',null,'journey-group');
+  summary.append(reportNode('h4','Results & next steps'),reportNode('p','Loaded fictional case outcomes only. A completed example is not an actual resolution.','dash-small'));
+  const metrics=reportNode('div',null,'journey-metrics');
+  metrics.append(journeyMetric('Sample corrections observed',String(counts.corrected)),journeyMetric('Needs team review',String(counts.review)),journeyMetric('Waiting for results',String(counts.waiting)));
+  summary.append(metrics);list.append(summary);
+ }
  if(!rows.length){list.append(reportNode('p',owner?'No fictional review cases yet.':'No fictional cases yet. Request review from a released sample report above.','dash-empty'));return;}
  for(const c of rows){const card=disputeTrackCaseCard(c,owner);if(card)list.append(card);}
 }
@@ -3424,7 +3440,7 @@ async function loadDisputeTrackCustomer(args={p_action:'mine'}){
   const rows=await disputeTrackRpc(args);if(!active())return;disputeTrackCustomerRows=rows;
   renderDisputeTrackList(list,rows,false);renderDisputeTrackRequests(rows,false);
   status.textContent=(args.p_action==='request'?'Fictional request saved. ':'')+rows.length+' preview case(s).';
- }catch{if(active()){status.textContent='Unable to load or save case progress. Refresh to check before retrying.';renderDisputeTrackRequests(disputeTrackCustomerRows,true);}}
+ }catch{if(active()){list.replaceChildren();disputeTrackCustomerRows=[];status.textContent='Unable to load or save case progress. Refresh to check before retrying.';renderDisputeTrackRequests(disputeTrackCustomerRows,true);}}
  finally{if(active())refresh.disabled=false;}
 }
 async function loadDisputeTrackOwner(args={p_action:'owner_list'}){
@@ -3441,13 +3457,22 @@ async function loadDisputeTrackOwner(args={p_action:'owner_list'}){
 }
 el('disputeTrackCustomerRefresh').addEventListener('click',()=>void loadDisputeTrackCustomer());
 el('disputeTrackOwnerRefresh').addEventListener('click',()=>void loadDisputeTrackOwner());
+el('resultsTestRun').addEventListener('click',()=>{
+ const root=el('resultsTestOutput');root.replaceChildren();
+ if(!disputeTrackVisible(true))return;
+ for(const x of journeyResultsTestBench()){
+  const row=reportNode('article',null,'report-preview-card');
+  row.append(reportNode('h4',x.title),reportNode('strong',x.label),reportNode('p',x.action,'dash-small'));
+  root.append(row);
+ }
+});
 
 // Private in-app preview notifications. No delivery provider or browser permissions.
 const previewNotificationTypes=Object.freeze({
  report_released:{title:'Your fictional report is ready',body:'The team released reviewed sample findings for you to explore.',panel:'report-files',action:'View report'},
  enrollment_reviewed:{title:'Enrollment preview reviewed',body:'An owner reviewed your imaginary enrollment completion. No live IdentityIQ connection was made.',panel:'overview',action:'View enrollment progress'},
  case_reviewed:{title:'Fictional finding reviewed',body:'An owner reviewed your sample finding. Nothing was submitted to a credit bureau.',panel:'report-files',action:'View case progress'},
- case_followup:{title:'Simulated follow-up ready',body:'A hypothetical outcome was recorded. Compare it with the original fictional report.',panel:'report-files',action:'View comparison'},
+ case_followup:{title:'Simulated follow-up ready',body:'A hypothetical outcome was recorded. View the comparison and recommended next action. No actual credit bureau result or repeat dispute is implied.',panel:'report-files',action:'View comparison'},
  mail_approved:{title:'Sample letter approved',body:'Your team reviewed a fictional template. No actual request or letter was sent.',panel:'mailing',action:'View correspondence'},
  mail_simulated_delivered:{title:'Simulated delivery recorded',body:'An example delivery milestone was recorded. No physical letter was mailed.',panel:'mailing',action:'View correspondence'},
  mail_sandbox_recorded:{title:'Mailing sandbox record available',body:'A test-mode response was recorded. Check the correspondence status; it is not actual postal tracking or delivery.',panel:'mailing',action:'View correspondence'},
@@ -4858,6 +4883,94 @@ function journeyInquiryPanel(data){
  g.append(field,evidence,consent,actions,status,output);
  return g;
 }
+// Fictional result engine: strict field, subject, bureau, period and response matching.
+// This is a read-only sample comparison, not a parser for real credit reports.
+const journeyResultFixtures=Object.freeze({
+ 'DEMO-1042':Object.freeze({name:'Example Bank',field:'Balance',period:'November 1, 2026 reporting snapshot',original:'$2,450',expected:'$1,250',evidence:'A fictional issuer reconciliation dated December 10 confirms the balance as of November 1 was $1,250, including all payments and charges through the reporting cutoff.'}),
+ 'DEMO-2077':Object.freeze({name:'Sample Card Co.',field:'September payment history',period:'September 2026 payment history',original:'30 days late',expected:'Current',evidence:'A fictional issuer posting ledger dated December 10 confirms that the September payment was credited before the contractual due date and that no September payment was 30 days overdue.'}),
+ 'DEMO-4055':Object.freeze({name:'Example Finance',field:'Account status',period:'November 1, 2026 reporting snapshot',original:'Open',expected:'Closed',evidence:'A fictional issuer account-history certification dated December 10 confirms that closure took effect in August and the account remained closed as of November 1.'})
+});
+const journeyResultLabels=Object.freeze({
+ corrected:'Sample correction observed',deleted:'Sample deletion confirmed',unchanged:'Sample difference remains',changed:'Different value — review needed',waiting:'Awaiting comparable result',ambiguous:'Result not verified',pending:'Awaiting initial simulated result'
+});
+const journeyResultActions=Object.freeze({
+ corrected:'Close the sample review only after confirming the specific issue is resolved. No repeat draft.',
+ deleted:'Close the sample review only for the entry explicitly confirmed removed. No repeat draft.',
+ unchanged:'Review the investigation response and new evidence about the same specific issue before drafting a follow-up.',
+ changed:'Review the changed value and relevant evidence; do not infer correction or a new error.',
+ waiting:'Wait for a comparable updated record and the investigation response; do not infer deletion or re-dispute.',
+ ambiguous:'Verify identity, bureau, reporting period, completeness, and the response before taking any action.',
+ pending:'The first-round review is not complete. Wait for a recorded outcome; no repeat draft.'
+});
+function journeyResultSnapshot(id,outcome){
+ if(!Object.hasOwn(journeyResultFixtures,id))return null;
+ const f=journeyResultFixtures[id],key={sample:true,subject:'fictional-demo-member',bureau:'Experian',finding:id,field:f.field,period:f.period};
+ const before={...key,date:'2026-11-01',complete:true,entry:'present',value:f.original};
+ if(outcome==='sample_unavailable')return {before,after:null,response:null};
+ if(!['sample_matches','sample_unchanged','sample_deleted','sample_missing_entry','sample_changed'].includes(outcome))return null;
+ const absent=['sample_deleted','sample_missing_entry'].includes(outcome);
+ const after={...key,date:'2026-12-10',complete:true,entry:absent?'absent':'present',value:absent?null:outcome==='sample_matches'?f.expected:outcome==='sample_changed'?'Different fictional value':f.original};
+ const response={...key,date:'2026-12-10',confirmed:outcome!=='sample_missing_entry',disposition:outcome==='sample_deleted'?'deleted':'reviewed'};
+ return {before,after,response};
+}
+function journeyCompareResult(id,before,after,response){
+ if(!Object.hasOwn(journeyResultFixtures,id))return null;
+ const f=journeyResultFixtures[id];
+ const result=(state,followup=null)=>({id,state,field:f.field,period:f.period,original:f.original,expected:f.expected,followup,label:journeyResultLabels[state],action:journeyResultActions[state],repeatAllowed:false});
+ const scoped=x=>x&&x.sample===true&&x.subject==='fictional-demo-member'&&x.bureau==='Experian'&&x.finding===id&&x.field===f.field&&x.period===f.period;
+ const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ if(!scoped(before)||before.complete!==true||before.entry!=='present'||before.value!==f.original||!date(before.date))return result('ambiguous');
+ if(!after||!response)return result('waiting');
+ if(!scoped(after)||!scoped(response)||after.complete!==true||!date(after.date)||!date(response.date)||after.date<=before.date||response.date<=before.date||response.date>after.date||response.confirmed!==true||!['reviewed','deleted'].includes(response.disposition))return result('ambiguous');
+ if(after.entry==='absent')return response.disposition==='deleted'&&after.value===null?result('deleted','Entry explicitly removed'):result('ambiguous');
+ if(after.entry!=='present'||typeof after.value!=='string'||!after.value||response.disposition!=='reviewed')return result('ambiguous');
+ if(after.value===f.expected)return result('corrected',after.value);
+ if(after.value===before.value)return result('unchanged',after.value);
+ return result('changed',after.value);
+}
+function journeyStoredResult(id,status,outcome){
+ if(!Object.hasOwn(journeyResultFixtures,id)||!['requested','reviewed','closed'].includes(status))return null;
+ const f=journeyResultFixtures[id];
+ if(status!=='closed')return outcome==null?{id,state:'pending',field:f.field,period:f.period,original:f.original,expected:f.expected,followup:null,label:journeyResultLabels.pending,action:journeyResultActions.pending,repeatAllowed:false}:null;
+ // Only three persisted outcomes are currently supported by the existing preview RPC.
+ if(!['sample_matches','sample_unchanged','sample_unavailable'].includes(outcome))return null;
+ const s=journeyResultSnapshot(id,outcome);
+ return journeyCompareResult(id,s.before,s.after,s.response);
+}
+function journeyResultSummary(rows){
+ const counts={corrected:0,review:0,waiting:0};
+ if(!Array.isArray(rows))return counts;
+ // Account scope is established by the existing mine RPC; duplicate or invalid rows
+ // are never counted as resolved.
+ const keys=new Map();
+ for(const c of rows){
+  if(!c||typeof c.report_id!=='string'||!Object.hasOwn(journeyResultFixtures,c.finding_id)){counts.review++;continue;}
+  const key=c.report_id+'|'+c.finding_id;
+  if(keys.has(key)){keys.set(key,null);}else keys.set(key,c);
+ }
+ for(const c of keys.values()){
+  const x=c?journeyStoredResult(c.finding_id,c.status,c.outcome):null;
+  if(x?.state==='corrected')counts.corrected++;
+  else if(x&&['pending','waiting'].includes(x.state))counts.waiting++;
+  else counts.review++;
+ }
+ return counts;
+}
+function journeyFollowupDraft(result,reviewed){
+ if(reviewed!==true||!result||!Object.hasOwn(journeyResultFixtures,result.id)||result.state!=='unchanged')return null;
+ const f=journeyResultFixtures[result.id],snap=journeyResultSnapshot(result.id,'sample_unchanged');
+ const expected=journeyCompareResult(result.id,snap.before,snap.after,snap.response);
+ if(['field','period','original','expected','followup','state'].some(k=>expected[k]!==result[k]))return null;
+ return ['FICTIONAL FOLLOW-UP TRAINING DRAFT — NOT FOR MAILING','Recipient: Experian (fictional sample only)','Subject: Follow-up on '+f.name+' — '+f.field,'',
+  'The original fictional report lists '+f.original+' for '+f.period+'. The simulated investigation response and comparable December 10 sample still list '+result.followup+'.','New sample evidence reviewed: '+f.evidence,'',
+  'Please review the specific historical field identified above against the additional documentation and provide the investigation results. Correct the field if it is inaccurate or incomplete.','',
+  'No actual consumer, dispute, documentation, or mailing address is included. This draft is not approved, stored, submitted, or mailed.'].join('\n');
+}
+function journeyResultsTestBench(){
+ const rows=[['sample_matches','Corrected field'],['sample_deleted','Explicit deletion'],['sample_unchanged','Unchanged field'],['sample_unavailable','No follow-up report'],['sample_missing_entry','Missing entry without confirmation'],['sample_changed','Changed to another value']];
+ return rows.map(([outcome,title])=>{const s=journeyResultSnapshot('DEMO-2077',outcome);return {title,...journeyCompareResult('DEMO-2077',s.before,s.after,s.response)};});
+}
+
 const journeyRoundLabels=Object.freeze({complete:'Sample match — no repeat review',evidence:'Difference remains — verify new evidence',awaiting_report:'Follow-up unavailable — wait for a report',first_round:'First-round review still open',not_started:'First-round review not opened',unavailable:'Released finding unavailable'});
 const journeyRoundFacts=Object.freeze({
  'DEMO-1042':Object.freeze({field:'Balance',baseline:'$2,450',matching:'$1,250',evidence:'A newer statement, activity between statement and reporting dates, and the reporting cutoff.'}),
@@ -4881,17 +4994,14 @@ function journeyRoundPlan(data,rows){
   let next,followup=null;
   if(state.status==='closed'){
    if(!['sample_matches','sample_unchanged','sample_unavailable'].includes(record.outcome))return null;
-   if(record.outcome==='sample_unavailable')next='awaiting_report';
-   else{
-    // Compare explicit fictional follow-up observation against the sample comparison value.
-    followup=record.outcome==='sample_matches'?f.matching:f.baseline;
-    next=followup===f.matching?'complete':'evidence';
-   }
+   const compared=journeyStoredResult(id,state.status,record.outcome);if(!compared)return null;
+   followup=compared.followup;
+   next=compared.state==='corrected'?'complete':compared.state==='unchanged'?'evidence':'awaiting_report';
   }else{
    if(record&&record.outcome!=null)return null;
    next=hasCase?'first_round':state.status==='not_opened'?'not_started':'unavailable';
   }
-  result.push({id,field:f.field,baseline:f.baseline,comparison:f.matching,followup,next,evidence:next==='evidence'?f.evidence:null});
+  result.push({id,field:f.field,baseline:f.baseline,comparison:f.matching,followup,next,evidence:next==='evidence'?f.evidence:null,result:hasCase?journeyStoredResult(id,state.status,record.outcome):null});
  }
  return result;
 }
@@ -4911,7 +5021,24 @@ function journeyShowRound(plan){
  for(const x of plan){
   const detail=journeyNode('article',null,'journey-group');detail.style.marginTop='10px';
   detail.append(journeyNode('h4',disputeTrackFindings[x.id].name+' · '+x.field),journeyNode('span',journeyRoundLabels[x.next],'journey-row-status '+(x.next==='complete'?'recorded':x.next==='evidence'?'attention':'')),journeyNode('p','Original Experian sample: '+x.baseline+' · Comparison sample: '+x.comparison,'dash-small'),journeyNode('p','Simulated follow-up: '+(x.followup??'Not available'),'dash-small'));
-  if(x.next==='evidence')detail.append(journeyNode('p','Next review: '+x.evidence+' Wait for the result, verify that the specific error still exists, and evaluate relevant supporting evidence before considering another dispute. A repeated difference alone is not enough.','dash-small'));
+  if(x.next==='evidence'){
+   detail.append(journeyNode('p','Next review: '+x.evidence+' Wait for the result, verify that the specific error still exists, and evaluate relevant supporting evidence before considering another dispute. A repeated difference alone is not enough.','dash-small'));
+   // Explicit review of additional FICTIONAL evidence; this never saves or sends anything.
+   const evidence=journeyResultFixtures[x.id].evidence;
+   detail.append(journeyNode('p','Additional fictional evidence: '+evidence,'dash-small'));
+   const label=journeyNode('label',null,'dash-small'),check=journeyNode('input',null);check.type='checkbox';
+   label.append(check,journeyNode('span',' I reviewed the additional fictional evidence.'));
+   const btn=journeyNode('button','Preview follow-up sample','button outline');btn.type='button';btn.disabled=true;btn.journeyEvidenceCheck=check;
+   const output=journeyNode('div',null);check.addEventListener('change',()=>{output.replaceChildren();btn.disabled=journeyBusy.owner||!check.checked;});
+   const target=el('journeyOwnerCustomer').value,seq=journeySeq.owner;
+   btn.addEventListener('click',()=>{
+    output.replaceChildren();
+    if(!developmentAI||!journeyVisible(true)||journeyBusy.owner||journeySeq.owner!==seq||el('journeyOwnerCustomer').value!==target||!check.checked)return;
+    const letter=journeyFollowupDraft(x.result,check.checked);if(!letter)return;
+    const pre=journeyNode('pre',letter);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#304664;background:#f5f8fd;padding:12px;border-radius:8px';output.append(pre);
+   });
+   detail.append(label,btn,output);
+  }
   else if(x.next==='complete')detail.append(journeyNode('p','No further review is proposed for this sample finding. This is not confirmation of an actual correction.','dash-small'));
   else if(x.next==='awaiting_report')detail.append(journeyNode('p','Wait for an authorized updated report. Do not assume deletion, correction, or an unchanged item.','dash-small'));
   else detail.append(journeyNode('p','Finish the relevant first-round review or wait for released findings before considering a follow-up.','dash-small'));
@@ -4954,7 +5081,7 @@ function journeyControls(owner){
   el('journeyOwnerCustomer').disabled=busy||!journeyAccounts.size;
   for(const id of ['journeyOpenReport','journeyOpenCases'])el(id).disabled=busy||!r||!target;
   el('journeyOpenMail').disabled=busy||!r||!target||journeyAccounts.get(target)?.is_owner!==false;
-  for(const b of el(prefix+'Content').querySelectorAll('button'))b.disabled=busy||!r;
+  for(const b of el(prefix+'Content').querySelectorAll('button'))b.disabled=busy||!r||!!(b.journeyEvidenceCheck&&!b.journeyEvidenceCheck.checked);
  }
 }
 // Response-driven planning only. Calendar windows never authorize disputes or set a second-round date.
