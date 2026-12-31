@@ -23,7 +23,7 @@ function setup(){
   const node={id,value:'',textContent:'',checked:false,disabled:false,handlers:{},
    classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)},
    checkValidity:()=>true,focus(){this.focused=true;},
-   querySelectorAll(){return [];},replaceChildren(){},append(){},addEventListener(k,fn){this.handlers[k]=fn;},reset(){
+   setAttribute(k,v){this[k]=v;},querySelectorAll(){return [];},replaceChildren(){},append(){},addEventListener(k,fn){this.handlers[k]=fn;},reset(){
     if(id==='registerForm'){get('registerEmail').value='';get('registerPassword').value='';get('registerAgreement').checked=false;}
     if(id==='loginForm'){get('loginEmail').value='';get('loginPassword').value='';}
    }};
