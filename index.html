@@ -1539,7 +1539,7 @@ footer {
     <p class="dash-small" id="opsUpdated"></p>
   </section>
   <section class="dashboard-panel hidden" data-report-preview id="journeyOwner" aria-labelledby="journeyOwnerTitle">
-    <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow one verified preview account, prepare its review queue, generate sample letters, and compare simulated follow-up rounds.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
+    <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow one verified preview account, prepare its review queue, generate sample letters including hard-inquiry examples, and compare simulated follow-up rounds.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
     <div class="journey-notice"><strong>Fictional records only.</strong> This console does not authorize services, report access, real freezes, disputes, or mailing. No completion is inferred from calendar days. You can prepare case-specific fictional drafts here after owner review. These drafts are not connected to the mailing queue.</div>
     <div class="field"><label for="journeyOwnerCustomer">Verified preview account</label><select id="journeyOwnerCustomer" disabled><option value="">Select an account</option></select><small>Account must have current preview acknowledgements. Your own account can be used to test report and case workflow; the mailing queue requires a non-owner preview account.</small></div>
     <p id="journeyOwnerStatus" class="dash-small" role="status">Select an account.</p>
@@ -4735,6 +4735,60 @@ function journeyDraftText(data){
  if(!ids.length)return null;
  return ['FICTIONAL TRAINING DRAFT — NOT FOR MAILING','Recipient: Experian (fictional sample only)','Re: Review of possible reporting discrepancies','', 'This example concerns fictional records only. Differences are not proof of error. Verify the facts and supporting evidence before any real correspondence.','',...ids.flatMap(id=>{const f=journeyDraftFacts[id];return [f.subject,f.observation,'Evidence to verify: '+f.evidence,f.request,''];}), 'No consumer identity, supporting documents, or delivery address included. No letter has been approved or submitted.'].join('\n');
 }
+// Fixed, separate hard-inquiry training scenarios. Never infer an inquiry from a tradeline
+// discrepancy, a low score, or an unrecognized company name. No real report inputs or writes.
+const journeyInquiryExamples=Object.freeze({
+ purpose:Object.freeze({bureau:'Experian',company:'Fictional Horizon Lending',date:'October 12, 2026',label:'Possible lack of permissible purpose',observation:'The sample report shows a hard inquiry from Fictional Horizon Lending on October 12, 2026.',evidence:'The fictional consumer reviewed application and account records, and the example company’s written response could not identify a transaction or other basis for the inquiry. The basis remains unconfirmed.',request:'Please investigate whether this inquiry is associated with the correct consumer and a permissible purpose. If inaccurate or not verifiable, please correct or remove the disputed entry.'}),
+ duplicate:Object.freeze({bureau:'Equifax',company:'Fictional Cedar Finance',date:'October 18, 2026',label:'Possible duplicate reporting',observation:'The sample report lists two indistinguishable hard-inquiry entries attributed to Fictional Cedar Finance on October 18, 2026.',evidence:'The example company confirmed in writing that it made one access on that date; the marked fictional report shows two entries. A common date alone would not establish a duplicate.',request:'Please investigate whether the entries represent separate accesses or duplicate reporting. If one entry is erroneous, please correct or remove only that entry.'}),
+ classification:Object.freeze({bureau:'TransUnion',company:'Fictional Summit Credit',date:'October 21, 2026',label:'Possible hard-inquiry classification error',observation:'The sample report classifies the October 21, 2026 inquiry by Fictional Summit Credit as hard.',evidence:'The fictional company’s written clarification describes the access as an existing-account review, not a new credit application. Compare the report and the company’s records.',request:'Please investigate the classification of this specific inquiry and correct it if it is inaccurate.'}),
+ unknown:Object.freeze({label:'Unrecognized company — insufficient evidence',evidence:'The fictional consumer does not recognize the name. Identify the company, check for related applications, account activity, and other permissible purposes, and obtain supporting facts before preparing a dispute.',blocked:true}),
+ accurate:Object.freeze({label:'Accurate inquiry — no dispute',evidence:'The fictional consumer confirms the inquiry matches a legitimate credit application and the report details are accurate. No dispute is appropriate solely because an inquiry affects a score.',blocked:true})
+});
+function journeyInquiryDraft(id,reviewed){
+ if(reviewed!==true||!Object.hasOwn(journeyInquiryExamples,id))return null;
+ const f=journeyInquiryExamples[id];if(f.blocked)return null;
+ return ['FICTIONAL TRAINING DRAFT — NOT FOR MAILING','Recipient: '+f.bureau+' (sample only)','Subject: Request to investigate a specific hard inquiry','',
+ 'Dear Credit Reporting Dispute Department,','',
+ 'In this fictional example, the consumer asks for an investigation of the following entry in their credit report:','Company: '+f.company,'Inquiry date: '+f.date,'Reporting bureau: '+f.bureau,'Reason for review: '+f.label,'',
+ f.observation,f.evidence,'',f.request,'Please provide the written results of your investigation.','',
+ 'For an actual dispute, verify the current bureau address and include the relevant marked report excerpt and copies of supporting records as appropriate. No actual documents are attached to this example.','',
+ 'CreditPilot AI LLC — unsigned fictional training draft','No real consumer identity, address, authorization or mailing record is included.'].join('\n');
+}
+function journeyInquiryPanel(data){
+ const g=journeyGroup('Hard-inquiry letter preview','Practice evidence-based hard-inquiry review for Days 16–30. These standalone examples are not findings from the selected account or its sample report. No actual inquiries are being disputed.');
+ g.id='journeyInquiryPreview';
+ const seq=journeySeq.owner,target=el('journeyOwnerCustomer').value;
+ const active=()=>journeyVisible(true)&&!journeyBusy.owner&&journeySeq.owner===seq&&journeyRecords.owner===data&&data.report_status==='published'&&el('journeyOwnerCustomer').value===target;
+ const field=journeyNode('div',null,'field'),label=journeyNode('label','Fictional inquiry scenario'),select=journeyNode('select',null);select.id='journeyInquiryScenario';label.htmlFor=select.id;
+ select.append(new Option('Select a sample',''));for(const [id,f] of Object.entries(journeyInquiryExamples))select.append(new Option(f.label,id));field.append(label,select);
+ const evidence=journeyNode('p','Select an example to see the evidence and next step.','dash-small');evidence.id='journeyInquiryEvidence';
+ const check=journeyNode('input',null);check.type='checkbox';check.id='journeyInquiryReviewed';check.disabled=true;
+ const consent=journeyNode('label',null,'dash-small');consent.append(check,journeyNode('span',' I reviewed the fictional inquiry details and sample evidence.'));
+ const actions=journeyNode('div',null,'journey-actions');
+ const generate=journeyNode('button','Generate hard-inquiry sample letter','button outline');generate.type='button';generate.id='journeyInquiryGenerate';
+ const clear=journeyNode('button','Clear sample','button outline');clear.type='button';clear.id='journeyInquiryClear';actions.append(generate,clear);
+ const status=journeyNode('p','Choose a sample to begin.','dash-small');status.id='journeyInquiryStatus';status.role='status';
+ const output=journeyNode('div',null);output.id='journeyInquiryOutput';const pre=journeyNode('pre','');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#304664;background:#f5f8fd;padding:12px;border-radius:8px';
+ const wipe=()=>{pre.textContent='';output.replaceChildren();};
+ function selection(){
+  wipe();check.checked=false;
+  const f=Object.hasOwn(journeyInquiryExamples,select.value)?journeyInquiryExamples[select.value]:null;
+  check.disabled=!f||!!f.blocked;
+  evidence.textContent=f?(f.blocked?f.evidence:f.bureau+' · '+f.company+' · '+f.date+'. '+f.evidence):'Select an example to see the evidence and next step.';
+  status.textContent=f?(f.blocked?'No letter available for this scenario.':'Review the sample evidence before generating a draft.'):'Choose a sample to begin.';
+ }
+ select.addEventListener('change',selection);
+ check.addEventListener('change',()=>{wipe();status.textContent=check.checked?'Sample evidence reviewed. Ready to preview.':'Review the sample evidence before generating a draft.';});
+ generate.addEventListener('click',()=>{
+  wipe();if(!active()){status.textContent='Refresh the verified preview account before continuing.';return;}
+  const draft=journeyInquiryDraft(select.value,check.checked);
+  if(!draft){status.textContent='No draft generated. Select a supported scenario and review its sample evidence; accurate or unsupported inquiries are not disputed.';return;}
+  pre.textContent=draft;output.append(pre);status.textContent='Fictional draft prepared. No case was saved, submitted or mailed.';
+ });
+ clear.addEventListener('click',()=>{select.value='';selection();});
+ g.append(field,evidence,consent,actions,status,output);
+ return g;
+}
 const journeyRoundLabels=Object.freeze({complete:'Sample match — no repeat review',evidence:'Difference remains — verify new evidence',awaiting_report:'Follow-up unavailable — wait for a report',first_round:'First-round review still open',not_started:'First-round review not opened',unavailable:'Released finding unavailable'});
 const journeyRoundFacts=Object.freeze({
  'DEMO-1042':Object.freeze({field:'Balance',baseline:'$2,450',matching:'$1,250',evidence:'A newer statement, activity between statement and reporting dates, and the reporting cutoff.'}),
@@ -4862,6 +4916,7 @@ function journeyRender(owner){
   findingGroup.append(actions,journeyNode('p','Preparing cases creates review tasks, not disputes. Sample letters use reviewed, open findings only; they are not approval, confirmation of inaccuracies, or a mailing instruction.','dash-small'));
  }
  root.append(findingGroup);
+ if(owner&&developmentAI&&d.report_status==='published')root.append(journeyInquiryPanel(d));
  const mailGroups=[['correction','Days 1–15 · Personal information correspondence','Sample correspondence by reporting company. Accurate personal information must not be challenged.'],['freeze','Days 1–15 · Security-freeze preparation','Seven configured specialty-reporting destinations. Sample activity is not a confirmed freeze, and provider-specific requirements and exceptions still apply.'],['dispute','Days 16–30 · First-round letter preparation','Generic sample correspondence is tracked separately from the case-specific draft above. No real delivery or bureau investigation is implied.']];
  for(const [type,title,detail] of mailGroups){
   const g=journeyGroup(title,detail);
