@@ -21,7 +21,7 @@ function setup({updateError=null,logoutError=null,verified=true,pending=true}={}
   const node={id,value:'',textContent:'',className:'',handlers:{},disabled:false,
    classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)},
    focus(){node.focused=true;},querySelector(){return get(id+'-button');},
-   querySelectorAll(){return [];},replaceChildren(){},append(){},addEventListener(k,fn){this.handlers[k]=fn;},reset(){if(id==='updatePasswordForm')get('newPassword').value='';}
+   setAttribute(k,v){this[k]=v;},querySelectorAll(){return [];},replaceChildren(){},append(){},addEventListener(k,fn){this.handlers[k]=fn;},reset(){if(id==='updatePasswordForm')get('newPassword').value='';}
   };
   els.set(id,node);return node;
  }
