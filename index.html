@@ -1539,7 +1539,7 @@ footer {
     <p class="dash-small" id="opsUpdated"></p>
   </section>
   <section class="dashboard-panel hidden" data-report-preview id="journeyOwner" aria-labelledby="journeyOwnerTitle">
-    <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow one verified preview account, prepare its review queue, and generate fictional case-specific drafts after review.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
+    <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow one verified preview account, prepare its review queue, generate sample letters, and compare simulated follow-up rounds.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
     <div class="journey-notice"><strong>Fictional records only.</strong> This console does not authorize services, report access, real freezes, disputes, or mailing. No completion is inferred from calendar days. You can prepare case-specific fictional drafts here after owner review. These drafts are not connected to the mailing queue.</div>
     <div class="field"><label for="journeyOwnerCustomer">Verified preview account</label><select id="journeyOwnerCustomer" disabled><option value="">Select an account</option></select><small>Account must have current preview acknowledgements. Your own account can be used to test report and case workflow; the mailing queue requires a non-owner preview account.</small></div>
     <p id="journeyOwnerStatus" class="dash-small" role="status">Select an account.</p>
@@ -4735,6 +4735,67 @@ function journeyDraftText(data){
  if(!ids.length)return null;
  return ['FICTIONAL TRAINING DRAFT — NOT FOR MAILING','Recipient: Experian (fictional sample only)','Re: Review of possible reporting discrepancies','', 'This example concerns fictional records only. Differences are not proof of error. Verify the facts and supporting evidence before any real correspondence.','',...ids.flatMap(id=>{const f=journeyDraftFacts[id];return [f.subject,f.observation,'Evidence to verify: '+f.evidence,f.request,''];}), 'No consumer identity, supporting documents, or delivery address included. No letter has been approved or submitted.'].join('\n');
 }
+const journeyRoundLabels=Object.freeze({complete:'Sample match — no repeat review',evidence:'Difference remains — verify new evidence',awaiting_report:'Follow-up unavailable — wait for a report',first_round:'First-round review still open',not_started:'First-round review not opened',unavailable:'Released finding unavailable'});
+const journeyRoundFacts=Object.freeze({
+ 'DEMO-1042':Object.freeze({field:'Balance',baseline:'$2,450',matching:'$1,250',evidence:'A newer statement, activity between statement and reporting dates, and the reporting cutoff.'}),
+ 'DEMO-2077':Object.freeze({field:'September payment history',baseline:'30 days late',matching:'Current',evidence:'Payment posting records, due date, applicable terms, and any updated reporting records.'}),
+ 'DEMO-4055':Object.freeze({field:'Account status',baseline:'Open',matching:'Closed',evidence:'Closure confirmation, effective date, and a newer reporting record.'})
+});
+function journeyRoundPlan(data,rows){
+ // The stored statuses and provider-independent fictional outcomes are the only inputs.
+ // No actual bureau response, live report, identity, or date-based authorization is inferred.
+ if(!journeyValid(data,true)||data.report_status!=='published'||!Array.isArray(rows))return null;
+ const scope=rows.filter(c=>c?.report_id===data.report_id);
+ if(scope.some(c=>!journeyFindingIds.includes(c.finding_id)))return null;
+ const result=[];
+ for(const id of journeyFindingIds){
+  const state=data.cases.find(c=>c.finding===id),found=scope.filter(c=>c.finding_id===id),f=journeyRoundFacts[id];
+  if(found.length>1)return null;
+  const record=found[0],hasCase=['requested','reviewed','closed'].includes(state.status);
+  // The owner-list RPC is capped. Missing/mismatched rows are unknown, not resolved.
+  if(hasCase&&(!record||record.status!==state.status||record.initiator!==state.initiator))return null;
+  if(!hasCase&&record)return null;
+  let next,followup=null;
+  if(state.status==='closed'){
+   if(!['sample_matches','sample_unchanged','sample_unavailable'].includes(record.outcome))return null;
+   if(record.outcome==='sample_unavailable')next='awaiting_report';
+   else{
+    // Compare explicit fictional follow-up observation against the sample comparison value.
+    followup=record.outcome==='sample_matches'?f.matching:f.baseline;
+    next=followup===f.matching?'complete':'evidence';
+   }
+  }else{
+   if(record&&record.outcome!=null)return null;
+   next=hasCase?'first_round':state.status==='not_opened'?'not_started':'unavailable';
+  }
+  result.push({id,field:f.field,baseline:f.baseline,comparison:f.matching,followup,next,evidence:next==='evidence'?f.evidence:null});
+ }
+ return result;
+}
+function journeySameRound(a,b){
+ return a.report_id===b.report_id&&a.report_status===b.report_status&&journeyFindingIds.every(id=>{
+  const x=a.cases.find(c=>c.finding===id),y=b.cases.find(c=>c.finding===id);
+  return x.status===y.status&&x.initiator===y.initiator;
+ });
+}
+function journeyShowRound(plan){
+ const group=journeyGroup('Next-round review plan','Simulation only · compares fixed fictional observations. No monthly report retrieval is scheduled, no case is reopened, and no correspondence is submitted.');
+ group.id='journeyRoundPlan';
+ const metrics=journeyNode('div',null,'journey-metrics');
+ const count=k=>String(plan.filter(x=>x.next===k).length);
+ metrics.append(journeyMetric('Sample matches',count('complete')),journeyMetric('Evidence checks needed',count('evidence')),journeyMetric('Awaiting follow-up or first round',String(plan.filter(x=>!['complete','evidence'].includes(x.next)).length)));
+ group.append(metrics);
+ for(const x of plan){
+  const detail=journeyNode('article',null,'journey-group');detail.style.marginTop='10px';
+  detail.append(journeyNode('h4',disputeTrackFindings[x.id].name+' · '+x.field),journeyNode('span',journeyRoundLabels[x.next],'journey-row-status '+(x.next==='complete'?'recorded':x.next==='evidence'?'attention':'')),journeyNode('p','Original Experian sample: '+x.baseline+' · Comparison sample: '+x.comparison,'dash-small'),journeyNode('p','Simulated follow-up: '+(x.followup??'Not available'),'dash-small'));
+  if(x.next==='evidence')detail.append(journeyNode('p','Next review: '+x.evidence+' A repeated difference alone does not justify another dispute. Confirm a valid reason and supporting facts before further action.','dash-small'));
+  else if(x.next==='complete')detail.append(journeyNode('p','No further review is proposed for this sample finding. This is not confirmation of an actual correction.','dash-small'));
+  else if(x.next==='awaiting_report')detail.append(journeyNode('p','Wait for an authorized updated report. Do not assume deletion, correction, or an unchanged item.','dash-small'));
+  else detail.append(journeyNode('p','Finish the relevant first-round review or wait for released findings before considering a follow-up.','dash-small'));
+  group.append(detail);
+ }
+ el('journeyOwnerContent').prepend(group);
+}
 let journeySeq={customer:0,owner:0},journeyRecords={customer:null,owner:null},journeyBusy={customer:false,owner:false},journeyAccounts=new Map();
 function journeyVisible(owner){
  return developmentAI&&!el('portal').classList.contains('hidden')&&!el(owner?'ownerView':'dashboardView').classList.contains('hidden')&&(owner||!document.querySelector('[data-section="overview"]').classList.contains('hidden'));
@@ -4797,6 +4858,7 @@ function journeyRender(owner){
   const actions=journeyNode('div',null,'journey-actions');
   if(pending){const b=journeyNode('button','Prepare all '+pending+' review case'+(pending===1?'':'s'),'button primary');b.type='button';b.id='journeyPrepareAll';b.addEventListener('click',()=>void journeyLoad(true,'all'));actions.append(b);}
   if(draftable){const b=journeyNode('button','Generate sample letter from '+draftable+' reviewed finding'+(draftable===1?'':'s'),'button outline');b.type='button';b.id='journeyDraftReviewed';b.addEventListener('click',()=>void journeyLoad(true,'draft'));actions.append(b);}
+  const compare=journeyNode('button','Compare follow-up & plan next review','button outline');compare.type='button';compare.id='journeyCompareRound';compare.addEventListener('click',()=>void journeyLoad(true,'next-round'));actions.append(compare);
   findingGroup.append(actions,journeyNode('p','Preparing cases creates review tasks, not disputes. Sample letters use reviewed, open findings only; they are not approval, confirmation of inaccuracies, or a mailing instruction.','dash-small'));
  }
  root.append(findingGroup);
@@ -4825,16 +4887,16 @@ async function journeyLoad(owner,finding=null){
  if(!supabase||!journeyVisible(owner))return;
  const key=journeySide(owner),prefix=journeyPrefix(owner),target=owner?el('journeyOwnerCustomer').value:null;
  if(journeyBusy[key]||(owner&&(!target||!journeyAccounts.has(target))))return;
- const prior=journeyRecords[key],batch=finding==='all',draft=finding==='draft';
+ const prior=journeyRecords[key],batch=finding==='all',draft=finding==='draft',round=finding==='next-round';
  const action=!!finding;
  if(action&&(!owner||!prior||prior.report_status!=='published'||!journeyValid(prior,true)))return;
- if(action&&!batch&&!draft&&!prior.cases.some(c=>c.finding===finding&&c.status==='not_opened'))return;
+ if(action&&!batch&&!draft&&!round&&!prior.cases.some(c=>c.finding===finding&&c.status==='not_opened'))return;
  if(batch&&!prior.cases.some(c=>c.status==='not_opened'))return;
  if(draft&&!prior.cases.some(c=>c.status==='reviewed'))return;
  const seq=++journeySeq[key],active=()=>journeyVisible(owner)&&journeySeq[key]===seq&&(!owner||el('journeyOwnerCustomer').value===target);
  const status=el(prefix+'Status');
  journeyBusy[key]=true;journeyControls(owner);
- status.textContent=draft?'Checking reviewed findings…':batch?'Preparing fictional review queue…':finding?'Opening fictional review case…':'Loading saved fictional progress…';
+ status.textContent=round?'Checking stored fictional follow-up records…':draft?'Checking reviewed findings…':batch?'Preparing fictional review queue…':finding?'Opening fictional review case…':'Loading saved fictional progress…';
  const args=owner?{p_customer_id:target}:{};
  let changed=0,attempted=false;
  async function current(){
@@ -4846,7 +4908,17 @@ async function journeyLoad(owner,finding=null){
  }
  try{
   let data=await current();if(!data)return;
-  if(action&&!draft){
+  let roundPlan=null;
+  if(round){
+   // Existing owner-only RPC, no writes. Scope strictly to the selected report and confirm
+   // the account-specific state did not change between the two reads.
+   const rows=await disputeTrackRpc({p_action:'owner_list'});if(!active())return;
+   const confirmed=await current();if(!confirmed)return;
+   if(!journeySameRound(data,confirmed))throw Error('Round changed');
+   roundPlan=journeyRoundPlan(confirmed,rows);if(!roundPlan)throw Error('Follow-up records unavailable');
+   data=confirmed;
+  }
+  if(action&&!draft&&!round){
    const ids=batch?journeyFindingIds.filter(id=>prior.cases.some(c=>c.finding===id&&c.status==='not_opened')):[finding];
    for(const id of ids){
     if(!active())return;
@@ -4864,7 +4936,10 @@ async function journeyLoad(owner,finding=null){
   }
   if(!active())return;
   journeyRecords[key]=data;journeyBusy[key]=false;journeyRender(owner);
-  if(draft){
+  if(round){
+   journeyShowRound(roundPlan);
+   status.textContent='Fictional next-round review plan generated. No disputes were submitted or scheduled.';
+  }else if(draft){
    const letter=journeyDraftText(data);
    if(letter){
     const panel=journeyGroup('Case-specific sample letter','Fictional preview only. Nothing is stored, sent, or added to the mailing queue.');
