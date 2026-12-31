@@ -44,7 +44,7 @@ function setup({development=true,active=true,reduced=true}={}){
  document:{getElementById:get,createElement:()=>new Node(),querySelectorAll:q=>q==='.dash-panel'?[...sections.values()]:q==='.dash-tab'?[...tabs.values()]:[],querySelector:q=>q==='.dash-panel:not(.hidden)'?[...sections.values()].find(n=>!n.classes.has('hidden')):null,addEventListener:(k,v)=>events[k]=v},
  window:{scrollTo:noop,matchMedia:()=>({matches:reduced}),innerHeight:600,addEventListener:noop},
  developmentAI:development,gateActive:active,gatedSections:new Set(development?['reports','ai','disputes']:['reports','ai','disputes','mailing']),customerSupport:{},reportCustomerSeq:0,reportImportController:null,aiDashboardController:null,
- ...Object.fromEntries(['resetCompliance','resetRoadmap','resetOnboarding','resetOwnerAgreements','resetReportFiles','resetIdiqStage','resetSupport','resetServiceGate','resetBilling','clearMarketing','leaveVerification','resetDisputeTrackCustomer','clearSupport','clearProtectedLetters','loadBilling','loadSupport','loadCustomerReportFiles','refreshCustomerMailings','loadPreviewNotifications','loadIdiqEnrollmentCustomer','loadIdiqAutoCustomer','resetIdiqEnrollmentCustomer','contractDemoLoadCustomer','contractDemoResetCustomer','journeyLoad','journeyResetSide','clearReviewState','clearAIAnalysis','clearReportImport','updateLetterSelection'].map(k=>[k,()=>calls.push(k)]))
+ ...Object.fromEntries(['resetCompliance','resetRoadmap','resetOnboarding','resetOwnerAgreements','resetReportFiles','resetIdiqStage','resetSupport','resetServiceGate','resetBilling','clearMarketing','leaveVerification','resetDisputeTrackCustomer','clearSupport','clearProtectedLetters','resetCustomerInquirySamples','loadBilling','loadSupport','loadCustomerReportFiles','refreshCustomerMailings','loadPreviewNotifications','loadIdiqEnrollmentCustomer','loadIdiqAutoCustomer','resetIdiqEnrollmentCustomer','contractDemoLoadCustomer','contractDemoResetCustomer','journeyLoad','journeyResetSide','clearReviewState','clearAIAnalysis','clearReportImport','updateLetterSelection'].map(k=>[k,()=>calls.push(k)]))
  });
  vm.runInContext(source,c);
  const run=code=>vm.runInContext(code,c);
@@ -87,5 +87,5 @@ test('Escape returns focus; outside click and keyboard focus leave dismiss the d
  s.open();s.events.focusin({target:s.get('home')});assert.equal(s.visible(s.menu),false);
 });
 test('internal programmatic navigation also updates the current section and dismisses menu',()=>{
- const s=setup();s.run("showView('dashboardView')");s.open();s.run("activateDashboardPanel('notifications')");assert.equal(s.visible(s.menu),false);assert.equal(s.get('customerMenuCurrent').textContent,'Notifications');assert.equal(s.tabs.get('notifications').attributes['aria-current'],'page');
+ const s=setup();s.run("showView('dashboardView')");s.open();s.run("activateDashboardPanel('notifications')");assert.equal(s.visible(s.menu),false);assert.equal(s.get('customerMenuCurrent').textContent,'Notifications');assert.equal(s.tabs.get('notifications').attributes['aria-current'],'page');assert.ok(s.calls.includes('resetCustomerInquirySamples'));
 });
