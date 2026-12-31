@@ -1083,15 +1083,15 @@ footer {
         <div class="roadmap-day"><strong id="roadmapDay">—</strong><small id="roadmapDayLabel">Preview calendar</small></div>
       </div>
       <div class="roadmap-timeline" role="group" aria-label="Elapsed calendar days, not completed work">
-        <div><div class="roadmap-track" aria-hidden="true"><div class="roadmap-fill" id="roadmapFirstFill"></div></div><small>Days 1–15 · Preparation</small></div>
+        <div><div class="roadmap-track" aria-hidden="true"><div class="roadmap-fill" id="roadmapFirstFill"></div></div><small>Days 1–15 · Personal identifiers</small></div>
         <div><div class="roadmap-track" aria-hidden="true"><div class="roadmap-fill" id="roadmapSecondFill"></div></div><small>Days 16–30 · Round 1</small></div>
       </div>
       <div class="roadmap-phases">
         <article class="roadmap-phase" id="roadmapFirst">
           <span class="roadmap-stage" id="roadmapFirstStatus">Days 1–15</span>
-          <h4>Personal information &amp; protection</h4>
+          <h4>Personal identifiers</h4>
           <ul>
-            <li>Our team reviews the identifying information in your available reports.</li>
+            <li>Our team reviews names, addresses, dates of birth and other identifying information for actual errors in authorized reports.</li>
             <li>Our team identifies genuine inaccuracies and requests supporting evidence only when needed. Accurate historical details are retained.</li>
             <li>Our team prepares individualized correction requests and manages permitted delivery after authorization.</li>
             <li><strong>Required security-freeze checkpoint:</strong> our team coordinates authorized requests for applicable specialty reporting companies and verifies confirmations or records exceptions.</li>
@@ -1105,11 +1105,21 @@ footer {
             <li>Our team reviews available reports and compares account-level reporting with supporting evidence.</li>
             <li>Our team identifies specific inaccuracies or incomplete items, not accurate negative information.</li>
             <li>Our system prepares individualized letters for owner review, including evidence and the requested correction. Customer approval is requested only where necessary.</li>
-            <li>Our team manages authorized submission, delivery tracking, responses and follow-up through the portal when live services are available.</li>
+            <li>Our team manages authorized submission and tracks receipt and results when live services are available. The first-round target is not a promise that disputes will be mailed or resolved by day 30.</li>
           </ul>
           <button type="button" class="button outline" data-go="report-files">View preview case progress</button> <button type="button" class="button outline" data-go="mailing">View letter &amp; delivery updates</button>
           <p class="dash-small">Credit bureau investigations usually take 30 days after receipt and sometimes up to 45 days. Results are not guaranteed by day 30.</p>
           <p class="dash-small"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/" target="_blank" rel="noopener noreferrer">CFPB dispute guidance</a></p>
+        </article>
+        <article class="roadmap-phase" id="roadmapAfter">
+          <span class="roadmap-stage">After Round 1 · Response-driven</span>
+          <h4>Wait for results, then review</h4>
+          <ul>
+            <li>After actual submission, track receipt and wait for the bureau's investigation results and any authorized updated report.</li>
+            <li>Close a finding when the confirmed error has been corrected. Do not dispute it again.</li>
+            <li>If an error remains, verify the updated information and relevant supporting evidence before preparing a justified, individualized follow-up.</li>
+          </ul>
+          <p class="dash-small">There is no automatic second-round date. A calendar day, a mailing status or an unchanged score does not establish a continuing reporting error.</p>
         </article>
       </div>
       <p class="roadmap-note"><strong>Development preview:</strong> The calendar starts on your preview account registration date (Eastern time) and shows elapsed time only, not completed services. No correction, freeze, credit report, dispute or mailing is performed here. These are target planning windows, not required waiting periods; address urgent identity-theft concerns promptly. Real services would begin only after approved signed agreements, applicable cancellation periods and required authorization. No task completion or mailing is implied.</p>
@@ -1561,9 +1571,9 @@ footer {
   <section class="dashboard-panel hidden" id="ownerRoadmap" aria-labelledby="ownerRoadmapTitle">
     <div class="support-heading"><div><div class="eyebrow">Customer planning</div><h3 id="ownerRoadmapTitle">First 30 days · client roadmap</h3><p class="dash-small">Calendar windows for verified non-owner preview accounts, based on registration date in Eastern time. These are not completed work, dispute deadlines, or authorization to perform a service.</p></div></div>
     <div class="dashboard-grid">
-      <div class="metric">Days 1–15<strong id="ownerRoadmapFirst">—</strong><small>Owner-managed corrections &amp; freeze checkpoint · 7 agency resources</small></div>
+      <div class="metric">Days 1–15<strong id="ownerRoadmapFirst">—</strong><small>Personal identifiers · separate authorized freeze checkpoint</small></div>
       <div class="metric">Days 16–30<strong id="ownerRoadmapSecond">—</strong><small>Owner-managed dispute drafting &amp; delivery</small></div>
-      <div class="metric">Day 31+<strong id="ownerRoadmapPast">—</strong><small>Check actual status and next steps</small></div>
+      <div class="metric">Day 31+<strong id="ownerRoadmapPast">—</strong><small>Wait for results; follow up only if warranted</small></div>
     </div>
     <div class="roadmap-owner-tools">
       <div class="field"><label for="ownerRoadmapFilter">Planning window</label><select id="ownerRoadmapFilter"><option value="current">First 30 days</option><option value="all">All verified customers</option><option value="first">Days 1–15</option><option value="second">Days 16–30</option><option value="past">Day 31+</option><option value="unknown">Date unavailable</option></select></div>
@@ -4281,7 +4291,7 @@ function renderCustomerRoadmap(){
  el('creditRoadmap').classList.remove('hidden');
  el('roadmapDay').textContent=plan?'Day '+plan.day:'—';
  el('roadmapDayLabel').textContent=plan?.phase==='past'?'First 30 days elapsed':plan?'of initial 30-day window':'Registration date unavailable';
- el('roadmapCalendar').textContent=plan?'Registered '+roadmapDateLabel.format(new Date(plan.start))+' · '+(plan.phase==='first'?'Preparation window':plan.phase==='second'?'First-round planning window':'Review actual progress and next steps'):'Registration date unavailable. The proposed planning windows are shown below.';
+ el('roadmapCalendar').textContent=plan?'Registered '+roadmapDateLabel.format(new Date(plan.start))+' · '+(plan.phase==='first'?'Personal identifier review window':plan.phase==='second'?'First-round planning window':'Response-driven review · no automatic repeat dispute'):'Registration date unavailable. The proposed planning windows are shown below.';
  el('roadmapFirst').classList.toggle('roadmap-current',plan?.phase==='first');
  el('roadmapSecond').classList.toggle('roadmap-current',plan?.phase==='second');
  el('roadmapFirstStatus').textContent=plan?'Days 1–15 · '+roadmapRange(plan.start,plan.firstEnd):'Days 1–15';
@@ -4292,6 +4302,7 @@ function renderCustomerRoadmap(){
 function initCustomerRoadmap(user){
  if(!developmentAI||!user?.email_confirmed_at)return;
  roadmapStartDate=typeof user.created_at==='string'?user.created_at:null;
+ journeyCustomerCreatedAt=roadmapStartDate;
  renderCustomerRoadmap();
 }
 function renderOwnerRoadmap(){
@@ -4310,7 +4321,7 @@ function renderOwnerRoadmap(){
  for(const {customer,plan} of visible){
   const tr=document.createElement('tr');tr.className='roadmap-owner-row';
   const windowText=plan?.phase==='first'?roadmapRange(plan.start,plan.firstEnd):plan?.phase==='second'?roadmapRange(plan.secondStart,plan.secondEnd):plan?.phase==='past'?'Initial window elapsed':'Registration date unavailable';
-  const focus=plan?.phase==='first'?'Prepare correction requests and authorized freeze packets':plan?.phase==='second'?'Review evidence, prepare and approve appropriate first-round letters':plan?.phase==='past'?'Verify actual case progress and response dates':'Verify registration information';
+  const focus=plan?.phase==='first'?'Review personal identifiers; prepare supported corrections and authorized freeze packets':plan?.phase==='second'?'Review evidence and prepare the first round':plan?.phase==='past'?'Check actual receipt and results; no repeat without a verified continuing error':'Verify registration information';
   for(const value of [customer.email||'No email',plan?'Day '+plan.day:'—',windowText,focus]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
   tbody.append(tr);
  }
@@ -4900,7 +4911,7 @@ function journeyShowRound(plan){
  for(const x of plan){
   const detail=journeyNode('article',null,'journey-group');detail.style.marginTop='10px';
   detail.append(journeyNode('h4',disputeTrackFindings[x.id].name+' · '+x.field),journeyNode('span',journeyRoundLabels[x.next],'journey-row-status '+(x.next==='complete'?'recorded':x.next==='evidence'?'attention':'')),journeyNode('p','Original Experian sample: '+x.baseline+' · Comparison sample: '+x.comparison,'dash-small'),journeyNode('p','Simulated follow-up: '+(x.followup??'Not available'),'dash-small'));
-  if(x.next==='evidence')detail.append(journeyNode('p','Next review: '+x.evidence+' A repeated difference alone does not justify another dispute. Confirm a valid reason and supporting facts before further action.','dash-small'));
+  if(x.next==='evidence')detail.append(journeyNode('p','Next review: '+x.evidence+' Wait for the result, verify that the specific error still exists, and evaluate relevant supporting evidence before considering another dispute. A repeated difference alone is not enough.','dash-small'));
   else if(x.next==='complete')detail.append(journeyNode('p','No further review is proposed for this sample finding. This is not confirmation of an actual correction.','dash-small'));
   else if(x.next==='awaiting_report')detail.append(journeyNode('p','Wait for an authorized updated report. Do not assume deletion, correction, or an unchanged item.','dash-small'));
   else detail.append(journeyNode('p','Finish the relevant first-round review or wait for released findings before considering a follow-up.','dash-small'));
@@ -4908,7 +4919,7 @@ function journeyShowRound(plan){
  }
  el('journeyOwnerContent').prepend(group);
 }
-let journeySeq={customer:0,owner:0},journeyRecords={customer:null,owner:null},journeyBusy={customer:false,owner:false},journeyAccounts=new Map();
+let journeySeq={customer:0,owner:0},journeyRecords={customer:null,owner:null},journeyBusy={customer:false,owner:false},journeyAccounts=new Map(),journeyCustomerCreatedAt=null;
 function journeyVisible(owner){
  return developmentAI&&!el('portal').classList.contains('hidden')&&!el(owner?'ownerView':'dashboardView').classList.contains('hidden')&&(owner||!document.querySelector('[data-section="overview"]').classList.contains('hidden'));
 }
@@ -4932,7 +4943,7 @@ function journeyResetSide(owner){
   for(const id of ['journeyOpenReport','journeyOpenCases','journeyOpenMail'])el(id).disabled=true;
  }
 }
-function journeyReset(){journeyResetSide(false);journeyResetSide(true);}
+function journeyReset(){journeyCustomerCreatedAt=null;journeyResetSide(false);journeyResetSide(true);}
 function journeyMetric(title,value){const node=journeyNode('div',null,'journey-metric');node.append(journeyNode('small',title),journeyNode('strong',value));return node;}
 function journeyGroup(title,detail){const g=journeyNode('section',null,'journey-group');g.append(journeyNode('h4',title),journeyNode('p',detail,'dash-small'));return g;}
 function journeyRow(label,status,kind=''){const row=journeyNode('div',null,'journey-row');row.append(journeyNode('strong',label),journeyNode('span',status,'journey-row-status '+kind));return row;}
@@ -4946,6 +4957,39 @@ function journeyControls(owner){
   for(const b of el(prefix+'Content').querySelectorAll('button'))b.disabled=busy||!r;
  }
 }
+// Response-driven planning only. Calendar windows never authorize disputes or set a second-round date.
+const journeyScheduleCaseLabels=Object.freeze({unavailable:'Awaiting released sample finding',not_opened:'First-round review not opened',requested:'First-round review pending',reviewed:'Reviewed sample — no submission established',closed:'Simulated follow-up recorded — check outcome'});
+function journeySchedulePlan(data,owner,calendar){
+ if(!journeyValid(data,owner))return null;
+ const day=Number.isSafeInteger(calendar?.day)&&calendar.day>=1?calendar.day:null;
+ const phase=day===null?'unknown':day<=15?'identifiers':day<=30?'round_one':'response_driven';
+ const prerequisites=data.enrollment==='window_elapsed'&&data.report_status==='published';
+ const cases=journeyFindingIds.map(id=>{const c=data.cases.find(x=>x.finding===id);return {id,status:c.status,label:journeyScheduleCaseLabels[c.status]};});
+ const remaining=cases.filter(c=>c.status!=='closed').length,recorded=cases.length-remaining;
+ // A closed sample case is not a real bureau response. No result, elapsed date, or
+ // delivery record is ever used to create an automatic repeat dispute.
+ let focus;
+ if(phase==='unknown')focus='Registration date unavailable — verify the planning window.';
+ else if(phase==='identifiers')focus='Review personal identifiers and supporting facts. Keep accurate information. The authorized specialty-freeze checkpoint is tracked separately.';
+ else if(!prerequisites)focus='First-round prerequisites pending — verify the enrollment walkthrough and released sample report. Do not advance merely because the calendar changed.';
+ else if(phase==='round_one'&&remaining)focus='Review outstanding first-round items; prepare individualized disputes only for supported discrepancies, including hard inquiries where appropriate.';
+ else if(phase==='round_one')focus='Review recorded simulated outcomes instead of preparing duplicate first-round work; no additional round is scheduled automatically.';
+ else if(remaining)focus='Check unfinished first-round review and actual submission before assuming any investigation is underway.';
+ else focus='Review available simulated follow-up outcomes; no additional round is scheduled automatically.';
+ return {day,phase,focus,remaining,recorded,cases,followup:recorded?'Simulated follow-up recorded — review the outcome; no automatic repeat.':'No simulated follow-up recorded — wait for results after confirmed submission.',repeatAllowed:false};
+}
+function journeySchedulePanel(data,owner){
+ const created=owner?journeyAccounts.get(el('journeyOwnerCustomer').value)?.created_at:journeyCustomerCreatedAt;
+ const calendar=typeof created==='string'?roadmapWindow(created):null;
+ const plan=journeySchedulePlan(data,owner,calendar);if(!plan)return null;
+ const group=journeyGroup('Response-driven case schedule','Planning preview only. No background task, submission, real response, or follow-up deadline is created.');
+ group.id=owner?'journeyOwnerSchedule':'journeyCustomerSchedule';
+ const phaseLabels={unknown:'Planning date unavailable',identifiers:'Days 1–15 · Personal identifiers',round_one:'Days 16–30 · First-round disputes',response_driven:'After first 30 days · Response-driven review'};
+ group.append(journeyRow('Planning window',phaseLabels[plan.phase]),journeyRow('Registration calendar',plan.day===null?'Unavailable':'Day '+plan.day),journeyNode('p',plan.focus),journeyRow('Follow-up status',plan.followup,plan.recorded?'attention':''));
+ for(const c of plan.cases)group.append(journeyRow(disputeTrackFindings[c.id].name,c.label,c.status==='closed'?'attention':''));
+ group.append(journeyNode('p','When actual results arrive: close corrected items, wait for missing results, and only consider another dispute if a specific error remains and relevant evidence supports it. No repeat dispute is automatically authorized.','dash-small'));
+ return group;
+}
 function journeyRender(owner){
  const key=journeySide(owner),prefix=journeyPrefix(owner),d=journeyRecords[key],root=el(prefix+'Content');root.replaceChildren();if(!d){journeyControls(owner);return;}
  const reviewed=d.cases.filter(c=>['reviewed','closed'].includes(c.status)).length;
@@ -4954,6 +4998,7 @@ function journeyRender(owner){
  const metric=journeyNode('div',null,'journey-metrics');
  metric.append(journeyMetric('Enrollment simulation',journeyEnrollmentLabels[d.enrollment]),journeyMetric('Fictional report',journeyReportLabels[d.report_status]),journeyMetric('Sample findings reviewed',reviewed+' of 3'),journeyMetric('Freeze samples in reviewed/test states',freezeCount+' of 7'));
  root.append(metric);
+ const schedule=journeySchedulePanel(d,owner);if(schedule)root.append(schedule);
  const findingGroup=journeyGroup('Report findings & first-round review','These are possible sample discrepancies, not proof of inaccurate credit information. Review evidence before any actual dispute. No real case or letter is created here.');
  for(const id of journeyFindingIds){
   const c=d.cases.find(x=>x.finding===id),info=disputeTrackFindings[id];
@@ -4975,7 +5020,7 @@ function journeyRender(owner){
  }
  root.append(findingGroup);
  if(owner&&developmentAI&&d.report_status==='published')root.append(journeyInquiryPanel(d));
- const mailGroups=[['correction','Days 1–15 · Personal information correspondence','Sample correspondence by reporting company. Accurate personal information must not be challenged.'],['freeze','Days 1–15 · Security-freeze preparation','Seven configured specialty-reporting destinations. Sample activity is not a confirmed freeze, and provider-specific requirements and exceptions still apply.'],['dispute','Days 16–30 · First-round letter preparation','Generic sample correspondence is tracked separately from the case-specific draft above. No real delivery or bureau investigation is implied.']];
+ const mailGroups=[['correction','Days 1–15 · Personal identifier correspondence','Sample correspondence by reporting company. Accurate personal information must not be challenged.'],['freeze','Separate authorized security-freeze checkpoint','Seven configured specialty-reporting destinations. Sample activity is not a confirmed freeze, and provider-specific requirements and exceptions still apply.'],['dispute','Days 16–30 · First-round letter preparation','Generic sample correspondence is tracked separately from the case-specific draft above. No real delivery or bureau investigation is implied.']];
  for(const [type,title,detail] of mailGroups){
   const g=journeyGroup(title,detail);
   for(const [t,r] of journeyTargets.filter(x=>x[0]===type)){
@@ -4992,7 +5037,7 @@ function initJourneyOwner(customers){
  if(!developmentAI||!Array.isArray(customers))return;const select=el('journeyOwnerCustomer');
  journeyAccounts=new Map();select.replaceChildren(new Option('Select an account',''));
  for(const c of customers.filter(c=>c?.email_verified===true&&typeof c.user_id==='string')){
-  journeyAccounts.set(c.user_id,{is_owner:c.is_owner});select.append(new Option((c.email||'Verified account')+(c.is_owner?' (owner/test)':''),c.user_id));
+  journeyAccounts.set(c.user_id,{is_owner:c.is_owner,created_at:typeof c.created_at==='string'?c.created_at:null});select.append(new Option((c.email||'Verified account')+(c.is_owner?' (owner/test)':''),c.user_id));
  }
  el('journeyOwnerStatus').textContent=journeyAccounts.size?'Select a verified preview account.':'No verified accounts available.';journeyControls(true);
 }
