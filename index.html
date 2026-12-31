@@ -1239,6 +1239,11 @@ footer {
     </div>
   </div>
   <div class="dash-panel hidden" data-section="disputes">
+    <section class="dashboard-panel hidden" id="customerInquiryDisputeLink" aria-labelledby="customerInquiryLinkTitle">
+      <h3 id="customerInquiryLinkTitle">Hard-inquiry correspondence</h3>
+      <p>Our team will handle inquiry review and correspondence. View the fictional letter examples in your Mailing Center; no letter generation or mailing steps are required from you.</p>
+      <button type="button" class="button outline" data-go="mailing">View hard-inquiry letters</button>
+    </section>
     <div class="dashboard-panel hidden" data-report-preview><h3>Track fictional report findings</h3><p>Use My Report Files to request owner review and see simulated follow-up progress for a released report.</p><button type="button" class="button outline" data-go="report-files">Open My Report Files</button></div>
     <div class="dashboard-panel">
 <span class="dash-pill">Fictional demo — No real disputes or mailing</span>
@@ -1311,6 +1316,12 @@ footer {
       <p>Our team prepares, reviews and manages your correspondence. In this preview, you can follow simulated progress without any mailing steps to complete yourself.</p>
       <button type="button" class="button outline" id="mailCustomerRefresh">Refresh updates</button>
       <p id="mailCustomerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+      <section class="journey-group" id="customerInquiryLetters" aria-labelledby="customerInquiryTitle" style="margin-top:16px">
+        <h4 id="customerInquiryTitle">Hard-inquiry letters</h4>
+        <p class="dash-small">Days 16–30 · Preview only. Once your fictional report is released, you can see read-only examples of the letters our team would prepare. These are standalone training scenarios, not inquiries found on your report or approved correspondence.</p>
+        <p id="customerInquiryStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+        <div id="customerInquiryCards" class="journey-content"></div>
+      </section>
       <div id="mailCustomerRows" class="ops-queue"></div>
       <p class="roadmap-note">All entries here are fictional samples. Some are linked to Lob test records; others are internal simulations. Neither means physical mail was ordered, printed, sent or delivered, a freeze was applied, an investigation was started, or a credit report was corrected.</p>
     </section>
@@ -2618,6 +2629,7 @@ function activateDashboardPanel(name) {
  if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';resetDisputeTrackCustomer();}
  if(name!=='support')clearSupport(customerSupport);
  if(name!=='disputes')clearProtectedLetters();
+ if(name!=='mailing')resetCustomerInquirySamples();
  if(gatedSections.has(name)&&!gateActive){el('serviceGate').classList.remove('hidden');name='billing';}
  if(name==="billing")void loadBilling();else resetBilling();
   document.querySelectorAll('.dash-panel').forEach(panel => {
@@ -4090,6 +4102,7 @@ function resetMailings(){
  el('mailOwnerRows').replaceChildren();el('mailCustomerRows').replaceChildren();el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';
  el('mailCustomerStatus').textContent='Not loaded.';el('mailCustomerRefresh').disabled=true;
  el('customerMailPreview').classList.add('hidden');el('legacyMailDemo').classList.toggle('hidden',developmentAI);
+ el('customerInquiryDisputeLink').classList.add('hidden');resetCustomerInquirySamples();
  mailOwnerControls();
 }
 function initOwnerMailings(customers){
@@ -4102,6 +4115,7 @@ function initOwnerMailings(customers){
 function initCustomerMailings(user){
  if(!developmentAI||!user?.email_confirmed_at)return;
  mailCustomerUser=user.id;el('customerMailPreview').classList.remove('hidden');el('mailCustomerRefresh').disabled=false;
+ el('customerInquiryDisputeLink').classList.remove('hidden');resetCustomerInquirySamples();
 }
 async function mailingRpc(args){const {data,error}=await supabase.rpc('creditpilot_preview_mailings',args);if(error)throw error;return data;}
 function mailTime(value){const d=new Date(value);return value&&!Number.isNaN(d.getTime())?d.toLocaleString():'—';}
@@ -4114,7 +4128,7 @@ function renderMailCards(rows,owner){
  if(owner)mailOwnerRowsData=rows;
  const container=el(owner?'mailOwnerRows':'mailCustomerRows');container.replaceChildren();
  for(const row of rows){
-  if(!row||row.template_version!=='sample-v1'||!Object.hasOwn(mailStateLabel,row.status)||!Object.hasOwn(mailTypeLabel,row.letter_type)||!Object.hasOwn(phase1Targets[row.letter_type],row.recipient)||typeof row.id!=='string')continue;
+  if(!row||row.template_version!=='sample-v1'||!Object.hasOwn(mailStateLabel,row.status)||!Object.hasOwn(mailTypeLabel,row.letter_type)||!Object.hasOwn(phase1Targets[row.letter_type],row.recipient)||typeof row.id!=='string'||(!owner&&(!row.approved_at||row.status==='draft')))continue;
   const card=mailNode('article',undefined,'roadmap-phase');
   card.style.marginTop='12px';
   card.append(mailNode('h4',mailTypeLabel[row.letter_type]+' · '+phase1Targets[row.letter_type][row.recipient]),
@@ -4128,10 +4142,12 @@ function renderMailCards(rows,owner){
    card.append(mailNode('p',Number.isInteger(row.lob_tracking_count)&&row.lob_tracking_count>0?'Sandbox event records: '+row.lob_tracking_count+'. These are not real carrier events.':'No carrier tracking events expected in test mode.','dash-small'));
    if(row.lob_latest_event&&row.lob_latest_event_at)card.append(mailNode('p','Latest sandbox event: '+row.lob_latest_event.replaceAll('_',' ')+' — '+mailTime(row.lob_latest_event_at),'dash-small'));
   }
-  if(owner){
-   const details=mailNode('details');details.append(mailNode('summary','Review exact sample template (v1)'));
+  {
+   const details=mailNode('details');details.append(mailNode('summary',owner?'Review exact sample template (v1)':'View previously approved fictional sample letter (v1)'));
    const pre=mailNode('pre',phase1Letter(row.letter_type,row.recipient));pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:12px;background:#f5f8fd;border-radius:8px';details.append(pre);
    card.append(details);
+  }
+  if(owner){
    const next=row.lob_letter_id?['lob_sync','Refresh Lob test status']:row.lob_attempted_at?['lob_submit','Retry same Lob test request']:Object.hasOwn(mailNext,row.status)?mailNext[row.status]:null;
    if(next){
     const controls=mailNode('div',undefined,'roadmap-owner-tools');
@@ -4210,6 +4226,7 @@ async function refreshCustomerMailings(){
  const seq=++mailCustomerSeq,user=mailCustomerUser;
  const active=()=>seq===mailCustomerSeq&&user===mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
  el('mailCustomerRefresh').disabled=true;el('mailCustomerStatus').textContent='Loading your updates…';
+ void refreshCustomerInquirySamples();
  try{const rows=await mailingRpc({p_action:'mine'});if(!active())return;if(!Array.isArray(rows))throw Error('Invalid response');
   renderMailCards(rows,false);el('mailCustomerStatus').textContent=rows.length+' owner-approved fictional sample(s) shown (up to 100).';
  }catch{if(active()){el('mailCustomerRows').replaceChildren();el('mailCustomerStatus').textContent='Unable to load preview progress. Refresh or contact our team.';}}
@@ -4744,8 +4761,8 @@ const journeyInquiryExamples=Object.freeze({
  unknown:Object.freeze({label:'Unrecognized company — insufficient evidence',evidence:'The fictional consumer does not recognize the name. Identify the company, check for related applications, account activity, and other permissible purposes, and obtain supporting facts before preparing a dispute.',blocked:true}),
  accurate:Object.freeze({label:'Accurate inquiry — no dispute',evidence:'The fictional consumer confirms the inquiry matches a legitimate credit application and the report details are accurate. No dispute is appropriate solely because an inquiry affects a score.',blocked:true})
 });
-function journeyInquiryDraft(id,reviewed){
- if(reviewed!==true||!Object.hasOwn(journeyInquiryExamples,id))return null;
+function journeyInquiryExampleText(id){
+ if(!Object.hasOwn(journeyInquiryExamples,id))return null;
  const f=journeyInquiryExamples[id];if(f.blocked)return null;
  return ['FICTIONAL TRAINING DRAFT — NOT FOR MAILING','Recipient: '+f.bureau+' (sample only)','Subject: Request to investigate a specific hard inquiry','',
  'Dear Credit Reporting Dispute Department,','',
@@ -4753,6 +4770,47 @@ function journeyInquiryDraft(id,reviewed){
  f.observation,f.evidence,'',f.request,'Please provide the written results of your investigation.','',
  'For an actual dispute, verify the current bureau address and include the relevant marked report excerpt and copies of supporting records as appropriate. No actual documents are attached to this example.','',
  'CreditPilot AI LLC — unsigned fictional training draft','No real consumer identity, address, authorization or mailing record is included.'].join('\n');
+}
+function journeyInquiryDraft(id,reviewed){
+ return reviewed===true?journeyInquiryExampleText(id):null;
+}
+// Read-only customer letter library. An account's released fictional report is only
+// an access prerequisite; the independent scenarios are not findings for that account.
+let customerInquirySeq=0;
+function resetCustomerInquirySamples(){
+ ++customerInquirySeq;el('customerInquiryCards').replaceChildren();el('customerInquiryStatus').textContent='Not loaded.';
+}
+function customerInquiryVisible(){
+ return developmentAI&&!!mailCustomerUser&&mailCustomerUser===supportSessionUser&&
+  !el('portal').classList.contains('hidden')&&!el('dashboardView').classList.contains('hidden')&&
+  !el('customerMailPreview').classList.contains('hidden')&&!document.querySelector('[data-section="mailing"]').classList.contains('hidden');
+}
+function customerInquiryRender(data){
+ const cards=el('customerInquiryCards'),status=el('customerInquiryStatus');cards.replaceChildren();
+ if(!journeyValid(data,false)){status.textContent='Unable to verify preview availability. Refresh or contact our team.';return;}
+ if(data.report_status!=='published'){status.textContent='Waiting for a released fictional report. Our team manages this; there is nothing for you to generate or mail.';return;}
+ for(const [key,f] of Object.entries(journeyInquiryExamples)){
+  const letter=journeyInquiryExampleText(key);if(!letter)continue;
+  const card=journeyGroup(f.bureau+' · '+f.label,'Standalone fictional example — '+f.company+' · '+f.date+'.');
+  card.append(journeyNode('span','Example letter available · Not approved or mailed','journey-row-status'));
+  const detail=journeyNode('details',null),summary=journeyNode('summary','View sample letter'),pre=journeyNode('pre',letter);
+  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#304664;background:#f5f8fd;padding:12px;border-radius:8px';
+  detail.append(summary,pre);card.append(detail,journeyNode('p','Mailing: not started. Bureau response: none. This example is not a saved dispute or delivery record.','dash-small'));cards.append(card);
+ }
+ status.textContent='3 fictional letter examples ready to view. No customer action, actual dispute, mailing, or bureau response.';
+}
+async function refreshCustomerInquirySamples(){
+ if(!supabase||!customerInquiryVisible())return;
+ const seq=++customerInquirySeq,user=mailCustomerUser,active=()=>seq===customerInquirySeq&&mailCustomerUser===user&&customerInquiryVisible();
+ const cards=el('customerInquiryCards'),status=el('customerInquiryStatus');cards.replaceChildren();status.textContent='Checking your fictional report release…';
+ try{
+  // No customer ID is accepted from the UI. Server scopes the response to auth.uid()
+  // and verifies the current preview acknowledgement before revealing report state.
+  const {data,error}=await supabase.rpc('creditpilot_preview_journey',{});
+  if(!active())return;
+  if(error||!journeyValid(data,false))throw Error('Preview unavailable');
+  customerInquiryRender(data);
+ }catch{if(active()){cards.replaceChildren();status.textContent='Unable to verify preview availability. Refresh or contact our team.';}}
 }
 function journeyInquiryPanel(data){
  const g=journeyGroup('Hard-inquiry letter preview','Practice evidence-based hard-inquiry review for Days 16–30. These standalone examples are not findings from the selected account or its sample report. No actual inquiries are being disputed.');
