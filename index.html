@@ -344,9 +344,35 @@ footer {
 .dash-head { display:flex;justify-content:space-between;align-items:center;gap:20px;margin:26px 0;flex-wrap:wrap; }
 .dash-head h2 { margin:10px 0;font-size:clamp(27px,4vw,38px); }
 .dash-head p { color:var(--muted);overflow-wrap:anywhere; }
-.dash-tabs { display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px;border-bottom:1px solid #dbe6f5; }
-.dash-tab { flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-weight:700;padding:12px 15px;border-radius:9px;cursor:pointer;font-size:14px; }
-.dash-tab.active,.dash-tab:hover { background:#e5efff;color:var(--navy); }
+/* Customer disclosure navigation shares the existing sticky header and existing section buttons. */
+#siteHeader .nav{position:relative}
+#siteHeader.customer-menu-active #portalLink{display:none}
+.customer-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 14px;border:1px solid #a8c4eb;border-radius:11px;background:#fff;color:#123b70;font:700 14px Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.customer-menu-toggle:hover,.customer-menu-toggle[aria-expanded="true"]{background:#eaf2ff;border-color:#2479f2}
+.customer-menu-icon{display:flex;flex-direction:column;justify-content:center;gap:4px;width:19px}
+.customer-menu-icon span{height:2px;background:currentColor;border-radius:2px}
+.customer-menu-toggle[aria-expanded="true"] .customer-menu-icon span:first-child{transform:translateY(6px) rotate(45deg)}
+.customer-menu-toggle[aria-expanded="true"] .customer-menu-icon span:nth-child(2){opacity:0}
+.customer-menu-toggle[aria-expanded="true"] .customer-menu-icon span:last-child{transform:translateY(-6px) rotate(-45deg)}
+.dash-tabs{position:absolute;top:calc(100% + 6px);right:0;z-index:12;display:flex;flex-direction:column;gap:3px;width:min(350px,100%);max-height:calc(100vh - 110px);max-height:var(--customer-menu-height,calc(100dvh - 110px));overflow-y:auto;overscroll-behavior:contain;padding:10px;background:#fff;border:1px solid #d7e4f3;border-radius:14px;box-shadow:0 16px 44px #102c552e}
+.customer-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px 12px;border-bottom:1px solid #e4ebf5;font-size:12px;font-weight:700;color:var(--muted)}
+.customer-menu-current{color:#155dc0;text-align:right;overflow-wrap:anywhere}
+.customer-menu-access{font-size:12px;line-height:1.45;color:#536580;margin:5px 10px}
+.dash-tab{display:block;flex:0 0 auto;text-align:left;border:0;background:transparent;color:var(--muted);font-weight:700;padding:12px 14px;min-height:44px;border-radius:9px;cursor:pointer;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.dash-tab.active,.dash-tab:hover{background:#e5efff;color:var(--navy)}
+.dash-tab.active{box-shadow:inset 3px 0 #2479f2}
+.dash-tab[data-requires-preview]::after{content:"Preview access required";display:block;color:#65748a;font-size:11px;font-weight:400;margin-top:3px}
+.customer-menu-toggle:focus-visible,.dash-tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#dashboardView .dash-panel:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:720px){
+ #siteHeader.customer-menu-active .nav{gap:8px}
+ #siteHeader.customer-menu-active .logo{font-size:clamp(14px,4vw,20px);line-height:1.2}
+ #siteHeader.customer-menu-active .logo img{width:36px!important;height:36px!important;margin-right:4px!important}
+ #siteHeader.customer-menu-active .links{gap:8px}
+ .customer-menu-toggle{padding:10px;gap:6px}
+}
+@media(max-width:360px){#siteHeader.customer-menu-active .logo img{width:30px!important;height:30px!important}.customer-menu-toggle{padding:9px}.customer-menu-toggle>span:last-child{display:none}}
+
 .notify-badge { display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#1762c8;color:white;font-size:12px;font-weight:800;vertical-align:middle; }
 .notify-row { border:1px solid #dbe6f5;border-radius:14px;padding:18px;display:grid;gap:10px;background:white; }
 .notify-row.unread { border-left:4px solid #2479f2;background:#f7faff; }
@@ -618,12 +644,19 @@ footer {
 .journey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:520px){.journey-row-status{text-align:left}.journey-row{align-items:flex-start}.journey-actions .button{flex:1 1 100%}}
 
+/* Owner shortcuts are navigation only; no service actions or permissions are added. */
+.owner-shortcuts{margin:0 0 24px;padding:20px;border:1px solid #d7e4f3;border-radius:14px;background:#fff}
+.owner-shortcuts h3{margin:0 0 12px;font-size:18px}
+.owner-shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
+.owner-shortcut-grid .button{text-align:left;white-space:normal;min-height:46px}
+#ownerView [data-owner-destination]{scroll-margin-top:115px}
+#ownerView [data-owner-destination]:focus{outline:2px solid #2479f2;outline-offset:4px}
 </style>
 </head>
 
 <body>
 
-<header>
+<header id="siteHeader">
   <div class="wrap nav">
     <a class="logo" href="#top" id="homeLink">
       <img src="creditpilot-logo.webp" alt="CreditPilot AI logo" style="width:52px;height:52px;object-fit:contain;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">CreditPilot <span>AI</span>
@@ -636,7 +669,21 @@ footer {
       <a class="button outline" href="#portal" id="portalLink">
         Client Portal
       </a>
+      <button type="button" id="customerMenuToggle" class="customer-menu-toggle hidden" aria-label="Dashboard menu" aria-expanded="false" aria-controls="customerDashboardMenu"><span class="customer-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>Menu</span></button>
     </nav>
+  <nav id="customerDashboardMenu" class="dash-tabs hidden" aria-label="Customer dashboard sections">
+    <div class="customer-menu-heading"><span>Dashboard sections</span><span id="customerMenuCurrent" class="customer-menu-current">Overview</span></div>
+    <p id="customerMenuAccessNote" class="customer-menu-access hidden">Sections marked “Preview access required” open Billing to manage access.</p>
+    <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
+    <button type="button" class="dash-tab hidden" id="previewNotificationsTab" data-panel="notifications" data-panel-label="Notifications">Notifications<span id="previewNotificationsBadge" class="notify-badge hidden" aria-hidden="true"></span></button>
+    <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button><button type="button" class="dash-tab hidden" data-report-preview data-panel="report-files">My Report Files</button>
+    <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
+    <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
+    <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
+    <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
+    <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
+    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button class="dash-tab hidden" data-support-preview type="button" data-panel="support">Help &amp; Support</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
+  </nav>
   </div>
 </header>
 
@@ -775,7 +822,7 @@ footer {
   </div>
 </section>
 
-<section id="identityiq" class="onboard-home hidden" data-onboarding-preview><div class="wrap"><div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>Review IdentityIQ's enrollment offer through our promotional link. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div></section>
+<section id="identityiq" class="onboard-home hidden" data-onboarding-preview><div class="wrap"><div class="onboard-partner"><h3>IdentityIQ membership — required for planned live services</h3><p>Our planned live credit repair workflow requires an active IdentityIQ membership and authorized credit report access. No membership or purchase is required for this free development preview. Live services are not available yet.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment alone does not connect your account. Membership verification and your report-sharing authorization are necessary before live report retrieval; integration and service approval are pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div></section>
 <section id="satisfaction" class="hidden" data-satisfaction-preview aria-labelledby="satisfaction-title">
   <div class="wrap">
     <div class="satisfaction-hero">
@@ -984,9 +1031,9 @@ footer {
 </div>
 
 <div class="onboard-wrap hidden" id="onboardingView">
- <div class="onboard-top"><div><div class="eyebrow">Welcome to CreditPilot AI</div><h2>Before you enter your dashboard</h2><p>Review your enrollment options and four development documents.</p></div><button class="button outline" id="onboardSignout" type="button">Sign out</button></div>
+ <div class="onboard-top"><div><div class="eyebrow">Welcome to CreditPilot AI</div><h2>Before you enter your dashboard</h2><p>Review the planned IdentityIQ requirement and four development documents.</p></div><button class="button outline" id="onboardSignout" type="button">Sign out</button></div>
  <div class="onboard-banner"><strong>Development preview only</strong><p>No paid CreditPilot services, live reports, actual signatures, or billing authorizations are created. You can review the documents without purchasing anything.</p></div>
- <div class="onboard-partner"><h3>Optional: enroll with IdentityIQ</h3><p>Review IdentityIQ's enrollment offer through our promotional link. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
+ <div class="onboard-partner"><h3>IdentityIQ membership — required for planned live services</h3><p>Our planned live credit repair workflow requires an active IdentityIQ membership and authorized credit report access. No membership or purchase is required for this free development preview. Live services are not available yet.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a></div><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment alone does not connect your account. Membership verification and your report-sharing authorization are necessary before live report retrieval; integration and service approval are pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
  <p role="status" aria-live="polite" id="onboardStatus" class="status-message"></p><button type="button" class="button outline hidden" id="onboardRetry">Retry agreement check</button>
  <form id="onboardForm" class="onboard-review hidden">
  <h3>Review and acknowledge your documents</h3><p class="dash-small">Open each document and read it before checking its acknowledgment. Version dev-2026-12-19-v1.</p>
@@ -1007,17 +1054,7 @@ footer {
     <div class="owner-actions"><button class="button outline hidden" id="ownerOpen" type="button">Owner Console</button><button class="button outline" id="signOutButton" type="button">Sign Out</button></div>
   </div>
   <div class="dashboard-panel hidden" id="serviceGate" role="status" aria-live="polite"><div class="demo-tag">FREE PREVIEW — NO PAYMENT REQUIRED</div><h3 id="serviceGateTitle">Checking service access…</h3><p id="serviceGateText">Billing and account settings remain available.</p><button type="button" class="button" id="serviceGateBilling">Open Billing &amp; Subscription</button> <a class="button outline" href="mailto:support@mycreditpilotai.com">Contact support</a></div>
-  <nav class="dash-tabs" aria-label="Customer dashboard sections">
-    <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
-    <button type="button" class="dash-tab hidden" id="previewNotificationsTab" data-panel="notifications">Notifications<span id="previewNotificationsBadge" class="notify-badge hidden" aria-hidden="true"></span></button>
-    <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button><button type="button" class="dash-tab hidden" data-report-preview data-panel="report-files">My Report Files</button>
-    <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
-    <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
-    <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
-    <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
-    <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
-    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button class="dash-tab hidden" data-support-preview type="button" data-panel="support">Help &amp; Support</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
-  </nav>
+
   <div class="dash-panel" data-section="overview">
     <div class="dash-banner"><span class="dash-pill">Preview account</span><h3>Your credit journey starts with understanding.</h3><p>Explore educational resources and see how future CreditPilot AI tools will be organized.</p></div>
     <div class="dashboard-grid">
@@ -1025,15 +1062,17 @@ footer {
       <div class="metric">Disputes submitted <strong>0</strong><small>Submission disabled</small></div>
       <div class="metric">Account status <strong class="metric-status">Verified</strong><small>Email-confirmed preview</small></div>
     </div>
+    <div id="customerIdentityIQSetup" class="hidden" data-onboarding-preview><div class="onboard-partner"><span class="dash-pill">Live setup requirement · not connected</span><h3>IdentityIQ membership — required for planned live services</h3><p>Our planned live credit repair workflow requires an active IdentityIQ membership and authorized credit report access. No membership or purchase is required for this free development preview. Live services are not available yet.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" data-idiq-member-signin href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Sign in to IdentityIQ ↗</a></div><p class="dash-small">Already enrolled? View your existing membership on IdentityIQ’s website. Do not purchase a duplicate subscription. Signing in does not verify or link your membership to CreditPilot AI.</p><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment alone does not connect your account. Membership verification and your report-sharing authorization are necessary before live report retrieval; integration and service approval are pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div>
+
     <section class="dashboard-panel hidden" data-report-preview aria-labelledby="enrollmentPreviewTitle">
       <div class="support-heading"><div><h3 id="enrollmentPreviewTitle">Service enrollment preview</h3><p class="dash-small">See the steps that would be required before beginning actual credit repair services.</p></div><span class="dash-pill">Development only</span></div>
       <div class="roadmap-phases">
         <article class="roadmap-phase"><h4>1. Review your rights</h4><p>Receive the separate statutory consumer credit file rights disclosure before signing. You can dispute inaccurate credit information directly for free.</p><a href="https://uscode.house.gov/us/usc/t15/s1679c/" target="_blank" rel="noopener noreferrer">Read the federal disclosure requirement ↗</a></article>
         <article class="roadmap-phase"><h4>2. Review and sign the service agreement</h4><p>A future completed agreement will describe the services, timing, all costs, cancellation rights and applicable state disclosures. You will be able to retain copies of the signed documents.</p></article>
         <article class="roadmap-phase"><h4>3. Cancellation period</h4><p>Actual credit repair services cannot begin until the applicable cancellation period has elapsed. You retain all statutory cancellation rights. No countdown is running on this preview account.</p></article>
-        <article class="roadmap-phase"><h4>4. Authorize report access</h4><p>Only after the necessary approvals will our team request specific permission to access reports and coordinate appropriate correspondence. You remain in control of your credit information.</p></article>
+        <article class="roadmap-phase"><h4>4. Connect IdentityIQ (required for planned live services)</h4><p>Before automated credit repair can begin, an active IdentityIQ membership must be verified, you must authorize report sharing, and an authorized report must be available. The connection and required approvals must be complete before live processing. You remain in control of your credit information.</p></article>
       </div>
-      <p class="roadmap-note"><strong>Not an offer or service agreement.</strong> The current preview acknowledgements are not executed credit repair contracts, signatures, or consent to obtain credit reports. You cannot order paid services here. IdentityIQ remains optional. Do not enter sensitive information.</p>
+      <p class="roadmap-note"><strong>Not an offer or service agreement.</strong> The current preview acknowledgements are not executed credit repair contracts, signatures, or consent to obtain credit reports. You cannot order paid services here. IdentityIQ is required for the planned live workflow, not for the free preview. Do not enter sensitive information.</p>
       <button type="button" class="button outline hidden" data-report-preview data-go="documents">Try the saved enrollment walkthrough</button>
     </section>
 
@@ -1082,7 +1121,6 @@ footer {
       </div>
       <p class="roadmap-note"><strong>Development preview:</strong> The calendar starts on your preview account registration date (Eastern time) and shows elapsed time only, not completed services. No correction, freeze, credit report, dispute or mailing is performed here. These are target planning windows, not required waiting periods; address urgent identity-theft concerns promptly. Real services would begin only after approved signed agreements, applicable cancellation periods and required authorization. No task completion or mailing is implied.</p>
     </section>
-    <div class="hidden" data-onboarding-preview><div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>Review IdentityIQ's enrollment offer through our promotional link. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" data-idiq-member-signin href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Sign in to IdentityIQ ↗</a></div><p class="dash-small">Already enrolled? Sign in on IdentityIQ’s website in a new tab to view your membership. Your CreditPilot AI account and report connection status remain unchanged.</p><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div></div>
     <section class="dashboard-panel hidden" data-idiq-preview id="idiqAutoCustomer" aria-labelledby="idiqAutoCustomerTitle">
       <div class="demo-tag">IDENTITYIQ · AUTOMATION PREVIEW</div>
       <h3 id="idiqAutoCustomerTitle">Automatic enrollment linking</h3>
@@ -1127,8 +1165,8 @@ footer {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <h3 style="margin:0">IdentityIQ</h3><span class="dash-pill" style="background:#fff3dc;color:#875111">Integration pending</span>
       </div>
-      <p>Enrollment remains on IdentityIQ. Manual report access, storage and AI processing require partner and customer authorization; an automatic integration is optional. No IdentityIQ credentials are collected here.</p>
-      <div class="onboard-partner"><h3>IdentityIQ credit monitoring</h3><p>Review IdentityIQ's enrollment offer through our promotional link. You do not need to purchase IdentityIQ to explore this free development preview.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" data-idiq-member-signin href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Sign in to IdentityIQ ↗</a></div><p class="dash-small">Already enrolled? Sign in on IdentityIQ’s website in a new tab to view your membership. Your CreditPilot AI account and report connection status remain unchanged.</p><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment does not connect your account; report integration is pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
+      <p>The planned automated workflow depends on IdentityIQ. Membership, permitted report access, storage and AI processing require provider approval and customer authorization. No real report retrieval is enabled, and no IdentityIQ credentials are collected here.</p>
+      <div class="onboard-partner"><h3>IdentityIQ membership — required for planned live services</h3><p>Our planned live credit repair workflow requires an active IdentityIQ membership and authorized credit report access. No membership or purchase is required for this free development preview. Live services are not available yet.</p><div class="onboard-links"><a class="button" href="https://enroll.identityiq.com/?plancode=PLAN6XSCB&amp;offercode=431301H0" target="_blank" rel="sponsored noopener noreferrer">Enroll with IdentityIQ ↗</a><a class="button outline" data-idiq-member-signin href="https://member.identityiq.com/" target="_blank" rel="noopener noreferrer">Sign in to IdentityIQ ↗</a></div><p class="dash-small">Already enrolled? View your existing membership on IdentityIQ’s website. Do not purchase a duplicate subscription. Signing in does not verify or link your membership to CreditPilot AI.</p><p class="onboard-disclosure"><strong>Promotional link:</strong> CreditPilot AI may receive compensation if you enroll through this link. Review IdentityIQ's actual pricing, terms, and cancellation rules on its website. Enrollment alone does not connect your account. Membership verification and your report-sharing authorization are necessary before live report retrieval; integration and service approval are pending. Never enter your IdentityIQ credentials in CreditPilot AI.</p></div>
       <div style="border-top:1px solid #dbe6f5;margin:22px 0"></div>
       <h3>Import a fictional JSON report</h3>
       <p>Test our internal report format. It includes separate bureau records that are validated and matched into a single account list before analysis. This is not an IdentityIQ report format.</p>
@@ -1394,6 +1432,27 @@ footer {
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
   <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
 
+  <nav id="ownerShortcuts" class="owner-shortcuts hidden" aria-labelledby="ownerShortcutsTitle">
+    <h3 id="ownerShortcutsTitle">Quick access</h3>
+    <div class="owner-shortcut-grid">
+      <button type="button" class="button outline hidden" data-owner-jump="ownerOperations">Work queue</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerDirectoryPanel">Customer directory</button>
+      <button type="button" class="button outline hidden" data-owner-jump="journeyOwner">Client progress</button>
+      <button type="button" class="button outline hidden" data-owner-jump="contractDemoOwner">Enrollment records</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerRoadmap">First 30 days</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerReportFiles">Report files</button>
+      <button type="button" class="button outline hidden" data-owner-jump="disputeTrackOwner">Dispute cases</button>
+      <button type="button" class="button outline hidden" data-owner-jump="mailOwnerPanel">Mailing queue</button>
+      <button type="button" class="button outline hidden" data-owner-jump="idiqStagePanel">IdentityIQ staging</button>
+      <button type="button" class="button outline hidden" data-owner-jump="idiqStageRunPanel">Staging enrollment test</button>
+      <button type="button" class="button outline hidden" data-owner-jump="idiqStageMfePanel">Staging report viewer</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerSupportPanel">Support requests</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerCompliance">Launch compliance</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerAccessPanel">Service access</button>
+      <button type="button" class="button outline hidden" data-owner-jump="ownerSecurityPanel">Security diagnostics</button>
+    </div>
+  </nav>
+
   <section class="dashboard-panel hidden" data-report-preview id="contractDemoOwner" aria-labelledby="contractDemoOwnerTitle">
     <div class="support-heading"><div><h3 id="contractDemoOwnerTitle">Enrollment walkthrough records</h3><p class="dash-small">Read-only audit history for fictional customer enrollment. No owner approval controls or actual service eligibility are present.</p></div><button type="button" class="button outline" id="contractDemoOwnerRefresh" disabled>Refresh</button></div>
     <p class="roadmap-note"><strong>Development only.</strong> Signature, cancellation, copy and authorization actions are fictional. Never treat them as permission to retrieve reports, perform services or bill.</p>
@@ -1576,7 +1635,7 @@ footer {
     </div>
   </section>
   <div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
-  <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
+  <div class="dashboard-panel" id="ownerSecurityPanel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
 <div class="dashboard-grid">
     <div class="metric">Registered accounts<strong id="ownerTotal">—</strong><small>Verified owner query</small></div>
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
@@ -1688,7 +1747,7 @@ footer {
       </form>
     </section>
   </section>
-  <div class="dashboard-panel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
+  <div class="dashboard-panel" id="ownerAccessPanel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
   <div class="dashboard-panel"><h3>Realtor Referral Inquiries</h3><p>Voluntary information requests only. No referral fees or credit reports.</p><div class="dashboard-grid" style="margin:18px 0">
 <div class="metric">Total inquiries<strong id="refTotal">—</strong><small>Latest 250 inquiries</small></div>
 <div class="metric">New leads<strong id="refNew">—</strong><small>Awaiting contact</small></div>
@@ -1702,7 +1761,7 @@ footer {
 <div id="refPartnerBreakdown" class="dash-small"></div>
 <p id="ownerReferralStatus" role="status"></p><div id="ownerReferralItems"></div></div>
   <div class="dashboard-panel"><h3>Marketing &amp; Leads</h3><p>Credit Flight Plan signups · Development preview · Latest 500 records. No emails or texts are sent.</p><div class="dashboard-grid" style="margin:18px 0"><div class="metric">Total loaded<strong id="leadTotal">—</strong></div><div class="metric">New today<strong id="leadToday">—</strong></div><div class="metric">Email opt-ins<strong id="leadOptIn">—</strong></div><div class="metric">Not opted in<strong id="leadNoOpt">—</strong></div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="button outline" id="leadRefresh" type="button">Refresh leads</button><label>Search <input id="leadSearch" type="search" placeholder="Name or email"></label><label>Consent <select id="leadFilter"><option value="all">All leads</option><option value="yes">Opted in</option><option value="no">Not opted in</option></select></label></div><label>Lead status <select id="crmFilter"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="closed">Closed</option></select></label> <button class="button outline" id="crmExport" type="button">Export opted-in leads CSV</button><p class="dash-small">Export includes contact details of matching email opt-ins only. Phone numbers and internal notes are excluded. No SMS consent is collected.</p><p id="leadStatus" role="status"></p><div id="crmEditor"></div><div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email consent</th><th>Joined</th><th>Status</th><th>Follow-up</th><th>Manage</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
-<div class="dashboard-panel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
+<div class="dashboard-panel" id="ownerDirectoryPanel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
   <button class="button outline" id="ownerRefresh" type="button">Refresh customers</button>
   <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Account</th><th>Joined</th><th>Email status</th><th>Role</th></tr></thead><tbody id="ownerCustomers"><tr><td colspan="4">Loading authorized customer records…</td></tr></tbody></table></div>
   <p class="dash-small">Directory is limited to the 250 most recently registered accounts. Administrative actions and audit logs are not yet enabled.</p></div>
@@ -1793,6 +1852,64 @@ const views = [
 
 const el = id => document.getElementById(id);
 
+// Owner console lifetime: invalidate outstanding directory reads on every view or account change.
+let ownerConsoleGeneration=0;
+let ownerCheckSequence=0,ownerBetaReadSequence=0,ownerReferralReadSequence=0;
+let referralRows=[];
+function clearOwnerDirectory(){
+ ++ownerConsoleGeneration;
+ ++ownerCheckSequence;
+ el('ownerOpen').classList.add('hidden');
+ el('ownerOpen').disabled=false;
+ el('ownerRefresh').disabled=false;
+ el('ownerRoadmapRefresh').disabled=false;
+ el('ownerCustomers').replaceChildren();
+ for(const key of ['ownerTotal','ownerVerified','ownerCount'])el(key).textContent='—';
+ el('ownerShortcuts').classList.add('hidden');
+ ++ownerBetaReadSequence;++ownerReferralReadSequence;
+ referralRows=[];
+ for(const key of ['ownerBetaItems','ownerReferralItems','refPartnerBreakdown'])el(key).replaceChildren();
+ for(const key of ['ownerBetaStatus','ownerReferralStatus'])el(key).textContent='';
+ for(const key of ['refTotal','refNew','refContacted','refClosed'])el(key).textContent='—';
+ const filter=el('refPartnerFilter'),option=document.createElement('option');
+ option.value='all';option.textContent='All partners';filter.replaceChildren(option);filter.value='all';
+}
+function ownerWorkspaceVisible(){
+ return !el('portal').classList.contains('hidden')&&!el('ownerView').classList.contains('hidden');
+}
+function ownerEntryVisible(){
+ return !el('portal').classList.contains('hidden')&&
+ (!el('dashboardView').classList.contains('hidden')||ownerWorkspaceVisible());
+}
+function ownerDirectoryMessage(message){
+ const tr=document.createElement('tr'),td=document.createElement('td');
+ td.colSpan=4;td.textContent=message;tr.append(td);el('ownerCustomers').replaceChildren(tr);
+}
+function ownerShortcutTarget(button){
+ const target=el(button.dataset.ownerJump);
+ return ownerWorkspaceVisible()&&target&&el('ownerView').contains(target)&&!target.closest('.hidden')?target:null;
+}
+function refreshOwnerShortcuts(){
+ let any=false;
+ for(const button of el('ownerShortcuts').querySelectorAll('[data-owner-jump]')){
+  const available=!!ownerShortcutTarget(button);
+  button.classList.toggle('hidden',!available);any=any||available;
+ }
+ el('ownerShortcuts').classList.toggle('hidden',!any);
+}
+function jumpToOwnerShortcut(button){
+ if(el('ownerShortcuts').classList.contains('hidden')||button.classList.contains('hidden'))return;
+ const target=ownerShortcutTarget(button);if(!target)return;
+ if(target.id!=='idiqStageMfePanel'&&(idiqMfeFrame||idiqMfeController))resetIdiqMfe('Viewer closed when you navigated to another work area.');
+ target.setAttribute('data-owner-destination','');
+ target.setAttribute('tabindex','-1');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+el('ownerShortcuts').querySelectorAll('[data-owner-jump]').forEach(button=>{
+ button.addEventListener('click',()=>jumpToOwnerShortcut(button));
+});
+
 const msg = (text, error=false) => {
   el('message').textContent = text;
   el('message').className =
@@ -1804,7 +1921,23 @@ const clearMsg = () => {
   el('message').textContent = '';
 };
 
+// Keep the disclosure out of login, onboarding, the owner console, and home.
+function customerDashboardVisible(){
+ return !el('portal').classList.contains('hidden')&&!el('dashboardView').classList.contains('hidden');
+}
+function closeCustomerMenu(restoreFocus=false){
+ const toggle=el('customerMenuToggle'),menu=el('customerDashboardMenu');
+ menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');
+ if(restoreFocus&&customerDashboardVisible())toggle.focus();
+}
+function setCustomerNavigationActive(active){
+ closeCustomerMenu();
+ el('siteHeader').classList.toggle('customer-menu-active',active);
+ el('customerMenuToggle').classList.toggle('hidden',!active);
+}
 function showView(id) {
+  setCustomerNavigationActive(false);
+  clearOwnerDirectory();
   if(id!=='loginView')el('passwordResetSuccess').classList.add('hidden');
   if(id!=='verificationView')leaveVerification();
   resetCompliance();
@@ -1818,11 +1951,14 @@ function showView(id) {
   views.forEach(v =>
     el(v).classList.toggle('hidden', v !== id)
   );
+  setCustomerNavigationActive(id==='dashboardView');
   clearMsg();
   window.scrollTo(0,0);
 }
 
 function showHome() {
+  setCustomerNavigationActive(false);
+  clearOwnerDirectory();
   el('passwordResetSuccess').classList.add('hidden');
   leaveVerification();
   resetCompliance();
@@ -1847,6 +1983,7 @@ function showLogin() {
 }
 
 async function showPortal() {
+  if(ownerWorkspaceVisible())showView('loginView');else clearOwnerDirectory();
   if(recoveryPending){if(recoveryVerified)showView('updatePasswordView');return;}
   if (!supabase) {
     showLogin();
@@ -1876,7 +2013,6 @@ if(location.hostname==='development--harmonious-marzipan-a98a6b.netlify.app'){
  output.textContent=results.join(' | ');
  }catch(e){output.textContent=e.message||'Test unavailable';}finally{button.disabled=false;}};
 }
-let ownerCheckSequence=0;
 async function checkOwnerAccess() {
   const seq=++ownerCheckSequence;
   el('ownerOpen').classList.add('hidden');
@@ -1885,64 +2021,74 @@ async function checkOwnerAccess() {
     const {data:{user},error:authError}=await supabase.auth.getUser();
     if (authError || !user?.email_confirmed_at) return;
     const {data,error}=await supabase.rpc('creditpilot_is_owner');
-    if (seq===ownerCheckSequence && !error && data===true){
+    if (seq===ownerCheckSequence && !error && data===true && ownerEntryVisible() && !ownerWorkspaceVisible() && supportSessionUser===user.id){
       el('ownerOpen').classList.remove('hidden');
       if(developmentAI&&!el('dashboardView').classList.contains('hidden'))el('legacyMailDemo').classList.remove('hidden');
     }
   } catch (_) { /* Fail closed when owner setup is absent. */ }
 }
 async function loadOwnerConsole() {
-  if (!supabase) return;
-  el('ownerCustomers').replaceChildren();
-  const loading=document.createElement('tr');
-  const cell=document.createElement('td');
-  cell.colSpan=4;cell.textContent='Checking permissions…';
-  loading.append(cell);el('ownerCustomers').append(loading);
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if (authError || !user?.email_confirmed_at) { showLogin();return; }
-  const {data:allowed,error:permissionError}=await supabase.rpc('creditpilot_is_owner');
-  if (permissionError || allowed!==true) {
-    await openVerifiedPortal(user);
-    if(!el('dashboardView').classList.contains('hidden'))msg('Owner access is not enabled for this account.',true);
-    return;
+  if(!supabase||!ownerEntryVisible()||recoveryPending||!supportSessionUser)return;
+  let generation=++ownerConsoleGeneration;const actor=supportSessionUser;
+  const current=()=>generation===ownerConsoleGeneration&&ownerEntryVisible()&&supportSessionUser===actor&&!recoveryPending;
+  const fromOwner=ownerWorkspaceVisible();
+  el('ownerOpen').disabled=true;
+  el('ownerRefresh').disabled=true;
+  el('ownerRoadmapRefresh').disabled=true;
+  ownerDirectoryMessage('Checking permissions…');
+  for(const key of ['ownerTotal','ownerVerified','ownerCount'])el(key).textContent='—';
+  const fail=(message,leave=false)=>{
+   if(!current())return;
+   clearOwnerDirectory();
+   if(fromOwner||leave||ownerWorkspaceVisible())showLogin();
+   else void checkOwnerAccess();
+   msg(message,true);
+  };
+  try{
+   const {data:{user},error:authError}=await supabase.auth.getUser();
+   if(!current())return;
+   if(authError||!user?.email_confirmed_at||user.id!==actor){fail('Please sign in again to verify your account.',true);return;}
+   const {data:allowed,error:permissionError}=await supabase.rpc('creditpilot_is_owner');
+   if(!current())return;
+   if(permissionError||allowed!==true){fail('Owner access could not be verified.',fromOwner);return;}
+   const {data:customers,error}=await supabase.rpc('creditpilot_owner_customers');
+   if(!current())return;
+   if(error||!Array.isArray(customers)||!customers.every(c=>c&&typeof c==='object'&&!Array.isArray(c))){fail('Unable to load owner records. Please verify access and try again.');return;}
+   showView('ownerView');generation=ownerConsoleGeneration;
+   initOwnerRoadmap(customers);
+   initOwnerMailings(customers);
+   initOwnerReportFiles(customers);
+   initJourneyOwner(customers);
+   if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
+   if(developmentAI)void loadDisputeTrackOwner();
+   if(developmentAI){void loadIdiqEnrollmentOwner();void loadIdiqAutoOwner();}
+   void loadOwnerBetaFeedback();
+   if(developmentAI)void loadOwnerAgreements();
+   if(developmentAI)void loadSupport(ownerSupport);
+   void loadOwnerReferrals();
+   void loadMarketing();
+   void loadServiceAccess();
+   el('ownerTotal').textContent=String(customers.length);
+   el('ownerVerified').textContent=String(customers.filter(c=>c.email_verified).length);
+   el('ownerCount').textContent=String(customers.filter(c=>c.is_owner).length);
+   el('ownerCustomers').replaceChildren();
+   if (!customers.length) {
+     const tr=document.createElement('tr'),td=document.createElement('td');
+     td.colSpan=4;td.textContent='No customer accounts found.';
+     tr.append(td);el('ownerCustomers').append(tr);
+   }
+   customers.forEach(customer=>{
+     const tr=document.createElement('tr');
+     const values=[customer.email||'No email',customer.created_at?new Date(customer.created_at).toLocaleDateString():'—',customer.email_verified?'Verified':'Unverified',customer.is_owner?'Owner':'Customer'];
+     values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
+     el('ownerCustomers').append(tr);
+   });
+   refreshOwnerShortcuts();
+  }catch{
+   if(current())fail('Unable to verify or load the owner console. Please try again.');
+  }finally{
+   if(current()){el('ownerOpen').disabled=false;el('ownerRefresh').disabled=false;el('ownerRoadmapRefresh').disabled=false;}
   }
-  const {data:customers,error}=await supabase.rpc('creditpilot_owner_customers');
-  if (error || !Array.isArray(customers)) {
-    el('ownerCustomers').replaceChildren();
-    const tr=document.createElement('tr'),td=document.createElement('td');
-    td.colSpan=4;td.textContent='Unable to load owner records. Check Supabase setup and permissions.';
-    tr.append(td);el('ownerCustomers').append(tr);
-    return;
-  }
-  showView('ownerView');
-  initOwnerRoadmap(customers);
-  initOwnerMailings(customers);
-  initOwnerReportFiles(customers);
-  initJourneyOwner(customers);
-  if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
-  if(developmentAI)void loadDisputeTrackOwner();
-  if(developmentAI){void loadIdiqEnrollmentOwner();void loadIdiqAutoOwner();}
-  void loadOwnerBetaFeedback();
-  if(developmentAI)void loadOwnerAgreements();
-  if(developmentAI)void loadSupport(ownerSupport);
-  void loadOwnerReferrals();
-  void loadMarketing();
-  void loadServiceAccess();
-  el('ownerTotal').textContent=String(customers.length);
-  el('ownerVerified').textContent=String(customers.filter(c=>c.email_verified).length);
-  el('ownerCount').textContent=String(customers.filter(c=>c.is_owner).length);
-  el('ownerCustomers').replaceChildren();
-  if (!customers.length) {
-    const tr=document.createElement('tr'),td=document.createElement('td');
-    td.colSpan=4;td.textContent='No customer accounts found.';
-    tr.append(td);el('ownerCustomers').append(tr);
-  }
-  customers.forEach(customer=>{
-    const tr=document.createElement('tr');
-    const values=[customer.email||'No email',customer.created_at?new Date(customer.created_at).toLocaleDateString():'—',customer.email_verified?'Verified':'Unverified',customer.is_owner?'Owner':'Customer'];
-    values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
-    el('ownerCustomers').append(tr);
-  });
 }
 // Lob sandbox test is restricted to verified owners; server rechecks authorization.
 async function refreshLobTestAccess() {
@@ -2389,7 +2535,13 @@ function renderServiceGate(state){
  el('serviceGate').classList.toggle('hidden',gateActive);
  el('serviceGateTitle').textContent=state==='loading'?'Checking service access…':state==='error'?'Service access could not be verified':'Your new service previews are on hold';
  el('serviceGateText').textContent=state==='suspended'?'New service previews have been suspended by an administrator. Contact support. Billing and account settings remain available.':state==='loading'?'Checking your free preview subscription.':state==='error'?'Refresh billing to retry. No payment is required.':'Activate your free education preview in Billing to explore new service demos. No payment is required. Existing records, education, billing and support remain available.';
- document.querySelectorAll('.dash-tab').forEach(tab=>{if(gatedSections.has(tab.dataset.panel)){tab.setAttribute('aria-disabled',String(!gateActive));tab.style.opacity=gateActive?'':'0.55';}});
+ el('customerMenuAccessNote').classList.toggle('hidden',gateActive);
+ document.querySelectorAll('.dash-tab').forEach(tab=>{
+  if(gatedSections.has(tab.dataset.panel)){
+   tab.toggleAttribute('data-requires-preview',!gateActive);
+   if(gateActive)tab.removeAttribute('aria-describedby');else tab.setAttribute('aria-describedby','customerMenuAccessNote');
+  }
+ });
  if(!gateActive&&document.querySelector('.dash-panel:not(.hidden)')&&gatedSections.has(document.querySelector('.dash-panel:not(.hidden)').dataset.section))activateDashboardPanel('overview');
 }
 function resetServiceGate(){gateSeq++;renderServiceGate('loading');}
@@ -2559,6 +2711,7 @@ document.querySelectorAll('[data-support-link]').forEach(link=>link.addEventList
 }));
 
 function activateDashboardPanel(name) {
+ closeCustomerMenu();
  if((name==='ai'||name==='support'||name==='report-files'||name==='notifications')&&!developmentAI)name='overview';
  if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';resetDisputeTrackCustomer();}
  if(name!=='support')clearSupport(customerSupport);
@@ -2571,8 +2724,10 @@ function activateDashboardPanel(name) {
   document.querySelectorAll('.dash-tab').forEach(tab => {
     const active = tab.dataset.panel === name;
     tab.classList.toggle('active',active);
-    if (active) tab.setAttribute('aria-current','page');
-    else tab.removeAttribute('aria-current');
+    if (active){
+      tab.setAttribute('aria-current','page');
+      el('customerMenuCurrent').textContent=tab.dataset.panelLabel||tab.textContent.trim();
+    }else tab.removeAttribute('aria-current');
   });
   if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
   if(name==='report-files')void loadCustomerReportFiles();
@@ -2584,6 +2739,7 @@ function activateDashboardPanel(name) {
   else contractDemoResetCustomer();
   if(developmentAI&&name==='overview')void journeyLoad(false);
   else journeyResetSide(false);
+  return name;
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -2604,15 +2760,21 @@ el('betaFeedbackForm').addEventListener('submit',async e=>{
  finally{button.disabled=false;}
 });
 async function loadOwnerBetaFeedback(){
+ if(!supabase||!ownerWorkspaceVisible()||!supportSessionUser)return;
+ const gen=ownerConsoleGeneration,seq=++ownerBetaReadSequence,actor=supportSessionUser;
+ const current=()=>gen===ownerConsoleGeneration&&seq===ownerBetaReadSequence&&ownerWorkspaceVisible()&&supportSessionUser===actor;
  const status=el('ownerBetaStatus'),items=el('ownerBetaItems');
  status.textContent='Loading feedback…';items.replaceChildren();
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError||!user?.email_confirmed_at)throw Error('Verified login required.');
+  if(!current())return;
+  if(authError||!user?.email_confirmed_at||user.id!==actor)throw Error('Verified login required.');
   const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');
+  if(!current())return;
   if(ownerError||allowed!==true)throw Error('Owner access required.');
   const {data,error}=await supabase.rpc('creditpilot_owner_beta_feedback');
-  if(error)throw error;
+  if(!current())return;
+  if(error||!Array.isArray(data))throw Error('Feedback unavailable.');
   status.textContent=(data||[]).length+' recent feedback report(s).';
   for(const report of data||[]){
    const card=document.createElement('div');
@@ -2625,11 +2787,13 @@ async function loadOwnerBetaFeedback(){
    detail.textContent=report.description;
    card.append(head,info,detail);items.append(card);
   }
- }catch(err){status.textContent='Unable to load feedback: '+(err.message||'Unknown error');}
+ }catch{if(current())status.textContent='Unable to load feedback. Please verify access and try again.';}
 }
 el('ownerBetaRefresh').addEventListener('click',()=>void loadOwnerBetaFeedback());
-let referralRows=[];
 function renderOwnerReferrals(){
+ if(!ownerWorkspaceVisible()||!supportSessionUser)return;
+ const gen=ownerConsoleGeneration,seq=ownerReferralReadSequence,actor=supportSessionUser;
+ const current=()=>gen===ownerConsoleGeneration&&seq===ownerReferralReadSequence&&ownerWorkspaceVisible()&&supportSessionUser===actor;
  const rows=referralRows,items=el('ownerReferralItems'),filter=el('refPartnerFilter');
  el('refTotal').textContent=rows.length;
  for(const [id,state] of [['refNew','new'],['refContacted','contacted'],['refClosed','closed']])
@@ -2654,31 +2818,42 @@ function renderOwnerReferrals(){
  select.value=lead.status;label.append(select);card.append(label);
  const feedback=document.createElement('span');feedback.setAttribute('role','status');card.append(feedback);
  select.addEventListener('change',async()=>{
- const old=lead.status;select.disabled=true;feedback.textContent=' Saving…';
+ if(!current()||!referralRows.includes(lead))return;
+ const old=lead.status,next=select.value;if(!['new','contacted','closed'].includes(next))return;select.disabled=true;feedback.textContent=' Saving…';
  try{
  const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user?.email_confirmed_at)throw Error('Verified owner login required');
+ if(!current())return;
+ if(authError||!user?.email_confirmed_at||user.id!==actor)throw Error('Verified owner login required');
  const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');
+ if(!current())return;
  if(ownerError||allowed!==true)throw Error('Owner access required');
- const {data,error}=await supabase.rpc('creditpilot_owner_update_referral_status',{p_id:lead.id,p_status:select.value});
+ const {data,error}=await supabase.rpc('creditpilot_owner_update_referral_status',{p_id:lead.id,p_status:next});
+ if(!current())return;
  if(error)throw error;if(data!==true)throw Error('Inquiry not found');
- lead.status=select.value;renderOwnerReferrals();
- }catch(err){select.value=old;feedback.textContent=' Could not save: '+(err.message||'Try again')}
- finally{select.disabled=false}
+ lead.status=next;renderOwnerReferrals();
+ }catch{if(current()){select.value=old;feedback.textContent=' Could not save. Refresh to confirm the outcome.';}}
+ finally{if(current())select.disabled=false}
  });items.append(card)
  }
 }
 async function loadOwnerReferrals(){
+ if(!supabase||!ownerWorkspaceVisible()||!supportSessionUser)return;
+ const gen=ownerConsoleGeneration,seq=++ownerReferralReadSequence,actor=supportSessionUser;
+ const current=()=>gen===ownerConsoleGeneration&&seq===ownerReferralReadSequence&&ownerWorkspaceVisible()&&supportSessionUser===actor;
  const status=el('ownerReferralStatus');status.textContent='Loading referrals…';
+ referralRows=[];el('ownerReferralItems').replaceChildren();el('refPartnerBreakdown').replaceChildren();
+ for(const key of ['refTotal','refNew','refContacted','refClosed'])el(key).textContent='—';
  try{
- if(!supabase)throw Error('Supabase unavailable');
  const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user?.email_confirmed_at)throw Error('Verified login required');
+ if(!current())return;
+ if(authError||!user?.email_confirmed_at||user.id!==actor)throw Error('Verified login required');
  const {data:allowed,error:ownerError}=await supabase.rpc('creditpilot_is_owner');
+ if(!current())return;
  if(ownerError||allowed!==true)throw Error('Owner access required');
- const {data,error}=await supabase.rpc('creditpilot_owner_referrals');if(error)throw error;
- referralRows=data||[];renderOwnerReferrals();
- }catch(err){status.textContent='Unable to load referrals: '+(err.message||'Unknown error')}
+ const {data,error}=await supabase.rpc('creditpilot_owner_referrals');if(!current())return;
+ if(error||!Array.isArray(data))throw Error('Referrals unavailable.');
+ referralRows=data;renderOwnerReferrals();
+ }catch{if(current())status.textContent='Unable to load referrals. Please verify access and try again.';}
 }
 el('refPartnerFilter').addEventListener('change',renderOwnerReferrals);
 el('ownerReferralRefresh').addEventListener('click',()=>void loadOwnerReferrals());
@@ -2740,9 +2915,44 @@ function populateDashboard(user) {
   startPreviewNotifications();
   void checkOwnerAccess();
 }
-document.querySelectorAll('.dash-tab').forEach(tab =>
-  tab.addEventListener('click',() => activateDashboardPanel(tab.dataset.panel))
-);
+// Dashboard menu: a disclosure with native buttons, not a modal or a second authorization path.
+function customerMenuOpen(){
+ return customerDashboardVisible()&&!el('customerMenuToggle').classList.contains('hidden')&&!el('customerDashboardMenu').classList.contains('hidden');
+}
+function sizeCustomerMenu(){
+ const header=el('siteHeader').getBoundingClientRect();
+ const viewport=window.visualViewport?.height||window.innerHeight;
+ el('customerDashboardMenu').style.setProperty('--customer-menu-height',Math.max(48,Math.floor(viewport-Math.max(0,header.bottom)-18))+'px');
+}
+function toggleCustomerMenu(){
+ if(!customerDashboardVisible()||el('customerMenuToggle').classList.contains('hidden'))return;
+ if(customerMenuOpen()){closeCustomerMenu(true);return;}
+ sizeCustomerMenu();
+ el('customerDashboardMenu').classList.remove('hidden');
+ el('customerMenuToggle').setAttribute('aria-expanded','true');
+}
+function jumpToDashboardSection(tab){
+ if(!customerMenuOpen()||tab.classList.contains('hidden')||tab.disabled||!el('customerDashboardMenu').contains(tab))return;
+ const selected=activateDashboardPanel(tab.dataset.panel);
+ const panel=[...el('dashboardView').querySelectorAll('.dash-panel')].find(node=>node.dataset.section===selected&&!node.classList.contains('hidden'));
+ if(!panel)return;
+ // Account for the real sticky header height rather than assuming a fixed size on phones.
+ panel.setAttribute('tabindex','-1');
+ panel.style.scrollMarginTop=Math.ceil(el('siteHeader').getBoundingClientRect().height+12)+'px';
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+function bindCustomerMenu(){
+ const toggle=el('customerMenuToggle'),menu=el('customerDashboardMenu');
+ toggle.addEventListener('click',toggleCustomerMenu);
+ menu.querySelectorAll('.dash-tab').forEach(tab=>tab.addEventListener('click',()=>jumpToDashboardSection(tab)));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&customerMenuOpen()){event.preventDefault();closeCustomerMenu(true);}});
+ document.addEventListener('click',event=>{if(customerMenuOpen()&&!menu.contains(event.target)&&!toggle.contains(event.target))closeCustomerMenu();});
+ document.addEventListener('focusin',event=>{if(customerMenuOpen()&&!menu.contains(event.target)&&!toggle.contains(event.target))closeCustomerMenu();});
+ window.addEventListener('resize',()=>{if(customerMenuOpen())sizeCustomerMenu();});
+ window.visualViewport?.addEventListener('resize',()=>{if(customerMenuOpen())sizeCustomerMenu();});
+}
+bindCustomerMenu();
 document.querySelectorAll('[data-go]').forEach(button =>
   button.addEventListener('click',() => activateDashboardPanel(button.dataset.go))
 );
@@ -3080,7 +3290,7 @@ el('updatePasswordForm').addEventListener('submit',e => {
 });
 
 el('signOutButton').addEventListener('click',async() => {
-  ++ownerCheckSequence;
+  clearOwnerDirectory();
   el('ownerOpen').classList.add('hidden');
   if (!supabase) return;
   const {error} = await supabase.auth.signOut();
@@ -4745,6 +4955,7 @@ el('journeyOpenMail').addEventListener('click',()=>{
 if (supabase) {
   supabase.auth.onAuthStateChange((event,session) => {
     if(event==='SIGNED_IN'&&(supportSessionUser||onboardingUser)&&session?.user?.id!==(onboardingUser||supportSessionUser)){
+      clearOwnerDirectory();
       resetCompliance();resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       if(!el('portal').classList.contains('hidden')){showLogin();setTimeout(()=>void showPortal(),0);}
     }
@@ -4753,6 +4964,7 @@ if (supabase) {
       showView('updatePasswordView');
     }
     if (event === 'SIGNED_OUT') {
+      clearOwnerDirectory();
       resetCompliance();
       resetRoadmap();resetSupport();resetOnboarding();resetOwnerAgreements();resetReportFiles();resetIdiqStage();supportSessionUser=null;
       ++ownerCheckSequence;

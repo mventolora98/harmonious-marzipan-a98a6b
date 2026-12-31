@@ -23,7 +23,7 @@ function setup(){
   const node={id,value:'',textContent:'',checked:false,disabled:false,handlers:{},
    classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)},
    checkValidity:()=>true,focus(){this.focused=true;},
-   addEventListener(k,fn){this.handlers[k]=fn;},reset(){
+   setAttribute(k,v){this[k]=v;},querySelectorAll(){return [];},replaceChildren(){},append(){},addEventListener(k,fn){this.handlers[k]=fn;},reset(){
     if(id==='registerForm'){get('registerEmail').value='';get('registerPassword').value='';get('registerAgreement').checked=false;}
     if(id==='loginForm'){get('loginEmail').value='';get('loginPassword').value='';}
    }};
@@ -32,7 +32,7 @@ function setup(){
  const calls={signup:[],resend:[],signin:[],signout:[],dashboard:0};
  const noop=()=>{};
  const c=vm.createContext({
-   document:{getElementById:get},window:{scrollTo:noop},location:{origin:'https://development.example.invalid',pathname:'/'},
+   document:{getElementById:get,createElement:()=>({value:'',textContent:''})},window:{scrollTo:noop},location:{origin:'https://development.example.invalid',pathname:'/'},
    Date:{now:()=>clock},setInterval:()=>1,clearInterval:noop,configured:true,
    onboardingVersion:'test',
    resetCompliance:noop,resetRoadmap:noop,resetOnboarding:noop,resetOwnerAgreements:noop,resetReportFiles:noop,resetIdiqStage:noop,resetSupport:noop,resetServiceGate:noop,resetBilling:noop,clearMarketing:noop,
