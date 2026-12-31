@@ -1333,6 +1333,12 @@ footer {
         <div id="customerInquiryCards" class="journey-content"></div>
       </section>
       <div id="mailCustomerRows" class="ops-queue"></div>
+      <section class="journey-group" aria-labelledby="followupCustomerTitle">
+        <h4 id="followupCustomerTitle">Follow-up correspondence</h4>
+        <p class="dash-small">Read-only, owner-approved fictional samples. No physical mailing or response confirmed.</p>
+        <p id="followupCustomerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+        <div id="followupCustomerRows" class="ops-queue"></div>
+      </section>
       <p class="roadmap-note">All entries here are fictional samples. Some are linked to Lob test records; others are internal simulations. Neither means physical mail was ordered, printed, sent or delivered, a freeze was applied, an investigation was started, or a credit report was corrected.</p>
     </section>
     <div class="dashboard-panel" id="legacyMailDemo">
@@ -1623,6 +1629,12 @@ footer {
         <p id="mailLobCheckStatus" class="dash-small" role="status" aria-live="polite">Check the server connection without creating a letter.</p>
         <p id="mailOwnerStatus" class="dash-small" role="status" aria-live="polite">Choose a verified customer who has completed preview onboarding.</p>
         <div id="mailOwnerRows" class="ops-queue"></div>
+        <section class="journey-group" aria-labelledby="followupOwnerTitle">
+          <h4 id="followupOwnerTitle">Evidence-based follow-up queue</h4>
+          <p class="dash-small">Create a case-linked sample from the next-round review plan. Review it separately before simulating delivery. This queue never sends requests to Lob.</p>
+          <p id="followupOwnerStatus" class="dash-small" role="status" aria-live="polite">Select a verified preview account.</p>
+          <div id="followupOwnerRows" class="ops-queue"></div>
+        </section>
         <p class="roadmap-note"><strong>Lob test mode only.</strong> The queue saves sample template references and limited sandbox status information. The approved sample is sent to Lob using fixed fictional contact information, not customer data. While this owner page is open, linked test records are refreshed automatically (one per minute). No postage, physical mail or real USPS tracking is triggered. Before live service, confirm representative authority, required signatures, evidence, addresses and cancellation requirements.</p>
       </section>
     </div>
@@ -4132,6 +4144,7 @@ function mailOwnerControls(){
  }
 }
 function resetMailings(){
+ resetFollowupSide(true);resetFollowupSide(false);
  ++mailOwnerSeq;++mailCustomerSeq;mailOwnerReady=false;mailOwnerBusy=false;mailCustomerUser=null;mailGenerated=null;mailOwnerRowsData=[];++mailCheckSequence;mailCheckBusy=false;el('mailLobCheckStatus').textContent='Check the server connection without creating a letter.';
  const select=el('mailOwnerCustomer');select.replaceChildren(new Option('Choose a verified customer',''));
  el('mailOwnerRows').replaceChildren();el('mailCustomerRows').replaceChildren();el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';
@@ -4218,6 +4231,7 @@ async function lobPreviewRequest(action){
 async function updateMailQueue(action,quiet=false){
  const target=el('mailOwnerCustomer').value;
  if(!supabase||!phase1IsVisible()||!mailOwnerReady||mailOwnerBusy||!target)return;
+ if(!quiet&&!action)void loadFollowupQueue(true);
  const seq=++mailOwnerSeq;mailOwnerBusy=true;mailOwnerControls();
  if(!quiet)el('mailOwnerStatus').textContent=action?'Saving preview update…':'Loading sample letters…';
  let changed=false,actionMessage='',actionFailed=false;
@@ -4261,13 +4275,13 @@ async function refreshCustomerMailings(){
  const seq=++mailCustomerSeq,user=mailCustomerUser;
  const active=()=>seq===mailCustomerSeq&&user===mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
  el('mailCustomerRefresh').disabled=true;el('mailCustomerStatus').textContent='Loading your updates…';
- void refreshCustomerInquirySamples();
+ void refreshCustomerInquirySamples();void loadFollowupQueue(false);
  try{const rows=await mailingRpc({p_action:'mine'});if(!active())return;if(!Array.isArray(rows))throw Error('Invalid response');
   renderMailCards(rows,false);el('mailCustomerStatus').textContent=rows.length+' owner-approved fictional sample(s) shown (up to 100).';
  }catch{if(active()){el('mailCustomerRows').replaceChildren();el('mailCustomerStatus').textContent='Unable to load preview progress. Refresh or contact our team.';}}
  finally{if(active())el('mailCustomerRefresh').disabled=false;}
 }
-el('mailOwnerCustomer').addEventListener('change',()=>{el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];mailOwnerControls();if(el('mailOwnerCustomer').value)void updateMailQueue();else el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';});
+el('mailOwnerCustomer').addEventListener('change',()=>{resetFollowupSide(true);el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];mailOwnerControls();if(el('mailOwnerCustomer').value)void updateMailQueue();else el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';});
 el('mailOwnerRefresh').addEventListener('click',()=>void updateMailQueue());
 el('mailLobCheck').addEventListener('click',async()=>{
  if(!phase1IsVisible()||!mailOwnerReady||mailOwnerBusy||mailCheckBusy)return;
@@ -4956,7 +4970,7 @@ function journeyResultSummary(rows){
  }
  return counts;
 }
-function journeyFollowupDraft(result,reviewed){
+function journeyFollowupDraft(result,reviewed,stored=false){
  if(reviewed!==true||!result||!Object.hasOwn(journeyResultFixtures,result.id)||result.state!=='unchanged')return null;
  const f=journeyResultFixtures[result.id],snap=journeyResultSnapshot(result.id,'sample_unchanged');
  const expected=journeyCompareResult(result.id,snap.before,snap.after,snap.response);
@@ -4964,7 +4978,7 @@ function journeyFollowupDraft(result,reviewed){
  return ['FICTIONAL FOLLOW-UP TRAINING DRAFT — NOT FOR MAILING','Recipient: Experian (fictional sample only)','Subject: Follow-up on '+f.name+' — '+f.field,'',
   'The original fictional report lists '+f.original+' for '+f.period+'. The simulated investigation response and comparable December 10 sample still list '+result.followup+'.','New sample evidence reviewed: '+f.evidence,'',
   'Please review the specific historical field identified above against the additional documentation and provide the investigation results. Correct the field if it is inaccurate or incomplete.','',
-  'No actual consumer, dispute, documentation, or mailing address is included. This draft is not approved, stored, submitted, or mailed.'].join('\n');
+  stored?'No actual consumer, dispute, documentation, or mailing address is included. Only a fictional template reference is stored. All milestones are simulated; no actual letter is mailed.':'No actual consumer, dispute, documentation, or mailing address is included. This draft is not approved, stored, submitted, or mailed.'].join('\n');
 }
 function journeyResultsTestBench(){
  const rows=[['sample_matches','Corrected field'],['sample_deleted','Explicit deletion'],['sample_unchanged','Unchanged field'],['sample_unavailable','No follow-up report'],['sample_missing_entry','Missing entry without confirmation'],['sample_changed','Changed to another value']];
@@ -4977,6 +4991,67 @@ const journeyRoundFacts=Object.freeze({
  'DEMO-2077':Object.freeze({field:'September payment history',baseline:'30 days late',matching:'Current',evidence:'Payment posting records, due date, applicable terms, and any updated reporting records.'}),
  'DEMO-4055':Object.freeze({field:'Account status',baseline:'Open',matching:'Closed',evidence:'Closure confirmation, effective date, and a newer reporting record.'})
 });
+// A separate, case-linked ledger. No provider HTTP requests, report pulls or actual mailing.
+const followupLabels=Object.freeze({draft:'Draft — awaiting review',approved:'Approved sample',queued:'Simulated queued',in_transit:'Simulated in transit',delivered:'Simulated delivered',cancelled:'Cancelled sample'});
+const followupNext=Object.freeze({draft:['approve','Approve sample'],approved:['queue','Simulate queue'],queued:['transit','Simulate in transit'],in_transit:['deliver','Simulate delivery']});
+const followupUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const followupSeq={owner:0,customer:0},followupBusy={owner:false,customer:false};
+function followupPrefix(owner){return owner?'followupOwner':'followupCustomer';}
+function resetFollowupSide(owner){
+ const key=owner?'owner':'customer',prefix=followupPrefix(owner);++followupSeq[key];followupBusy[key]=false;
+ el(prefix+'Rows').replaceChildren();el(prefix+'Status').textContent=owner?'Select a verified preview account.':'Not loaded.';
+}
+function followupTarget(owner){return owner?el('mailOwnerCustomer').value:mailCustomerUser;}
+function followupVisible(owner){return developmentAI&&(owner?mailOwnerReady&&phase1IsVisible():!!mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden'));}
+function followupValidate(data,owner){
+ if(data?.version!=='followup-mail-v1'||!Array.isArray(data.rows)||data.rows.length>100)return null;
+ const seen=new Set();
+ for(const r of data.rows){
+  if(!r||!followupUuid(r.case_id)||seen.has(r.case_id)||!Object.hasOwn(journeyResultFixtures,r.finding_id)||r.template_version!=='followup-sample-v1'||r.recipient!=='experian'||!Object.hasOwn(followupLabels,r.status)||(!owner&&(r.status==='draft'||!r.approved_at)))return null;
+  seen.add(r.case_id);
+ }
+ return data.rows;
+}
+async function followupRpc(args,owner){
+ const {data,error}=await supabase.rpc('creditpilot_preview_followup_mail',args);
+ const rows=followupValidate(data,owner);if(error||!rows)throw Error('Follow-up preview unavailable');return rows;
+}
+function followupRender(rows,owner,active){
+ const root=el(followupPrefix(owner)+'Rows');root.replaceChildren();
+ for(const row of rows){
+  const card=journeyNode('article',null,'roadmap-phase'),result=journeyStoredResult(row.finding_id,'closed','sample_unchanged');
+  card.append(journeyNode('h4','Follow-up · '+journeyResultFixtures[row.finding_id].name+' · Experian'),journeyNode('span',followupLabels[row.status],'roadmap-stage'));
+  const details=journeyNode('details',null),summary=journeyNode('summary','Review exact fictional sample (v1)'),pre=journeyNode('pre',journeyFollowupDraft(result,true,true));
+  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:12px;background:#f5f8fd;border-radius:8px';details.append(summary,pre);card.append(details);
+  const history=journeyNode('ul',null);
+  for(const [key,label] of [['created_at','Draft saved'],['approved_at','Sample approved'],['queued_at','Simulated queue'],['in_transit_at','Simulated transit'],['delivered_at','Simulated delivery'],['cancelled_at','Sample cancelled']])if(row[key])history.append(journeyNode('li',label+' — '+mailTime(row[key])));
+  card.append(history);
+  if(owner&&Object.hasOwn(followupNext,row.status)){
+   const [action,label]=followupNext[row.status],controls=journeyNode('div',null,'roadmap-owner-tools');
+   const button=journeyNode('button',label,'button outline');button.type='button';let check=null;
+   if(action==='approve'){const consent=journeyNode('label',null,'dash-small');check=journeyNode('input',null);check.type='checkbox';consent.append(check,journeyNode('span',' I reviewed this exact fictional draft and the additional sample evidence.'));card.append(consent);button.disabled=true;check.addEventListener('change',()=>{button.disabled=!check.checked;});}
+   const run=(next,reviewed=false)=>{if(active()&&!followupBusy.owner)void loadFollowupQueue(true,{p_action:next,p_case_id:row.case_id,p_evidence_reviewed:reviewed});};
+   button.addEventListener('click',()=>{if(action!=='approve'||check?.checked)run(action,action==='approve');});controls.append(button);
+   const cancel=journeyNode('button','Cancel sample','button outline');cancel.type='button';cancel.addEventListener('click',()=>run('cancel'));controls.append(cancel);card.append(controls);
+  }
+  root.append(card);
+ }
+ if(!rows.length)root.append(journeyNode('p',owner?'No saved case-linked follow-up samples.':'No approved follow-up samples yet.','dash-small'));
+}
+async function loadFollowupQueue(owner,action=null){
+ const key=owner?'owner':'customer',prefix=followupPrefix(owner),target=followupTarget(owner);
+ if(!supabase||!target||!followupVisible(owner)||followupBusy[key]||(!owner&&action))return;
+ const seq=++followupSeq[key];followupBusy[key]=true;
+ const active=()=>seq===followupSeq[key]&&target===followupTarget(owner)&&followupVisible(owner);
+ el(prefix+'Rows').replaceChildren();el(prefix+'Status').textContent=action?'Saving simulated update…':'Loading follow-up samples…';
+ try{
+  const args=owner?(action?{...action,p_customer_id:target}:{p_action:'owner_list',p_customer_id:target}):{p_action:'mine'};
+  const rows=await followupRpc(args,owner);if(!active())return;
+  followupRender(rows,owner,active);el(prefix+'Status').textContent=rows.length+' fictional follow-up sample(s).'+(action?' Simulated update saved. No mail sent.':'');
+ }catch{if(active())el(prefix+'Status').textContent='Follow-up preview unavailable. Confirm access and refresh; do not assume an update succeeded.';}
+ finally{if(seq===followupSeq[key])followupBusy[key]=false;}
+}
+
 function journeyRoundPlan(data,rows){
  // The stored statuses and provider-independent fictional outcomes are the only inputs.
  // No actual bureau response, live report, identity, or date-based authorization is inferred.
@@ -5001,7 +5076,7 @@ function journeyRoundPlan(data,rows){
    if(record&&record.outcome!=null)return null;
    next=hasCase?'first_round':state.status==='not_opened'?'not_started':'unavailable';
   }
-  result.push({id,field:f.field,baseline:f.baseline,comparison:f.matching,followup,next,evidence:next==='evidence'?f.evidence:null,result:hasCase?journeyStoredResult(id,state.status,record.outcome):null});
+  result.push({id,caseId:followupUuid(record?.id)?record.id:null,field:f.field,baseline:f.baseline,comparison:f.matching,followup,next,evidence:next==='evidence'?f.evidence:null,result:hasCase?journeyStoredResult(id,state.status,record.outcome):null});
  }
  return result;
 }
@@ -5023,21 +5098,40 @@ function journeyShowRound(plan){
   detail.append(journeyNode('h4',disputeTrackFindings[x.id].name+' · '+x.field),journeyNode('span',journeyRoundLabels[x.next],'journey-row-status '+(x.next==='complete'?'recorded':x.next==='evidence'?'attention':'')),journeyNode('p','Original Experian sample: '+x.baseline+' · Comparison sample: '+x.comparison,'dash-small'),journeyNode('p','Simulated follow-up: '+(x.followup??'Not available'),'dash-small'));
   if(x.next==='evidence'){
    detail.append(journeyNode('p','Next review: '+x.evidence+' Wait for the result, verify that the specific error still exists, and evaluate relevant supporting evidence before considering another dispute. A repeated difference alone is not enough.','dash-small'));
-   // Explicit review of additional FICTIONAL evidence; this never saves or sends anything.
+   // Explicit evidence review before preview; saving requires a second explicit action.
    const evidence=journeyResultFixtures[x.id].evidence;
    detail.append(journeyNode('p','Additional fictional evidence: '+evidence,'dash-small'));
    const label=journeyNode('label',null,'dash-small'),check=journeyNode('input',null);check.type='checkbox';
    label.append(check,journeyNode('span',' I reviewed the additional fictional evidence.'));
    const btn=journeyNode('button','Preview follow-up sample','button outline');btn.type='button';btn.disabled=true;btn.journeyEvidenceCheck=check;
-   const output=journeyNode('div',null);check.addEventListener('change',()=>{output.replaceChildren();btn.disabled=journeyBusy.owner||!check.checked;});
-   const target=el('journeyOwnerCustomer').value,seq=journeySeq.owner;
+   const output=journeyNode('div',null),target=el('journeyOwnerCustomer').value,seq=journeySeq.owner;
+   const active=()=>developmentAI&&journeyVisible(true)&&!journeyBusy.owner&&journeySeq.owner===seq&&el('journeyOwnerCustomer').value===target;
+   let save=null,previewed=false;
+   if(followupUuid(x.caseId)&&journeyAccounts.get(target)?.is_owner===false){
+    save=journeyNode('button','Save fictional follow-up draft','button outline');save.type='button';save.disabled=true;save.journeyEvidenceCheck=check;save.journeyNeedsPreview=true;
+    save.addEventListener('click',async()=>{
+     if(!active()||!check.checked||!previewed||save.journeySaving||save.journeySaved)return;
+     save.journeySaving=true;save.disabled=true;btn.disabled=true;check.disabled=true;
+     const status=journeyNode('p','Saving case-linked sample…','dash-small');status.setAttribute('role','status');output.append(status);
+     try{
+      const rows=await followupRpc({p_action:'create',p_customer_id:target,p_case_id:x.caseId,p_evidence_reviewed:true},true);
+      if(!active())return;
+      const row=rows.find(r=>r.case_id===x.caseId&&r.finding_id===x.id);
+      if(!row)throw Error('Sample not confirmed');
+      save.journeySaved=true;status.textContent='Case-linked sample saved or already present ('+followupLabels[row.status]+'). Open Manage selected correspondence for review. No letter sent.';
+      if(el('mailOwnerCustomer').value===target&&!followupBusy.owner)void loadFollowupQueue(true);
+     }catch{if(active()){status.textContent='Could not confirm the saved sample. Refresh the correspondence queue before trying again.';save.journeySaved=true;}}
+     finally{if(active()){save.journeySaving=false;check.disabled=false;btn.disabled=!check.checked;save.disabled=save.journeySaved||!check.checked||!previewed;}}
+    });
+   }
+   check.addEventListener('change',()=>{output.replaceChildren();previewed=false;btn.disabled=journeyBusy.owner||!check.checked;if(save){save.journeyNeedsPreview=true;save.disabled=true;}});
    btn.addEventListener('click',()=>{
     output.replaceChildren();
     if(!developmentAI||!journeyVisible(true)||journeyBusy.owner||journeySeq.owner!==seq||el('journeyOwnerCustomer').value!==target||!check.checked)return;
     const letter=journeyFollowupDraft(x.result,check.checked);if(!letter)return;
-    const pre=journeyNode('pre',letter);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#304664;background:#f5f8fd;padding:12px;border-radius:8px';output.append(pre);
+    const pre=journeyNode('pre',letter);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#304664;background:#f5f8fd;padding:12px;border-radius:8px';output.append(pre);previewed=true;if(save){save.journeyNeedsPreview=false;save.disabled=!!(save.journeySaving||save.journeySaved);}
    });
-   detail.append(label,btn,output);
+   detail.append(label,btn,output);if(save)detail.append(save);
   }
   else if(x.next==='complete')detail.append(journeyNode('p','No further review is proposed for this sample finding. This is not confirmation of an actual correction.','dash-small'));
   else if(x.next==='awaiting_report')detail.append(journeyNode('p','Wait for an authorized updated report. Do not assume deletion, correction, or an unchanged item.','dash-small'));
@@ -5081,7 +5175,7 @@ function journeyControls(owner){
   el('journeyOwnerCustomer').disabled=busy||!journeyAccounts.size;
   for(const id of ['journeyOpenReport','journeyOpenCases'])el(id).disabled=busy||!r||!target;
   el('journeyOpenMail').disabled=busy||!r||!target||journeyAccounts.get(target)?.is_owner!==false;
-  for(const b of el(prefix+'Content').querySelectorAll('button'))b.disabled=busy||!r||!!(b.journeyEvidenceCheck&&!b.journeyEvidenceCheck.checked);
+  for(const b of el(prefix+'Content').querySelectorAll('button'))b.disabled=busy||!r||!!(b.journeyEvidenceCheck&&!b.journeyEvidenceCheck.checked)||!!b.journeyNeedsPreview||!!b.journeySaving||!!b.journeySaved;
  }
 }
 // Response-driven planning only. Calendar windows never authorize disputes or set a second-round date.
@@ -5254,7 +5348,7 @@ el('journeyOpenReport').addEventListener('click',()=>{
 el('journeyOpenCases').addEventListener('click',()=>{if(!journeyRecords.owner||!journeyVisible(true))return;el('disputeTrackOwner').scrollIntoView({block:'start',behavior:'smooth'});});
 el('journeyOpenMail').addEventListener('click',()=>{
  const target=el('journeyOwnerCustomer').value;if(!journeyRecords.owner||!journeyVisible(true)||mailOwnerBusy||!Array.from(el('mailOwnerCustomer').options).some(o=>o.value===target))return;
- el('mailOwnerCustomer').value=target;el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];clearPhase1Draft();void updateMailQueue();el('ownerRoadmap').scrollIntoView({block:'start',behavior:'smooth'});
+ resetFollowupSide(true);el('mailOwnerCustomer').value=target;el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];clearPhase1Draft();void updateMailQueue();el('ownerRoadmap').scrollIntoView({block:'start',behavior:'smooth'});
 });
 
 if (supabase) {
