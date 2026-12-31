@@ -344,9 +344,35 @@ footer {
 .dash-head { display:flex;justify-content:space-between;align-items:center;gap:20px;margin:26px 0;flex-wrap:wrap; }
 .dash-head h2 { margin:10px 0;font-size:clamp(27px,4vw,38px); }
 .dash-head p { color:var(--muted);overflow-wrap:anywhere; }
-.dash-tabs { display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px;border-bottom:1px solid #dbe6f5; }
-.dash-tab { flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-weight:700;padding:12px 15px;border-radius:9px;cursor:pointer;font-size:14px; }
-.dash-tab.active,.dash-tab:hover { background:#e5efff;color:var(--navy); }
+/* Customer disclosure navigation shares the existing sticky header and existing section buttons. */
+#siteHeader .nav{position:relative}
+#siteHeader.customer-menu-active #portalLink{display:none}
+.customer-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 14px;border:1px solid #a8c4eb;border-radius:11px;background:#fff;color:#123b70;font:700 14px Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.customer-menu-toggle:hover,.customer-menu-toggle[aria-expanded="true"]{background:#eaf2ff;border-color:#2479f2}
+.customer-menu-icon{display:flex;flex-direction:column;justify-content:center;gap:4px;width:19px}
+.customer-menu-icon span{height:2px;background:currentColor;border-radius:2px}
+.customer-menu-toggle[aria-expanded="true"] .customer-menu-icon span:first-child{transform:translateY(6px) rotate(45deg)}
+.customer-menu-toggle[aria-expanded="true"] .customer-menu-icon span:nth-child(2){opacity:0}
+.customer-menu-toggle[aria-expanded="true"] .customer-menu-icon span:last-child{transform:translateY(-6px) rotate(-45deg)}
+.dash-tabs{position:absolute;top:calc(100% + 6px);right:0;z-index:12;display:flex;flex-direction:column;gap:3px;width:min(350px,100%);max-height:calc(100vh - 110px);max-height:var(--customer-menu-height,calc(100dvh - 110px));overflow-y:auto;overscroll-behavior:contain;padding:10px;background:#fff;border:1px solid #d7e4f3;border-radius:14px;box-shadow:0 16px 44px #102c552e}
+.customer-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px 12px;border-bottom:1px solid #e4ebf5;font-size:12px;font-weight:700;color:var(--muted)}
+.customer-menu-current{color:#155dc0;text-align:right;overflow-wrap:anywhere}
+.customer-menu-access{font-size:12px;line-height:1.45;color:#536580;margin:5px 10px}
+.dash-tab{display:block;flex:0 0 auto;text-align:left;border:0;background:transparent;color:var(--muted);font-weight:700;padding:12px 14px;min-height:44px;border-radius:9px;cursor:pointer;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.dash-tab.active,.dash-tab:hover{background:#e5efff;color:var(--navy)}
+.dash-tab.active{box-shadow:inset 3px 0 #2479f2}
+.dash-tab[data-requires-preview]::after{content:"Preview access required";display:block;color:#65748a;font-size:11px;font-weight:400;margin-top:3px}
+.customer-menu-toggle:focus-visible,.dash-tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#dashboardView .dash-panel:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:720px){
+ #siteHeader.customer-menu-active .nav{gap:8px}
+ #siteHeader.customer-menu-active .logo{font-size:clamp(14px,4vw,20px);line-height:1.2}
+ #siteHeader.customer-menu-active .logo img{width:36px!important;height:36px!important;margin-right:4px!important}
+ #siteHeader.customer-menu-active .links{gap:8px}
+ .customer-menu-toggle{padding:10px;gap:6px}
+}
+@media(max-width:360px){#siteHeader.customer-menu-active .logo img{width:30px!important;height:30px!important}.customer-menu-toggle{padding:9px}.customer-menu-toggle>span:last-child{display:none}}
+
 .notify-badge { display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#1762c8;color:white;font-size:12px;font-weight:800;vertical-align:middle; }
 .notify-row { border:1px solid #dbe6f5;border-radius:14px;padding:18px;display:grid;gap:10px;background:white; }
 .notify-row.unread { border-left:4px solid #2479f2;background:#f7faff; }
@@ -630,7 +656,7 @@ footer {
 
 <body>
 
-<header>
+<header id="siteHeader">
   <div class="wrap nav">
     <a class="logo" href="#top" id="homeLink">
       <img src="creditpilot-logo.webp" alt="CreditPilot AI logo" style="width:52px;height:52px;object-fit:contain;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">CreditPilot <span>AI</span>
@@ -643,7 +669,21 @@ footer {
       <a class="button outline" href="#portal" id="portalLink">
         Client Portal
       </a>
+      <button type="button" id="customerMenuToggle" class="customer-menu-toggle hidden" aria-label="Dashboard menu" aria-expanded="false" aria-controls="customerDashboardMenu"><span class="customer-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>Menu</span></button>
     </nav>
+  <nav id="customerDashboardMenu" class="dash-tabs hidden" aria-label="Customer dashboard sections">
+    <div class="customer-menu-heading"><span>Dashboard sections</span><span id="customerMenuCurrent" class="customer-menu-current">Overview</span></div>
+    <p id="customerMenuAccessNote" class="customer-menu-access hidden">Sections marked “Preview access required” open Billing to manage access.</p>
+    <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
+    <button type="button" class="dash-tab hidden" id="previewNotificationsTab" data-panel="notifications" data-panel-label="Notifications">Notifications<span id="previewNotificationsBadge" class="notify-badge hidden" aria-hidden="true"></span></button>
+    <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button><button type="button" class="dash-tab hidden" data-report-preview data-panel="report-files">My Report Files</button>
+    <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
+    <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
+    <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
+    <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
+    <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
+    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button class="dash-tab hidden" data-support-preview type="button" data-panel="support">Help &amp; Support</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
+  </nav>
   </div>
 </header>
 
@@ -1014,17 +1054,7 @@ footer {
     <div class="owner-actions"><button class="button outline hidden" id="ownerOpen" type="button">Owner Console</button><button class="button outline" id="signOutButton" type="button">Sign Out</button></div>
   </div>
   <div class="dashboard-panel hidden" id="serviceGate" role="status" aria-live="polite"><div class="demo-tag">FREE PREVIEW — NO PAYMENT REQUIRED</div><h3 id="serviceGateTitle">Checking service access…</h3><p id="serviceGateText">Billing and account settings remain available.</p><button type="button" class="button" id="serviceGateBilling">Open Billing &amp; Subscription</button> <a class="button outline" href="mailto:support@mycreditpilotai.com">Contact support</a></div>
-  <nav class="dash-tabs" aria-label="Customer dashboard sections">
-    <button type="button" class="dash-tab active" data-panel="overview" aria-current="page">Overview</button>
-    <button type="button" class="dash-tab hidden" id="previewNotificationsTab" data-panel="notifications">Notifications<span id="previewNotificationsBadge" class="notify-badge hidden" aria-hidden="true"></span></button>
-    <button type="button" class="dash-tab" data-panel="reports">Credit Reports</button><button type="button" class="dash-tab hidden" data-report-preview data-panel="report-files">My Report Files</button>
-    <button type="button" class="dash-tab hidden" id="aiDashboardTab" data-panel="ai">AI Analysis</button>
-    <button type="button" class="dash-tab" data-panel="disputes">Dispute Center</button>
-    <button type="button" class="dash-tab" data-panel="documents">Document Center</button>
-    <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
-    <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
-    <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button class="dash-tab hidden" data-support-preview type="button" data-panel="support">Help &amp; Support</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
-  </nav>
+
   <div class="dash-panel" data-section="overview">
     <div class="dash-banner"><span class="dash-pill">Preview account</span><h3>Your credit journey starts with understanding.</h3><p>Explore educational resources and see how future CreditPilot AI tools will be organized.</p></div>
     <div class="dashboard-grid">
@@ -1890,7 +1920,22 @@ const clearMsg = () => {
   el('message').textContent = '';
 };
 
+// Keep the disclosure out of login, onboarding, the owner console, and home.
+function customerDashboardVisible(){
+ return !el('portal').classList.contains('hidden')&&!el('dashboardView').classList.contains('hidden');
+}
+function closeCustomerMenu(restoreFocus=false){
+ const toggle=el('customerMenuToggle'),menu=el('customerDashboardMenu');
+ menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');
+ if(restoreFocus&&customerDashboardVisible())toggle.focus();
+}
+function setCustomerNavigationActive(active){
+ closeCustomerMenu();
+ el('siteHeader').classList.toggle('customer-menu-active',active);
+ el('customerMenuToggle').classList.toggle('hidden',!active);
+}
 function showView(id) {
+  setCustomerNavigationActive(false);
   clearOwnerDirectory();
   if(id!=='loginView')el('passwordResetSuccess').classList.add('hidden');
   if(id!=='verificationView')leaveVerification();
@@ -1905,11 +1950,13 @@ function showView(id) {
   views.forEach(v =>
     el(v).classList.toggle('hidden', v !== id)
   );
+  setCustomerNavigationActive(id==='dashboardView');
   clearMsg();
   window.scrollTo(0,0);
 }
 
 function showHome() {
+  setCustomerNavigationActive(false);
   clearOwnerDirectory();
   el('passwordResetSuccess').classList.add('hidden');
   leaveVerification();
@@ -2487,7 +2534,13 @@ function renderServiceGate(state){
  el('serviceGate').classList.toggle('hidden',gateActive);
  el('serviceGateTitle').textContent=state==='loading'?'Checking service access…':state==='error'?'Service access could not be verified':'Your new service previews are on hold';
  el('serviceGateText').textContent=state==='suspended'?'New service previews have been suspended by an administrator. Contact support. Billing and account settings remain available.':state==='loading'?'Checking your free preview subscription.':state==='error'?'Refresh billing to retry. No payment is required.':'Activate your free education preview in Billing to explore new service demos. No payment is required. Existing records, education, billing and support remain available.';
- document.querySelectorAll('.dash-tab').forEach(tab=>{if(gatedSections.has(tab.dataset.panel)){tab.setAttribute('aria-disabled',String(!gateActive));tab.style.opacity=gateActive?'':'0.55';}});
+ el('customerMenuAccessNote').classList.toggle('hidden',gateActive);
+ document.querySelectorAll('.dash-tab').forEach(tab=>{
+  if(gatedSections.has(tab.dataset.panel)){
+   tab.toggleAttribute('data-requires-preview',!gateActive);
+   if(gateActive)tab.removeAttribute('aria-describedby');else tab.setAttribute('aria-describedby','customerMenuAccessNote');
+  }
+ });
  if(!gateActive&&document.querySelector('.dash-panel:not(.hidden)')&&gatedSections.has(document.querySelector('.dash-panel:not(.hidden)').dataset.section))activateDashboardPanel('overview');
 }
 function resetServiceGate(){gateSeq++;renderServiceGate('loading');}
@@ -2657,6 +2710,7 @@ document.querySelectorAll('[data-support-link]').forEach(link=>link.addEventList
 }));
 
 function activateDashboardPanel(name) {
+ closeCustomerMenu();
  if((name==='ai'||name==='support'||name==='report-files'||name==='notifications')&&!developmentAI)name='overview';
  if(name!=='report-files'){reportCustomerSeq++;el('reportCustomerList').replaceChildren();el('reportCustomerStatus').textContent='';resetDisputeTrackCustomer();}
  if(name!=='support')clearSupport(customerSupport);
@@ -2669,8 +2723,10 @@ function activateDashboardPanel(name) {
   document.querySelectorAll('.dash-tab').forEach(tab => {
     const active = tab.dataset.panel === name;
     tab.classList.toggle('active',active);
-    if (active) tab.setAttribute('aria-current','page');
-    else tab.removeAttribute('aria-current');
+    if (active){
+      tab.setAttribute('aria-current','page');
+      el('customerMenuCurrent').textContent=tab.dataset.panelLabel||tab.textContent.trim();
+    }else tab.removeAttribute('aria-current');
   });
   if(name==='support'&&!customerSupport.ready&&!customerSupport.busy)void loadSupport(customerSupport);
   if(name==='report-files')void loadCustomerReportFiles();
@@ -2682,6 +2738,7 @@ function activateDashboardPanel(name) {
   else contractDemoResetCustomer();
   if(developmentAI&&name==='overview')void journeyLoad(false);
   else journeyResetSide(false);
+  return name;
 }
 el('betaFeedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -2857,9 +2914,44 @@ function populateDashboard(user) {
   startPreviewNotifications();
   void checkOwnerAccess();
 }
-document.querySelectorAll('.dash-tab').forEach(tab =>
-  tab.addEventListener('click',() => activateDashboardPanel(tab.dataset.panel))
-);
+// Dashboard menu: a disclosure with native buttons, not a modal or a second authorization path.
+function customerMenuOpen(){
+ return customerDashboardVisible()&&!el('customerMenuToggle').classList.contains('hidden')&&!el('customerDashboardMenu').classList.contains('hidden');
+}
+function sizeCustomerMenu(){
+ const header=el('siteHeader').getBoundingClientRect();
+ const viewport=window.visualViewport?.height||window.innerHeight;
+ el('customerDashboardMenu').style.setProperty('--customer-menu-height',Math.max(48,Math.floor(viewport-Math.max(0,header.bottom)-18))+'px');
+}
+function toggleCustomerMenu(){
+ if(!customerDashboardVisible()||el('customerMenuToggle').classList.contains('hidden'))return;
+ if(customerMenuOpen()){closeCustomerMenu(true);return;}
+ sizeCustomerMenu();
+ el('customerDashboardMenu').classList.remove('hidden');
+ el('customerMenuToggle').setAttribute('aria-expanded','true');
+}
+function jumpToDashboardSection(tab){
+ if(!customerMenuOpen()||tab.classList.contains('hidden')||tab.disabled||!el('customerDashboardMenu').contains(tab))return;
+ const selected=activateDashboardPanel(tab.dataset.panel);
+ const panel=[...el('dashboardView').querySelectorAll('.dash-panel')].find(node=>node.dataset.section===selected&&!node.classList.contains('hidden'));
+ if(!panel)return;
+ // Account for the real sticky header height rather than assuming a fixed size on phones.
+ panel.setAttribute('tabindex','-1');
+ panel.style.scrollMarginTop=Math.ceil(el('siteHeader').getBoundingClientRect().height+12)+'px';
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+function bindCustomerMenu(){
+ const toggle=el('customerMenuToggle'),menu=el('customerDashboardMenu');
+ toggle.addEventListener('click',toggleCustomerMenu);
+ menu.querySelectorAll('.dash-tab').forEach(tab=>tab.addEventListener('click',()=>jumpToDashboardSection(tab)));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&customerMenuOpen()){event.preventDefault();closeCustomerMenu(true);}});
+ document.addEventListener('click',event=>{if(customerMenuOpen()&&!menu.contains(event.target)&&!toggle.contains(event.target))closeCustomerMenu();});
+ document.addEventListener('focusin',event=>{if(customerMenuOpen()&&!menu.contains(event.target)&&!toggle.contains(event.target))closeCustomerMenu();});
+ window.addEventListener('resize',()=>{if(customerMenuOpen())sizeCustomerMenu();});
+ window.visualViewport?.addEventListener('resize',()=>{if(customerMenuOpen())sizeCustomerMenu();});
+}
+bindCustomerMenu();
 document.querySelectorAll('[data-go]').forEach(button =>
   button.addEventListener('click',() => activateDashboardPanel(button.dataset.go))
 );
