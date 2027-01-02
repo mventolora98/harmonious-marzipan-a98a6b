@@ -346,7 +346,7 @@ footer {
 .dash-head p { color:var(--muted);overflow-wrap:anywhere; }
 /* Customer disclosure navigation shares the existing sticky header and existing section buttons. */
 #siteHeader .nav{position:relative}
-#siteHeader.customer-menu-active #portalLink{display:none}
+#siteHeader.customer-menu-active #portalLink,#siteHeader.owner-menu-active #portalLink,#siteHeader.owner-menu-active .links [data-home]{display:none}
 .customer-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 14px;border:1px solid #a8c4eb;border-radius:11px;background:#fff;color:#123b70;font:700 14px Arial,sans-serif;cursor:pointer;white-space:nowrap}
 .customer-menu-toggle:hover,.customer-menu-toggle[aria-expanded="true"]{background:#eaf2ff;border-color:#2479f2}
 .customer-menu-icon{display:flex;flex-direction:column;justify-content:center;gap:4px;width:19px}
@@ -373,6 +373,11 @@ footer {
 }
 @media(max-width:360px){#siteHeader.customer-menu-active .logo img{width:30px!important;height:30px!important}.customer-menu-toggle{padding:9px}.customer-menu-toggle>span:last-child{display:none}}
 
+.owner-menu-item{display:block;flex:0 0 auto;text-align:left;border:0;background:transparent;color:var(--muted);font-weight:700;padding:12px 14px;min-height:44px;border-radius:9px;cursor:pointer;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.owner-menu-item:hover{background:#e5efff;color:var(--navy)}
+.owner-menu-item:focus-visible,#ownerView [tabindex="-1"]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:720px){#siteHeader.owner-menu-active .nav{gap:8px}#siteHeader.owner-menu-active .logo{font-size:clamp(14px,4vw,20px);line-height:1.2}#siteHeader.owner-menu-active .logo img{width:36px!important;height:36px!important;margin-right:4px!important}#siteHeader.owner-menu-active .links{gap:8px}}
+@media(max-width:360px){#siteHeader.owner-menu-active .logo img{width:30px!important;height:30px!important}}
 .notify-badge { display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#1762c8;color:white;font-size:12px;font-weight:800;vertical-align:middle; }
 .notify-row { border:1px solid #dbe6f5;border-radius:14px;padding:18px;display:grid;gap:10px;background:white; }
 .notify-row.unread { border-left:4px solid #2479f2;background:#f7faff; }
@@ -663,6 +668,7 @@ footer {
         Client Portal
       </a>
       <button type="button" id="customerMenuToggle" class="customer-menu-toggle hidden" aria-label="Dashboard menu" aria-expanded="false" aria-controls="customerDashboardMenu"><span class="customer-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>Menu</span></button>
+      <button type="button" id="ownerMenuToggle" class="customer-menu-toggle hidden" aria-label="Owner Console menu" aria-expanded="false" aria-controls="ownerConsoleMenu"><span class="customer-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>Menu</span></button>
     </nav>
   <nav id="customerDashboardMenu" class="dash-tabs hidden" aria-label="Customer dashboard sections">
     <div class="customer-menu-heading"><span>Dashboard sections</span><span id="customerMenuCurrent" class="customer-menu-current">Overview</span></div>
@@ -676,6 +682,34 @@ footer {
     <button type="button" class="dash-tab" data-panel="mailing">Mailing Center</button>
     <button type="button" class="dash-tab" data-panel="education">Credit Education</button>
     <button type="button" class="dash-tab" data-panel="billing">Billing &amp; Subscription</button><button class="dash-tab hidden" data-support-preview type="button" data-panel="support">Help &amp; Support</button><button type="button" class="dash-tab" data-panel="settings">Account Settings</button><button class="dash-tab" type="button" data-panel="beta">Beta Feedback</button>
+  </nav>
+  <nav id="ownerConsoleMenu" class="dash-tabs hidden" aria-label="Owner Console sections">
+    <div class="customer-menu-heading">Owner Console sections</div>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerOverview">Overview</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerOperations">Operations Dashboard</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerCompliance">Compliance Center</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="contractDemoOwner">Enrollment Records</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="journeyOwner">Managed Service Journey</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerRoadmap">First 30 Days Roadmap</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="mailOwnerPanel">Mailing &amp; Correspondence</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerReportFiles">Customer Credit Reports</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="disputeTrackOwner">Dispute Cases</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="idiqStagePanel">IdentityIQ Connection</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="idiqStageRunPanel">IdentityIQ Staging Enrollment</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="idiqStageReportPanel">IdentityIQ Test Report</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="idiqStageMfePanel">IdentityIQ Report Viewer</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="idiqAutoOwner">IdentityIQ Auto Matching</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="idiqEnrollmentOwner">IdentityIQ Enrollment Review</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerAcknowledgements">Document Acknowledgements</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerSupportPanel">Support Center</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerAccessPanel">Service Access Management</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerBetaPanel">Beta Feedback</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerReferralPanel">Realtor Referrals</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerMarketingPanel">Marketing &amp; Leads</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerDirectoryPanel">Customer Directory</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerMercuryPanel">Mercury Banking</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerSecurityPanel">Security Diagnostics</button>
+    <button type="button" class="owner-menu-item" id="ownerMenuBack">Customer Dashboard</button>
   </nav>
   </div>
 </header>
@@ -1450,7 +1484,7 @@ footer {
 
 <div class="dashboard hidden" id="ownerView">
   <div class="demo-tag">OWNER CONSOLE — DEVELOPMENT ONLY. Credit services remain disabled.</div>
-  <div class="dash-head"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
+  <div class="dash-head" id="ownerOverview"><div><div class="eyebrow">Restricted workspace</div><h2>CreditPilot AI Owner Console</h2><p>Authorized owner access only. Customer access is restricted to account metadata, preview records and authorized fictional report assignments.</p></div><button type="button" class="button outline" id="ownerBack">Customer Dashboard</button></div>
 
   <section class="dashboard-panel hidden" data-report-preview id="contractDemoOwner" aria-labelledby="contractDemoOwnerTitle">
     <div class="support-heading"><div><h3 id="contractDemoOwnerTitle">Enrollment walkthrough records</h3><p class="dash-small">Read-only audit history for fictional customer enrollment. No owner approval controls or actual service eligibility are present.</p></div><button type="button" class="button outline" id="contractDemoOwnerRefresh" disabled>Refresh</button></div>
@@ -1639,8 +1673,8 @@ footer {
       </section>
     </div>
   </section>
-  <div class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
-  <div class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
+  <div id="ownerMercuryPanel" class="dashboard-panel"><div class="demo-tag">MERCURY SANDBOX — NO REAL PAYMENTS</div><h3>Mercury Banking</h3><p>Read-only invoice connection test. No live banking access.</p><button type="button" class="button outline" id="mercuryTest">Test Mercury Connection</button><p id="mercuryStatus" role="status" aria-live="polite">Not tested</p></div>
+  <div id="ownerSecurityPanel" class="dashboard-panel"><div class="demo-tag">DEVELOPMENT — READ ONLY</div><h3>Security Diagnostics</h3><p>Run live authorization checks against the protected letter endpoint. Uses your own session and fictional selections only. Does not change subscriptions or customer records.</p><button type="button" class="button outline" id="securityRun">Run security checks</button><p id="securityStatus" role="status" aria-live="polite">Not tested</p><div id="securityResults" style="display:grid;gap:8px"></div><p class="dash-small">Cancelled-account verification requires your own free preview to be cancelled before running again. No automatic cancellation is performed.</p></div>
 <div class="dashboard-grid">
     <div class="metric">Registered accounts<strong id="ownerTotal">—</strong><small>Verified owner query</small></div>
     <div class="metric">Verified accounts<strong id="ownerVerified">—</strong><small>Confirmed email addresses</small></div>
@@ -1740,7 +1774,7 @@ footer {
     <div id="disputeTrackOwnerList" class="report-preview-list"></div>
     <p class="dash-small">Showing up to 250 cases, with open cases first. Outcomes are educational simulations only.</p>
   </section>
-  <div class="dashboard-panel hidden" data-onboarding-preview><h3>Document acknowledgements</h3><p class="dash-small">Development review records only. These are not signed credit-services contracts. The latest 250 account records are available.</p><button type="button" class="button outline" id="ownerAgreementRefresh">Refresh records</button><p id="ownerAgreementStatus" role="status"></p><div class="owner-table-wrap onboard-receipts"><table class="owner-table"><thead><tr><th>Account</th><th>Version</th><th>Reviewed at</th><th>Documents</th></tr></thead><tbody id="ownerAgreementRows"></tbody></table></div></div>
+  <div id="ownerAcknowledgements" class="dashboard-panel hidden" data-onboarding-preview><h3>Document acknowledgements</h3><p class="dash-small">Development review records only. These are not signed credit-services contracts. The latest 250 account records are available.</p><button type="button" class="button outline" id="ownerAgreementRefresh">Refresh records</button><p id="ownerAgreementStatus" role="status"></p><div class="owner-table-wrap onboard-receipts"><table class="owner-table"><thead><tr><th>Account</th><th>Version</th><th>Reviewed at</th><th>Documents</th></tr></thead><tbody id="ownerAgreementRows"></tbody></table></div></div>
   <section class="dashboard-panel support-panel hidden" id="ownerSupportPanel" data-support-preview aria-labelledby="ownerSupportTitle">
     <div class="support-heading"><div><h3 id="ownerSupportTitle">Support Center</h3><p class="dash-small">Review the latest 100 customer requests, respond in the portal, and update their status. No emails are sent.</p></div><button class="button outline" id="supportOwnerRefresh" type="button">Refresh queue</button></div>
     <div class="support-metrics"><div><span>Open</span><strong id="supportOpenCount">—</strong></div><div><span>In progress</span><strong id="supportProgressCount">—</strong></div><div><span>Waiting on customer</span><strong id="supportWaitingCount">—</strong></div><div><span>Resolved</span><strong id="supportResolvedCount">—</strong></div></div>
@@ -1758,8 +1792,8 @@ footer {
       </form>
     </section>
   </section>
-  <div class="dashboard-panel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
-  <div class="dashboard-panel"><h3>Realtor Referral Inquiries</h3><p>Voluntary information requests only. No referral fees or credit reports.</p><div class="dashboard-grid" style="margin:18px 0">
+  <div id="ownerAccessPanel" class="dashboard-panel"><h3>Service Access Management</h3><p>Free previews only. Administrative holds override customer activation. No payments are processed.</p><button type="button" class="button outline" id="accessRefresh">Refresh accounts</button><p id="accessStatus" role="status"></p><div id="accessRows"></div></div><div id="ownerBetaPanel" class="dashboard-panel"><h3>Beta Feedback</h3><p>Reports submitted by verified testers. Owner access required.</p><button class="button outline" type="button" id="ownerBetaRefresh">Refresh feedback</button><p id="ownerBetaStatus" role="status"></p><div id="ownerBetaItems"></div></div>
+  <div id="ownerReferralPanel" class="dashboard-panel"><h3>Realtor Referral Inquiries</h3><p>Voluntary information requests only. No referral fees or credit reports.</p><div class="dashboard-grid" style="margin:18px 0">
 <div class="metric">Total inquiries<strong id="refTotal">—</strong><small>Latest 250 inquiries</small></div>
 <div class="metric">New leads<strong id="refNew">—</strong><small>Awaiting contact</small></div>
 <div class="metric">Contacted<strong id="refContacted">—</strong><small>Follow-up started</small></div>
@@ -1771,8 +1805,8 @@ footer {
 </div>
 <div id="refPartnerBreakdown" class="dash-small"></div>
 <p id="ownerReferralStatus" role="status"></p><div id="ownerReferralItems"></div></div>
-  <div class="dashboard-panel"><h3>Marketing &amp; Leads</h3><p>Credit Flight Plan signups · Development preview · Latest 500 records. No emails or texts are sent.</p><div class="dashboard-grid" style="margin:18px 0"><div class="metric">Total loaded<strong id="leadTotal">—</strong></div><div class="metric">New today<strong id="leadToday">—</strong></div><div class="metric">Email opt-ins<strong id="leadOptIn">—</strong></div><div class="metric">Not opted in<strong id="leadNoOpt">—</strong></div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="button outline" id="leadRefresh" type="button">Refresh leads</button><label>Search <input id="leadSearch" type="search" placeholder="Name or email"></label><label>Consent <select id="leadFilter"><option value="all">All leads</option><option value="yes">Opted in</option><option value="no">Not opted in</option></select></label></div><label>Lead status <select id="crmFilter"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="closed">Closed</option></select></label> <button class="button outline" id="crmExport" type="button">Export opted-in leads CSV</button><p class="dash-small">Export includes contact details of matching email opt-ins only. Phone numbers and internal notes are excluded. No SMS consent is collected.</p><p id="leadStatus" role="status"></p><div id="crmEditor"></div><div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email consent</th><th>Joined</th><th>Status</th><th>Follow-up</th><th>Manage</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
-<div class="dashboard-panel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
+  <div id="ownerMarketingPanel" class="dashboard-panel"><h3>Marketing &amp; Leads</h3><p>Credit Flight Plan signups · Development preview · Latest 500 records. No emails or texts are sent.</p><div class="dashboard-grid" style="margin:18px 0"><div class="metric">Total loaded<strong id="leadTotal">—</strong></div><div class="metric">New today<strong id="leadToday">—</strong></div><div class="metric">Email opt-ins<strong id="leadOptIn">—</strong></div><div class="metric">Not opted in<strong id="leadNoOpt">—</strong></div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="button outline" id="leadRefresh" type="button">Refresh leads</button><label>Search <input id="leadSearch" type="search" placeholder="Name or email"></label><label>Consent <select id="leadFilter"><option value="all">All leads</option><option value="yes">Opted in</option><option value="no">Not opted in</option></select></label></div><label>Lead status <select id="crmFilter"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="closed">Closed</option></select></label> <button class="button outline" id="crmExport" type="button">Export opted-in leads CSV</button><p class="dash-small">Export includes contact details of matching email opt-ins only. Phone numbers and internal notes are excluded. No SMS consent is collected.</p><p id="leadStatus" role="status"></p><div id="crmEditor"></div><div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email consent</th><th>Joined</th><th>Status</th><th>Follow-up</th><th>Manage</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>
+<div id="ownerDirectoryPanel" class="dashboard-panel"><h3>Customer Directory</h3><p>Account directory. No passwords, real credit reports, or real dispute documents are accessible. Fictional report assignments are managed above.</p>
   <button class="button outline" id="ownerRefresh" type="button">Refresh customers</button>
   <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Account</th><th>Joined</th><th>Email status</th><th>Role</th></tr></thead><tbody id="ownerCustomers"><tr><td colspan="4">Loading authorized customer records…</td></tr></tbody></table></div>
   <p class="dash-small">Directory is limited to the 250 most recently registered accounts. Administrative actions and audit logs are not yet enabled.</p></div>
@@ -2879,6 +2913,56 @@ bindCustomerMenu();
 document.querySelectorAll('[data-go]').forEach(button =>
   button.addEventListener('click',() => activateDashboardPanel(button.dataset.go))
 );
+// Owner navigation is a disclosure only: it never changes authorization or feature flags.
+function bindOwnerConsoleMenu(){
+ const header=el('siteHeader'),owner=el('ownerView'),portal=el('portal'),toggle=el('ownerMenuToggle'),menu=el('ownerConsoleMenu');
+ const buttons=[...menu.querySelectorAll('[data-owner-target]')];
+ const visible=()=>!portal.classList.contains('hidden')&&!owner.classList.contains('hidden');
+ const available=target=>visible()&&target&&owner.contains(target)&&!target.closest('.hidden,[hidden]');
+ const opened=()=>visible()&&!menu.classList.contains('hidden');
+ function close(restoreFocus=false){
+  menu.classList.add('hidden');toggle.setAttribute('aria-expanded','false');
+  if(restoreFocus&&visible())toggle.focus();
+ }
+ function updateItems(){
+  buttons.forEach(button=>button.classList.toggle('hidden',!available(el(button.dataset.ownerTarget))));
+ }
+ function sync(){
+  const active=visible();
+  header.classList.toggle('owner-menu-active',active);toggle.classList.toggle('hidden',!active);
+  if(!active)close();
+  else if(opened())updateItems();
+ }
+ function size(){
+  const viewport=window.visualViewport?.height||window.innerHeight;
+  menu.style.setProperty('--customer-menu-height',Math.max(48,Math.floor(viewport-Math.max(0,header.getBoundingClientRect().bottom)-18))+'px');
+ }
+ toggle.addEventListener('click',()=>{
+  if(!visible())return;
+  if(opened()){close(true);return;}
+  updateItems();size();menu.classList.remove('hidden');toggle.setAttribute('aria-expanded','true');
+ });
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+  const target=el(button.dataset.ownerTarget);
+  if(!opened()||button.classList.contains('hidden')||!available(target))return;
+  close();target.setAttribute('tabindex','-1');
+  target.style.scrollMarginTop=Math.ceil(header.getBoundingClientRect().height+12)+'px';
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }));
+ el('ownerMenuBack').addEventListener('click',()=>{if(opened()){close();el('ownerBack').click();}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&opened()){event.preventDefault();close(true);}});
+ const outside=event=>{if(opened()&&!menu.contains(event.target)&&!toggle.contains(event.target))close();};
+ document.addEventListener('click',outside);document.addEventListener('focusin',outside);
+ window.addEventListener('resize',()=>{if(opened())size();});
+ window.visualViewport?.addEventListener('resize',()=>{if(opened())size();});
+ const observer=new MutationObserver(sync);
+ observer.observe(portal,{attributes:true,attributeFilter:['class']});
+ observer.observe(owner,{attributes:true,subtree:true,attributeFilter:['class','hidden']});
+ sync();
+}
+bindOwnerConsoleMenu();
+
 el('settingsReset').addEventListener('click',async() => {
   if (!supabase) return;
   const button=el('settingsReset');
