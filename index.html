@@ -687,6 +687,7 @@ footer {
     <div class="customer-menu-heading">Owner Console sections</div>
     <button type="button" class="owner-menu-item hidden" data-owner-target="ownerOverview">Overview</button>
     <button type="button" class="owner-menu-item hidden" data-owner-target="ownerOperations">Operations Dashboard</button>
+    <button type="button" class="owner-menu-item hidden" data-owner-target="ownerLetterReview">Letter Review Queue</button>
     <button type="button" class="owner-menu-item hidden" data-owner-target="ownerCompliance">Compliance Center</button>
     <button type="button" class="owner-menu-item hidden" data-owner-target="contractDemoOwner">Enrollment Records</button>
     <button type="button" class="owner-menu-item hidden" data-owner-target="journeyOwner">Managed Service Journey</button>
@@ -1309,7 +1310,7 @@ footer {
 <select id="letterDemoBureau" style="display:block;width:100%;max-width:360px;padding:12px;margin:10px 0;border:1px solid #ccd8e9;border-radius:8px"></select>
 <strong>Protected sample letter — read only</strong>
 <div class="protected-letter" id="letterPrivacy"><div id="letterDemoEditor" aria-label="Watermarked fictional sample letter pages"></div></div><p class="dash-small">For privacy, previews are obscured when this tab loses focus. Contact support for accessible preview assistance.</p>
-<p id="letterDemoReference" class="dash-small"></p><p class="dash-small">© 2026 CreditPilot AI LLC. Sample previews are not offered for download, printing or mailing. Browser restrictions cannot prevent all copying or screenshots.</p>
+<p id="letterDemoReference" class="dash-small"></p><div class="journey-group"><h4>Ready for the next step?</h4><p class="dash-small">Send all generated bureau letters from this selection to CreditPilot AI for owner review. Nothing is mailed or authorized for real service.</p><button type="button" class="button" id="letterSubmitReview" disabled>Continue to CreditPilot AI for review</button><p id="letterSubmitReviewStatus" role="status" aria-live="polite" class="dash-small"></p><button type="button" class="button outline hidden" id="letterReviewProgress">View review status</button></div><p class="dash-small">© 2026 CreditPilot AI LLC. Sample previews are not offered for download, printing or mailing. Browser restrictions cannot prevent all copying or screenshots.</p>
 </div>
 <p class="dash-small">Production use will require verified facts, customer approval, appropriate legal review, secure document storage, and a permitted mailing integration. Disputing accurate information does not require its removal.</p>
 </div>
@@ -1360,6 +1361,7 @@ footer {
       <p>Our team prepares and manages your correspondence. Review and authorize the fictional mailing preview; our team then reviews it. No physical mailing or real consent is enabled.</p>
       <button type="button" class="button outline" id="mailCustomerRefresh">Refresh updates</button>
       <p id="mailCustomerStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p>
+      <section class="journey-group" aria-labelledby="customerLetterReviewTitle"><h4 id="customerLetterReviewTitle">Letter review progress</h4><p id="customerLetterReviewStatus" role="status" class="dash-small">Not loaded.</p><div id="customerLetterReviewRows" class="ops-queue"></div></section>
       <section class="journey-group" aria-labelledby="customerMailReviewTitle"><h4 id="customerMailReviewTitle">Review &amp; Authorize Mailing</h4><p class="dash-small">Review fixed fictional drafts prepared for your preview account. Authorizing a sample sends your preview acknowledgement to the owner queue, not to a credit bureau. No real authorization is collected.</p><p id="mailCustomerReviewStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p><div id="mailCustomerReviewRows" class="ops-queue"></div></section>
       <section class="journey-group" id="customerInquiryLetters" aria-labelledby="customerInquiryTitle" style="margin-top:16px">
         <h4 id="customerInquiryTitle">Hard-inquiry letters</h4>
@@ -1600,6 +1602,7 @@ footer {
     <div id="opsQueue" class="ops-queue"></div>
     <p class="dash-small" id="opsUpdated"></p>
   </section>
+  <section class="dashboard-panel hidden" id="ownerLetterReview" aria-labelledby="ownerLetterReviewTitle"><div class="support-heading"><div><h3 id="ownerLetterReviewTitle">Letter Review Queue</h3><p class="dash-small">Customer-submitted fictional drafts. Review the original fixed selection; marking reviewed does not approve physical mailing.</p></div><button type="button" class="button outline" id="ownerLetterReviewRefresh">Refresh queue</button></div><p id="ownerLetterReviewStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p><div id="ownerLetterReviewRows" class="ops-queue"></div></section>
   <section class="dashboard-panel hidden" data-report-preview id="journeyOwner" aria-labelledby="journeyOwnerTitle">
     <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow one verified preview account, prepare its review queue, generate sample letters including hard-inquiry examples, and compare simulated follow-up rounds.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
     <div class="journey-notice"><strong>Fictional records only.</strong> This console does not authorize services, report access, real freezes, disputes, or mailing. No completion is inferred from calendar days. You can prepare case-specific fictional drafts here after owner review. These drafts are not connected to the mailing queue.</div>
@@ -2041,7 +2044,7 @@ async function loadOwnerConsole() {
   initOwnerMailings(customers);
   initOwnerReportFiles(customers);
   initJourneyOwner(customers);
-  if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);}
+  if(developmentAI){startOwnerOperations();startCompliance();void contractDemoLoadOwner(customers);el("ownerLetterReview").classList.remove("hidden");void loadOwnerLetterReviews();}
   if(developmentAI)void loadDisputeTrackOwner();
   if(developmentAI){void loadIdiqEnrollmentOwner();void loadIdiqAutoOwner();}
   void loadOwnerBetaFeedback();
@@ -2239,7 +2242,7 @@ const fictionalDisputes=[
  {id:'eq2',bureau:'Equifax',creditor:'Sample Auto',account:'XXXX-5088',issue:'Payment history discrepancy',reported:'A late-payment marker for July 2026',evidence:'Fictional payment ledger shows a timely payment; payment application and reporting period need verification',request:'Review the payment ledger and correct any inaccurate payment-history marker.',metro:'Potential payment-history-profile consistency question; no violation established.'}
 ];
 const demoSelected=new Set(),demoDrafts=new Map();
-let analysisReviewCases=[],letterMode='examples',letterSeq=0,letterBusy=false;
+let analysisReviewCases=[],letterMode='examples',letterSeq=0,letterBusy=false,reviewSelection=null;
 const demoAccounts=el('letterDemoAccounts');
 const letterCases=()=>letterMode==='analysis'?analysisReviewCases:fictionalDisputes;
 function updateLetterSelection(){
@@ -2249,7 +2252,7 @@ function updateLetterSelection(){
  el('letterDemoGenerate').disabled=!developmentAI||!gateActive||!selected.length||letterBusy;
 }
 function clearProtectedLetters(){
- letterSeq++;letterBusy=false;demoDrafts.clear();el('letterDemoEditor').textContent='';el('letterDemoReference').textContent='';el('letterDemoBureau').replaceChildren();el('letterDemoOutput').classList.add('hidden');updateLetterSelection();
+ letterSeq++;letterBusy=false;reviewSelection=null;el('letterSubmitReview').disabled=true;el('letterSubmitReviewStatus').textContent='';el('letterReviewProgress').classList.add('hidden');demoDrafts.clear();el('letterDemoEditor').textContent='';el('letterDemoReference').textContent='';el('letterDemoBureau').replaceChildren();el('letterDemoOutput').classList.add('hidden');updateLetterSelection();
 }
 function renderReviewCases(){
  demoSelected.clear();clearProtectedLetters();demoAccounts.replaceChildren();
@@ -2317,11 +2320,26 @@ el('letterDemoGenerate').addEventListener('click',async()=>{
   if(data.source!==source||!Array.isArray(data.letters)||data.letters.length!==counts.size||data.letters.some(x=>!counts.has(x.bureau)||counts.get(x.bureau)!==x.count||seen.has(x.bureau)||(seen.add(x.bureau),false)||!Array.isArray(x.pages)||!x.pages.length||x.pages.some(p=>typeof p!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p))))throw Error();
   for(const x of data.letters){demoDrafts.set(x.bureau,x.pages);const option=document.createElement('option');option.value=x.bureau;option.textContent=x.bureau+' ('+x.count+' items)';el('letterDemoBureau').append(option);}
   el('letterDemoReference').textContent='Protected preview · Ref '+data.reference+' · '+data.stamp;
-  el('letterDemoOutput').classList.remove('hidden');showDemoDraft();el('letterDemoStatus').textContent='Protected fictional previews ready ('+ids.length+' reviewed items; '+counts.size+' bureau letters). Nothing submitted or mailed.';
+  reviewSelection={source,ids:[...ids]};el('letterSubmitReview').disabled=false;el('letterDemoOutput').classList.remove('hidden');showDemoDraft();el('letterDemoStatus').textContent='Protected fictional previews ready ('+ids.length+' reviewed items; '+counts.size+' bureau letters). Nothing submitted or mailed.';
  }catch(err){if(seq===letterSeq){const detail=/^HTTP [0-9]{3} \/ (auth|billing|selection|logo-fetch|logo-conversion|font-resolution|raster-render|no-stage)$/.test(err?.message)?err.message:'CLIENT_RESPONSE_OR_NETWORK';el('letterDemoStatus').textContent='Protected preview unavailable. Development diagnostic: '+detail;}}
  finally{if(seq===letterSeq){letterBusy=false;updateLetterSelection();}}
 });
 el('letterDemoBureau').addEventListener('change',showDemoDraft);
+el('letterSubmitReview').addEventListener('click',async()=>{
+ const button=el('letterSubmitReview'),selection=reviewSelection,seq=letterSeq;
+ if(!developmentAI||!gateActive||!selection||button.disabled||el('letterDemoOutput').classList.contains('hidden')||!customerDashboardVisible())return;
+ button.disabled=true;el('letterSubmitReviewStatus').textContent='Submitting fictional letters for team review…';
+ try{
+  const row=await letterReviewRpc({p_action:'submit',p_source:selection.source,p_ids:selection.ids});
+  if(seq!==letterSeq||reviewSelection!==selection||!customerDashboardVisible())return;
+  if(!row?.id||!Object.hasOwn(letterReviewLabels,row.status))throw Error('Invalid response');
+  el('letterSubmitReviewStatus').textContent=letterReviewLabels[row.status]+'. Your team can see this request. Nothing was mailed.';
+  el('letterReviewProgress').classList.remove('hidden');
+ }catch{
+  if(seq===letterSeq&&reviewSelection===selection&&customerDashboardVisible()){el('letterSubmitReviewStatus').textContent='Unable to confirm review request. Try again; duplicates are prevented.';button.disabled=false;}
+ }
+});
+el('letterReviewProgress').addEventListener('click',()=>{activateDashboardPanel('mailing');el('customerLetterReviewTitle').scrollIntoView({block:'start'});});
 el('letterDemoClear').addEventListener('click',renderReviewCases);
 for(const event of ['copy','cut','contextmenu','dragstart'])el('letterDemoEditor').addEventListener(event,e=>e.preventDefault());
 
@@ -4259,6 +4277,7 @@ function mailOwnerControls(){
  }
 }
 function resetMailings(){
+ ownerLetterReviewSeq++;el('ownerLetterReviewRows').replaceChildren();el('ownerLetterReviewStatus').textContent='Not loaded.';el('ownerLetterReview').classList.add('hidden');el('customerLetterReviewRows').replaceChildren();el('customerLetterReviewStatus').textContent='Not loaded.';
  resetFollowupSide(true);resetFollowupSide(false);
  ++mailOwnerSeq;++mailCustomerSeq;mailOwnerReady=false;mailOwnerBusy=false;mailCustomerUser=null;mailGenerated=null;mailOwnerRowsData=[];++mailCheckSequence;mailCheckBusy=false;el('mailLobCheckStatus').textContent='Check the server connection without creating a letter.';
  const select=el('mailOwnerCustomer');select.replaceChildren(new Option('Choose a verified customer',''));
@@ -4425,12 +4444,69 @@ function renderCustomerMailReview(rows,active){
  }
  if(!container.childElementCount)container.append(mailNode('p','No sample letters awaiting your review. Your team will prepare drafts here.','dash-small'));
 }
+const letterReviewLabels=Object.freeze({pending:'Awaiting CreditPilot AI review',reviewed:'Reviewed by CreditPilot AI',needs_changes:'Needs changes — contact the review team'});
+let ownerLetterReviewSeq=0;
+async function letterReviewRpc(args){const {data,error}=await supabase.rpc('creditpilot_preview_letter_review',args);if(error)throw error;return data;}
+function letterReviewCard(row,owner){
+ const card=mailNode('article',undefined,'roadmap-phase');
+ card.append(mailNode('h4',owner?String(row.customer_email||'Verified account'):'Submitted letter selection'),mailNode('p',letterReviewLabels[row.status]+' · '+mailTime(row.created_at),'dash-small'),mailNode('p',(row.source==='examples'?'Standalone fictional examples':'Fictional AI analysis')+' · '+row.selection_ids.length+' selected item(s)','dash-small'));
+ if(row.reviewed_at)card.append(mailNode('p','Review recorded '+mailTime(row.reviewed_at),'dash-small'));
+ return card;
+}
+function validLetterReviewRow(row){return row&&typeof row.id==='string'&&row.template_version==='protected-v1'&&['examples','analysis'].includes(row.source)&&Array.isArray(row.selection_ids)&&row.selection_ids.length>0&&row.selection_ids.length<=5&&Object.hasOwn(letterReviewLabels,row.status);}
+async function loadCustomerLetterReviews(active){
+ const box=el('customerLetterReviewRows'),status=el('customerLetterReviewStatus');box.replaceChildren();status.textContent='Loading review requests…';
+ try{const rows=await letterReviewRpc({p_action:'mine'});if(!active())return;if(!Array.isArray(rows))throw Error();
+  for(const row of rows.filter(validLetterReviewRow))box.append(letterReviewCard(row,false));
+  status.textContent=box.childElementCount?'':'No letters submitted for review yet.';
+ }catch{if(active())status.textContent='Review status unavailable. Refresh updates.';}
+}
+async function loadOwnerLetterReviews(){
+ if(!developmentAI||!opsActive())return;
+ const seq=++ownerLetterReviewSeq,active=()=>seq===ownerLetterReviewSeq&&opsActive(),box=el('ownerLetterReviewRows'),status=el('ownerLetterReviewStatus');
+ box.replaceChildren();status.textContent='Loading review requests…';
+ try{
+  const rows=await letterReviewRpc({p_action:'owner_list'});if(!active())return;if(!Array.isArray(rows))throw Error();
+  for(const row of rows.filter(validLetterReviewRow)){
+   const card=letterReviewCard(row,true);
+   const open=mailNode('button','Open protected letters','button outline');open.type='button';
+   const panel=mailNode('div',undefined,'journey-content');
+   const notice=mailNode('p','','dash-small');notice.setAttribute('role','status');
+   let busy=false;
+   open.addEventListener('click',async()=>{
+    if(!active()||busy)return;busy=true;open.disabled=true;notice.textContent='Preparing exact fictional selection…';panel.replaceChildren();
+    try{
+     const {data:{session},error}=await supabase.auth.getSession();if(error||!session?.access_token)throw Error();
+     const response=await fetch('/api/protected-letter-preview',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({reviewId:row.id}),cache:'no-store',signal:AbortSignal.timeout(45000)});
+     if(!response.ok)throw Error();const data=await response.json();if(!active())return;
+     if(data.source!==row.source||!Array.isArray(data.letters)||!data.letters.length||data.letters.some(x=>!['Experian','Equifax','TransUnion'].includes(x.bureau)||!Array.isArray(x.pages)||!x.pages.length||x.pages.some(p=>typeof p!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p))))throw Error();
+     for(const letter of data.letters){panel.append(mailNode('h4',letter.bureau+' — '+letter.count+' item(s)'));for(const src of letter.pages){const img=mailNode('img');img.src=src;img.alt='Protected fictional letter page';img.style.cssText='width:100%;max-width:840px;height:auto';img.draggable=false;panel.append(img);}}
+     notice.textContent='Original fictional selection regenerated for owner review. Not a dispatch.';
+     if(row.status==='pending'){
+      const confirm=mailNode('label',undefined,'mailing-consent'),check=mailNode('input');check.type='checkbox';confirm.append(check,document.createTextNode(' I reviewed the fictional letter selection. No mailing authorization.'));
+      const reviewed=mailNode('button','Mark reviewed','button'),changes=mailNode('button','Needs changes','button outline');
+      reviewed.type=changes.type='button';reviewed.disabled=changes.disabled=true;
+      check.addEventListener('change',()=>{reviewed.disabled=changes.disabled=!check.checked;});
+      const decide=async action=>{if(!active()||!check.checked||reviewed.disabled)return;reviewed.disabled=changes.disabled=check.disabled=true;try{await letterReviewRpc({p_action:action,p_request_id:row.id});if(active())await loadOwnerLetterReviews();}catch{if(active()){notice.textContent='Update not confirmed. Refresh the queue.';}}};
+      reviewed.addEventListener('click',()=>void decide('reviewed'));changes.addEventListener('click',()=>void decide('needs_changes'));panel.append(confirm,reviewed,changes);
+     }
+    }catch{if(active())notice.textContent='Protected preview unavailable. Try again.';}
+    finally{if(active()){busy=false;open.disabled=false;}}
+   });
+   card.append(open,notice,panel);box.append(card);
+  }
+  status.textContent=box.childElementCount?'Latest review requests (pending first).':'No customer letter review requests yet.';
+ }catch{if(active())status.textContent='Unable to load review queue. Refresh.';
+ }
+}
+el('ownerLetterReviewRefresh').addEventListener('click',()=>void loadOwnerLetterReviews());
+
 async function refreshCustomerMailings(){
  if(!developmentAI||!mailCustomerUser||!supabase||el('dashboardView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;
  const seq=++mailCustomerSeq,user=mailCustomerUser;
  const active=()=>seq===mailCustomerSeq&&user===mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden');
  el('mailCustomerRefresh').disabled=true;el('mailCustomerStatus').textContent='Loading your updates…';
- void refreshCustomerInquirySamples();void loadFollowupQueue(false);
+ void refreshCustomerInquirySamples();void loadFollowupQueue(false);void loadCustomerLetterReviews(active);
  el('mailCustomerReviewStatus').textContent='Loading drafts…';el('mailCustomerReviewRows').replaceChildren();
  void mailingRpc({p_action:'review_list'}).then(rows=>{if(!active())return;if(!Array.isArray(rows))throw Error('Invalid response');renderCustomerMailReview(rows,active);el('mailCustomerReviewStatus').textContent='';}).catch(()=>{if(active())el('mailCustomerReviewStatus').textContent='Unable to load drafts. Refresh or contact our team.';});
  try{const rows=await mailingRpc({p_action:'mine'});if(!active())return;if(!Array.isArray(rows))throw Error('Invalid response');

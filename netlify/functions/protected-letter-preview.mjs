@@ -83,12 +83,24 @@ export default async function(req){
  if(!u.ok)return reply({error:'Verified login required'},401);
  const user=await u.json();
  if(!user.email_confirmed_at)return reply({error:'Verified login required'},401);
- stage='billing';
- const b=await fetch(base+'/rest/v1/rpc/creditpilot_service_access_get',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(8000)});
- if(!b.ok)return reply({error:'Access verification unavailable'},503);
- if((await b.json())?.[0]?.allowed!==true)return reply({error:'Service preview access is unavailable'},403);
  stage='selection';
- const selection=parseDemoSelection(await req.text());
+ const raw=await req.text();if(raw.length>2048)return reply({error:'Invalid selection'},400);
+ let body;try{body=JSON.parse(raw);}catch{return reply({error:'Invalid selection'},400);}
+ let selection;
+ if(body&&Object.keys(body).length===1&&typeof body.reviewId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.reviewId)){
+  // Owner-only RPC returns the immutable fixed selection; never trust client IDs for owner preview.
+  const review=await fetch(base+'/rest/v1/rpc/creditpilot_preview_letter_review',{method:'POST',headers,body:JSON.stringify({p_action:'owner_get',p_request_id:body.reviewId}),signal:AbortSignal.timeout(8000)});
+  if(!review.ok)return reply({error:'Owner review unavailable'},403);
+  const row=await review.json();
+  if(row?.id!==body.reviewId||row.template_version!=='protected-v1')return reply({error:'Review unavailable'},403);
+  selection=parseDemoSelection(JSON.stringify({source:row.source,reviewed:true,ids:row.selection_ids}));
+ }else{
+  stage='billing';
+  const access=await fetch(base+'/rest/v1/rpc/creditpilot_service_access_get',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(8000)});
+  if(!access.ok)return reply({error:'Access verification unavailable'},503);
+  if((await access.json())?.[0]?.allowed!==true)return reply({error:'Service preview access is unavailable'},403);
+  stage='selection';selection=parseDemoSelection(raw);
+ }
  if(!selection)return reply({error:'Invalid or unreviewed selection'},400);
  const {groups,source}=selection;
  const reference=createHash('sha256').update(String(user.id)).digest('hex').slice(0,12);
