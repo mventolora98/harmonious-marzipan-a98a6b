@@ -1602,7 +1602,7 @@ footer {
     <div id="opsQueue" class="ops-queue"></div>
     <p class="dash-small" id="opsUpdated"></p>
   </section>
-  <section class="dashboard-panel hidden" id="ownerLetterReview" aria-labelledby="ownerLetterReviewTitle"><div class="support-heading"><div><h3 id="ownerLetterReviewTitle">Letter Review Queue</h3><p class="dash-small">Customer-submitted fictional drafts. Review the original fixed selection; marking reviewed does not approve physical mailing.</p></div><button type="button" class="button outline" id="ownerLetterReviewRefresh">Refresh queue</button></div><p id="ownerLetterReviewStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p><div id="ownerLetterReviewRows" class="ops-queue"></div></section>
+  <section class="dashboard-panel hidden" id="ownerLetterReview" aria-labelledby="ownerLetterReviewTitle"><div class="support-heading"><div><h3 id="ownerLetterReviewTitle">Letter Review Queue</h3><p class="dash-small">Customer-submitted fictional drafts. Review the original fixed selection; marking reviewed does not approve physical mailing.</p></div><button type="button" class="button outline" id="ownerLetterReviewRefresh">Refresh queue</button></div><p id="ownerLetterReviewStatus" class="dash-small" role="status" aria-live="polite">Not loaded.</p><div class="journey-notice"><strong>Test email notifications</strong><p class="dash-small">New review and authorization events notify only verified owners and the selected test customer. No credit details or actual mailing.</p><button type="button" class="button outline" id="previewEmailCheck">Check / retry test emails</button><p class="dash-small" id="previewEmailStatus" role="status" aria-live="polite">Delivery requires the server email connection.</p></div><div id="ownerLetterReviewRows" class="ops-queue"></div></section>
   <section class="dashboard-panel hidden" data-report-preview id="journeyOwner" aria-labelledby="journeyOwnerTitle">
     <div class="support-heading"><div><h3 id="journeyOwnerTitle">Managed service journey</h3><p class="dash-small">Follow one verified preview account, prepare its review queue, generate sample letters including hard-inquiry examples, and compare simulated follow-up rounds.</p></div><button type="button" id="journeyOwnerRefresh" class="button outline" disabled>Refresh progress</button></div>
     <div class="journey-notice"><strong>Fictional records only.</strong> This console does not authorize services, report access, real freezes, disputes, or mailing. No completion is inferred from calendar days. You can prepare case-specific fictional drafts here after owner review. These drafts are not connected to the mailing queue.</div>
@@ -2331,6 +2331,7 @@ el('letterSubmitReview').addEventListener('click',async()=>{
  button.disabled=true;el('letterSubmitReviewStatus').textContent='Submitting fictional letters for team review…';
  try{
   const row=await letterReviewRpc({p_action:'submit',p_source:selection.source,p_ids:selection.ids});
+  if(typeof flushPreviewEmails==='function')void flushPreviewEmails();
   if(seq!==letterSeq||reviewSelection!==selection||!customerDashboardVisible())return;
   if(!row?.id||!Object.hasOwn(letterReviewLabels,row.status))throw Error('Invalid response');
   el('letterSubmitReviewStatus').textContent=letterReviewLabels[row.status]+'. Your team can see this request. Nothing was mailed.';
@@ -4379,6 +4380,7 @@ async function updateMailQueue(action,quiet=false){
     if(['lob_submit','lob_sync'].includes(action.p_action))actionMessage=await lobPreviewRequest(action);
     else{await mailingRpc(action);actionMessage='Preview update saved.';}
     changed=true;
+    if(typeof flushPreviewEmails==='function')void flushPreviewEmails();
    }catch(e){
     actionFailed=true;
     const lob=['lob_submit','lob_sync'].includes(action.p_action);
@@ -4409,6 +4411,15 @@ function autoLobSync(){
  if(due.length)void updateMailQueue({p_action:'lob_sync',p_letter_id:due[0].id},true);
 }
 // Customer review of existing owner-created sample drafts. Preview only.
+async function flushPreviewEmails(){
+ if(!developmentAI||!supabase)return null;
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error||!session?.access_token)return null;
+  const response=await fetch('/.netlify/functions/preview-email-notifications',{method:'POST',headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(25000)});
+  return response.ok?await response.json():null;
+ }catch{return null;}
+}
 function renderCustomerMailReview(rows,active){
  const container=el('mailCustomerReviewRows');container.replaceChildren();
  for(const row of rows){
@@ -4432,6 +4443,7 @@ function renderCustomerMailReview(rows,active){
     busy=true;controls();status.textContent='Saving your preview acknowledgement…';
     try{
      const result=await mailingRpc({p_action:'authorize_preview',p_letter_id:row.id});
+     if(typeof flushPreviewEmails==='function')void flushPreviewEmails();
      if(!active())return;
      if(result?.id!==row.id||!result.customer_preview_authorized_at)throw Error('Unconfirmed');
      status.textContent='Preview authorized. Awaiting owner review.';
@@ -4487,7 +4499,7 @@ async function loadOwnerLetterReviews(){
       const reviewed=mailNode('button','Mark reviewed','button'),changes=mailNode('button','Needs changes','button outline');
       reviewed.type=changes.type='button';reviewed.disabled=changes.disabled=true;
       check.addEventListener('change',()=>{reviewed.disabled=changes.disabled=!check.checked;});
-      const decide=async action=>{if(!active()||!check.checked||reviewed.disabled)return;reviewed.disabled=changes.disabled=check.disabled=true;try{await letterReviewRpc({p_action:action,p_request_id:row.id});if(active())await loadOwnerLetterReviews();}catch{if(active()){notice.textContent='Update not confirmed. Refresh the queue.';}}};
+      const decide=async action=>{if(!active()||!check.checked||reviewed.disabled)return;reviewed.disabled=changes.disabled=check.disabled=true;try{await letterReviewRpc({p_action:action,p_request_id:row.id});if(typeof flushPreviewEmails==='function')void flushPreviewEmails();if(active())await loadOwnerLetterReviews();}catch{if(active()){notice.textContent='Update not confirmed. Refresh the queue.';}}};
       reviewed.addEventListener('click',()=>void decide('reviewed'));changes.addEventListener('click',()=>void decide('needs_changes'));panel.append(confirm,reviewed,changes);
      }
     }catch{if(active())notice.textContent='Protected preview unavailable. Try again.';}
@@ -4499,7 +4511,16 @@ async function loadOwnerLetterReviews(){
  }catch{if(active())status.textContent='Unable to load review queue. Refresh.';
  }
 }
-el('ownerLetterReviewRefresh').addEventListener('click',()=>void loadOwnerLetterReviews());
+el('previewEmailCheck').addEventListener('click',async()=>{
+ if(!developmentAI||!opsActive())return;
+ const button=el('previewEmailCheck'),status=el('previewEmailStatus');button.disabled=true;status.textContent='Checking test email queue…';
+ try{
+  const result=await flushPreviewEmails();
+  if(!opsActive())return;
+  status.textContent=!result?'Email check unavailable. Try again.':!result.configured?'Email connection is not configured. No emails sent.':result.unconfirmed?'Some test sends were not confirmed. Retry after two minutes.':result.accepted?result.accepted+' test email(s) accepted by the email provider. Check inbox or junk.':'Email key configured; no pending test emails were claimed. New events trigger notifications.';
+ }finally{button.disabled=false;}
+});
+el('ownerLetterReviewRefresh').addEventListener('click',()=>{void loadOwnerLetterReviews();void flushPreviewEmails();});
 
 async function refreshCustomerMailings(){
  if(!developmentAI||!mailCustomerUser||!supabase||el('dashboardView').classList.contains('hidden')||el('portal').classList.contains('hidden'))return;
@@ -4515,7 +4536,7 @@ async function refreshCustomerMailings(){
  finally{if(active())el('mailCustomerRefresh').disabled=false;}
 }
 el('mailOwnerCustomer').addEventListener('change',()=>{resetFollowupSide(true);el('mailOwnerRows').replaceChildren();mailOwnerRowsData=[];mailOwnerControls();if(el('mailOwnerCustomer').value)void updateMailQueue();else el('mailOwnerStatus').textContent='Choose a verified customer who has completed preview onboarding.';});
-el('mailOwnerRefresh').addEventListener('click',()=>void updateMailQueue());
+el('mailOwnerRefresh').addEventListener('click',()=>{void updateMailQueue();void flushPreviewEmails();});
 el('mailLobCheck').addEventListener('click',async()=>{
  if(!phase1IsVisible()||!mailOwnerReady||mailOwnerBusy||mailCheckBusy)return;
  const seq=++mailCheckSequence;mailCheckBusy=true;mailOwnerControls();el('mailLobCheckStatus').textContent='Checking Lob sandbox and secure status storage…';
@@ -4524,7 +4545,7 @@ el('mailLobCheck').addEventListener('click',async()=>{
  finally{if(seq===mailCheckSequence){mailCheckBusy=false;mailOwnerControls();}}
 });
 el('mailCreateDraft').addEventListener('click',()=>{const customer=el('mailOwnerCustomer').value;if(!customer||!mailGenerated)return;void updateMailQueue({p_action:'create',p_customer_id:customer,p_letter_type:mailGenerated.type,p_recipient:mailGenerated.recipient});});
-el('mailCustomerRefresh').addEventListener('click',()=>void refreshCustomerMailings());
+el('mailCustomerRefresh').addEventListener('click',()=>{void refreshCustomerMailings();void flushPreviewEmails();});
 function autoCustomerMailRefresh(){if(!document.hidden&&developmentAI&&mailCustomerUser&&!el('dashboardView').classList.contains('hidden')&&!el('portal').classList.contains('hidden')&&!document.querySelector('[data-section="mailing"]').classList.contains('hidden')&&!el('mailCustomerRefresh').disabled&&!el('mailCustomerReviewRows').querySelector('details[open]'))void refreshCustomerMailings();}
 document.addEventListener('visibilitychange',()=>{autoCustomerMailRefresh();autoLobSync();});
 if(developmentAI)setInterval(()=>{autoLobSync();autoCustomerMailRefresh();},60000);
